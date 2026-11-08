@@ -712,22 +712,44 @@ of the test source. Thus the header adds no link dependency: a model of a
 fake group that the application does not link is not emitted. Include the
 header after ``kernel_unit.h``.
 
+- Fill pattern: ``KERNEL_UNIT_FILL`` and ``kernel_unit_assert_filled()``
+  (see `Guard entries`_).
 - Lock spies: ``kernel_unit_spy_on_lock(at_lock, at_release)`` replaces
   the fakes of the lock, of ``k_spin_unlock()`` and of ``z_reschedule()``.
   Each spy calls an observer function of the test. The observer records the
   state of the object at the call. Each lock gives ``KERNEL_UNIT_IRQ_KEY``.
+- Lock model: ``kernel_unit_lock_model_install()`` counts the holds of the
+  lock (``kernel_unit_lock.depth``), the outer and the nested locks, and
+  runs an action of another thread when the lock becomes free
+  (``kernel_unit_run_when_free()``, ``kernel_unit_run_at_next_release()``).
+  A nested lock gives ``KERNEL_UNIT_NESTED_IRQ_KEY``. A ``z_pend_curr()``
+  model of the test calls ``kernel_unit_lock_released()``.
 - Lock invariant: ``kernel_unit_assert_lock_released_once(lock, how)``
   asserts one lock as the first call and one release, with the key, as the
   last call. ``how`` is ``KERNEL_UNIT_RELEASED_BY_UNLOCK``, ``_RESCHEDULE``
   or ``_PEND``. ``kernel_unit_assert_lock_rule()`` permits calls before the
   lock (a filter, for example the ISR check of an ``__ASSERT()``) and one
   call after ``z_pend_curr()``. The check does not work with nested locks.
+- Waiting threads: ``kernel_unit_set_waiting_threads(n)``. ``z_sched_wake()``
+  wakes one of ``n`` threads for each call.
+- Wait result: ``kernel_unit_set_wait_result(swap_data, result)``.
+  ``z_pend_curr()`` gives the swap data to the current thread and returns
+  the result.
+- Other threads: ``kernel_unit_set_other_thread(action, release_lock)``.
+  ``z_pend_curr()`` runs the action of another thread while the current
+  thread waits. A wake fake of the test calls ``kernel_unit_wake_current()``.
+  If no thread wakes the current thread, the wait is a timeout (-EAGAIN).
+  ``kernel_unit_run_as(thread, action)`` runs an action with another
+  ``_current``.
 - Object checks (``CONFIG_USERSPACE``): ``kernel_unit_pass_object_check()``,
   ``kernel_unit_fail_object_check()``, ``kernel_unit_assert_object_check()``
   and ``kernel_unit_assert_object_check_n()``.
 - Scheduler refusal in an ISR: ``kernel_unit_expect_pend_refusal()`` and
   ``kernel_unit_assert_pend_refused()`` (see `Scheduler refusal in an
   ISR`_).
+- Checks that do not return: ``zassert_stopped_by_assertion()``,
+  ``zassert_stopped_by_oops()`` and ``zassert_stopped_by_panic()`` (see
+  `Checks that do not return`_).
 
 The reference fake of the scheduler is not in this header. It has its own
 header and fake group (see `Reference fake of the scheduler`_).
@@ -766,7 +788,24 @@ of one design rule. The real behavior of the layer below is the subject of
 its own unit test. Use a shared model (see `Shared models`_) if one fits.
 
 A model replaces ``return_val``. If a test needs a plain return value, it
-sets ``custom_fake`` to NULL.
+sets ``custom_fake`` to NULL. As an alternative, the model returns the
+``return_val`` of its own fake, as the mutex models of ``condvar`` and the
+priority model of ``mutex`` do.
+
+The applications use these shared models:
+
+- ``sem``, ``queue``, ``stack``, ``mem_slab`` and ``event``: the lock
+  spies.
+- ``condvar`` and ``mutex``: the lock model. ``condvar`` shows a lost
+  wake-up with it: if the unit releases the lock too early, the signal of
+  the other thread finds no waiting thread.
+- ``queue``, ``stack``, ``mem_slab`` and ``msgq``: the waiting threads.
+- ``queue``, ``stack`` and ``mem_slab``: the wait result.
+- ``stack``, ``event`` and ``mutex``: the other threads. In ``stack``, the
+  other thread pushes a value, and the value reaches the waiting pop. In
+  ``event``, the other thread posts events, and the wait returns the value
+  that the post gave to ``arch_thread_return_value_set()``. In ``mutex``,
+  the owner unlocks the mutex and gives it to the waiting thread.
 
 Scheduler refusal in an ISR
 ---------------------------
@@ -814,6 +853,10 @@ reach ``z_pend_curr()`` must show it:
 - ``kernel_unit_assert_pend_refused()`` asserts one refusal and one panic.
   In the call history, the panic comes after ``z_pend_curr()``, with a
   failed assertion between them if ``CONFIG_ASSERT`` is enabled.
+- If the unit makes more calls after ``z_pend_curr()`` (for example
+  ``k_condvar_wait()`` locks the mutex again), use
+  ``zassert_stopped_by_panic()``. Then the unit stops at the panic, and the
+  test shows the state at the panic.
 
 The lock invariant (``kernel_unit_assert_lock_rule()``) does not apply to a
 refused call: this call does not release the lock.
@@ -1001,6 +1044,32 @@ and the scheduler lock around the walk and its callbacks. The shadow
 ``_priq_wait_add()`` of ``priority_q.h``. With ``CONFIG_WAITQ_SCALABLE`` or
 ``CONFIG_SCHED_SCALABLE``, the test source also includes
 ``kernel/priority_queues.c`` and ``lib/utils/rb.c``, as ``sched`` does.
+
+Guard entries
+=============
+
+The ``msgq`` and ``stack`` applications put one guard entry after each
+buffer of a test, filled with ``KERNEL_UNIT_FILL``. Thus a test can show
+that no operation writes after the end of the buffer. This also applies
+after a failed assertion or with ``CONFIG_NO_RUNTIME_CHECKS``, and no memory
+fault occurs. ``kernel_unit_assert_filled()`` checks the guard entry. The
+type of the entry is local to each application.
+
+Checks that do not return
+=========================
+
+The fakes ``assert_post_action()``, ``unit_syscall_oops()`` and
+``z_fatal_error()`` return, so the unit continues after a failed check or
+a panic (see `Known limits`_). Sometimes the unit then uses an invalid
+pointer, for example a NULL pointer after an assertion. Then the test
+crashes. If the unit continues in this way, use
+``zassert_stopped_by_assertion(call)``, ``zassert_stopped_by_oops(call)``
+or ``zassert_stopped_by_panic(call)`` of ``kernel_unit_models.h``. The macro
+gives the fake a ``custom_fake`` that calls ``longjmp()`` back into the
+test, and removes it after the call. Examples are in ``mem_slab``,
+``msgq``, ``mutex`` and ``condvar``. ``zassert_stopped_by_panic()`` also
+stops the unit at the ISR refusal of ``z_pend_curr()`` (see `Scheduler
+refusal in an ISR`_).
 
 Doxygen comments
 ================
@@ -1250,7 +1319,8 @@ Known limits
   do not return. After
   an oops or a failed assertion, the unit continues in the test. Thus a
   test cannot show that the unit stops. It shows the order: the oops or
-  the assertion comes before the first change of the object.
+  the assertion comes before the first change of the object. For a stop,
+  see `Checks that do not return`_.
 - ``K_SYSCALL_MEMORY()`` checks the size (``ptr + size >= ptr``) before
   ``Z_DETECT_POINTER_OVERFLOW()``. If the size check passes, the overflow
   check is always false. Thus each ``z_vrfy_*`` function with a user
