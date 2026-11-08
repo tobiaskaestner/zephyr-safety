@@ -57,6 +57,9 @@ Test applications
    * - ``mutex``
      - ``kernel/mutex.c``
      - 13
+   * - ``obj_core``
+     - ``kernel/obj_core.c``
+     - 5
    * - ``sched_ref``
      - the fake group ``sched_ref`` (no kernel source file)
      - 2
@@ -548,6 +551,12 @@ it must not link. The groups are:
   ``k_obj_core_stats_deregister()`` (``kernel/obj_core.c`` with
   ``CONFIG_OBJ_CORE_STATS``). Link it with
   ``kernel_unit_fakes_ifdef(CONFIG_OBJ_CORE_STATS obj_core_stats)``.
+- ``usage``: ``z_kernel_stats_raw()`` and ``z_kernel_stats_query()``
+  (``kernel/usage.c``, header ``fakes/usage.h``). With
+  ``CONFIG_OBJ_CORE_STATS_SYSTEM``, ``kernel/obj_core.c`` puts them into the
+  statistics descriptor of the kernel object type. Link it with
+  ``kernel_unit_fakes_ifdef(CONFIG_OBJ_CORE_STATS_SYSTEM usage)``, and
+  include ``fakes/usage.h`` before the unit under test.
 - ``kobject``: ``k_object_init()`` (``kernel/userspace/userspace.c``). Link
   it only with ``CONFIG_USERSPACE``.
 - ``syscall_handler``: the fakes of the shadow
@@ -663,6 +672,11 @@ of each unit are:
   ``CONFIG_ASSERT`` (the assertions of ``k_sched_lock()`` and
   ``k_sched_unlock()``). No scenario with ``CONFIG_USE_SWITCH``:
   ``scheduler.c`` and its real headers do not read it.
+- ``obj_core.c``: ``CONFIG_OBJ_CORE`` (all scenarios,
+  ``CONFIG_OBJ_CORE_SYSTEM`` has no prompt), ``CONFIG_OBJ_CORE_STATS``,
+  ``CONFIG_OBJ_CORE_STATS_SYSTEM`` (scenario ``stats_no_system`` disables
+  it), ``CONFIG_MP_MAX_NUM_CPUS`` and ``CONFIG_USERSPACE`` (for
+  ``z_vrfy_k_sem_init()``).
 
 Kconfig options for the harness
 ===============================
@@ -1133,6 +1147,21 @@ and the scheduler lock around the walk and its callbacks. The shadow
 ``_priq_wait_add()`` of ``priority_q.h``. With ``CONFIG_WAITQ_SCALABLE`` or
 ``CONFIG_SCHED_SCALABLE``, the test source also includes
 ``kernel/priority_queues.c`` and ``lib/utils/rb.c``, as ``sched`` does.
+
+Real object core code
+=====================
+
+The ``obj_core`` application does not link the fake groups ``obj_core``
+and ``obj_core_stats``. Its second source includes ``kernel/sem.c`` and
+calls the real object core code. The tests never walk a list that can
+have a cycle without a bound (``src/obj_core_list.h``).
+
+The tests of the re-init defect (see
+``claude/kernel-unit/unit-tests/findings/obj_core-findings.md`` in the
+workspace) assert the correct behavior and have
+``ZTEST_EXPECT_FAIL()``. If a fix makes such a test pass, ztest reports a
+failure. Then remove the ``ZTEST_EXPECT_FAIL()`` line, and regenerate the
+expected sets of the application (see `Test inventory`_).
 
 Guard entries
 =============
