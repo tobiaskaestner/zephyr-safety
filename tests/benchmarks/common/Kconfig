@@ -1,0 +1,367 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Options that all latency benchmarks share. An app sources this file
+# from its own Kconfig.
+
+menu "Latency benchmark common options"
+
+config LATBENCH_SAMPLES
+	int "Number of samples in one run"
+	default 100000
+
+config LATBENCH_WARMUP
+	int "Number of samples to discard at the start"
+	default 16
+
+# The board port can give defaults for the symbols below (for example
+# LATBENCH_CODE_RAM_REGION). The port file comes first, so that its
+# defaults have priority.
+orsource "boards/$(BOARD)/Kconfig.port"
+
+choice LATBENCH_CODE_PLACE
+	prompt "Place of the code"
+	default LATBENCH_CODE_FLASH
+	help
+	  The latency of code in flash depends on the address of the code
+	  (flash wait states, prefetch and cache). Select how the build
+	  places the code. The guide (pitfalls, code placement) tells which
+	  option to use for which result.
+
+config LATBENCH_CODE_FLASH
+	bool "Flash (XIP), one build"
+	help
+	  All code runs from flash, at the address that the linker gives it.
+	  This is the layout of a normal application. The result is valid
+	  only for this one build.
+
+config LATBENCH_CODE_FLASH_PAD
+	bool "Flash (XIP), moved by a code pad"
+	help
+	  As LATBENCH_CODE_FLASH, but common/src/pad.c moves all app and
+	  kernel code by LATBENCH_CODE_PAD_BYTES. With a pad of 0 the code
+	  layout is the layout of LATBENCH_CODE_FLASH. Report an absolute
+	  number as the range over a set of pads (an experiment axis).
+
+config LATBENCH_CODE_RAM
+	bool "Hot code in RAM"
+	select CODE_DATA_RELOCATION
+	select CODE_DATA_RELOCATION_SRAM if LATBENCH_CODE_RAM_REGION = "RAM"
+	help
+	  common/latbench.cmake relocates the code of the hot paths to the
+	  RAM region LATBENCH_CODE_RAM_REGION (zephyr_code_relocate()). The
+	  startup code copies it from flash. The code of the hot paths then
+	  has no flash wait states, and its address has no effect on the
+	  latency. Use this option to compare two builds. The board port
+	  must give the region.
+
+endchoice
+
+config LATBENCH_CODE_PAD_BYTES
+	int "Bytes of code padding before the app and kernel code"
+	depends on LATBENCH_CODE_FLASH_PAD || LATBENCH_CODE_RAM
+	range 0 1024
+	default 0
+	help
+	  common/src/pad.c puts a function of this size before all other
+	  code of the app and the kernel, so that all that code moves by
+	  this number of bytes. Use a multiple of 4. With LATBENCH_CODE_RAM
+	  the pad is the first function of the relocated code, and it moves
+	  only that code.
+
+config LATBENCH_CODE_RAM_REGION
+	string "Memory region of the hot code"
+	depends on LATBENCH_CODE_RAM
+	default ""
+	help
+	  The LOCATION argument of zephyr_code_relocate(). "RAM" is the
+	  region of the zephyr,sram node. Then Zephyr gives the relocated
+	  code an MPU region that allows execution
+	  (CODE_DATA_RELOCATION_SRAM). Another value must be the name of a
+	  devicetree memory region (zephyr,memory-region) that the port adds,
+	  and the MPU must allow execution there. This is not tested.
+	  The default comes from common/boards/<board>/Kconfig.port. If it is
+	  empty, the port has no RAM placement, and the build stops.
+
+config LATBENCH_CODE_RAM_KERNEL
+	bool "Relocate the kernel"
+	depends on LATBENCH_CODE_RAM
+	default y
+	help
+	  All files of the library "kernel".
+
+config LATBENCH_CODE_RAM_ARCH
+	bool "Relocate the arch code"
+	depends on LATBENCH_CODE_RAM
+	default y
+	help
+	  The files of the libraries arch__arm__core__cortex_m and
+	  arch__arm__core__mpu, without the code that runs before the startup
+	  code copies the relocated code (reset.S, prep_c.c, vector_table.S).
+
+config LATBENCH_CODE_RAM_DRIVERS
+	bool "Relocate the timer, GPIO and interrupt controller drivers"
+	depends on LATBENCH_CODE_RAM
+	default y
+	help
+	  All files of the libraries drivers__timer, drivers__gpio and
+	  drivers__interrupt_controller that the build has.
+
+config LATBENCH_CODE_RAM_APP
+	bool "Relocate the app and the common benchmark code"
+	depends on LATBENCH_CODE_RAM
+	default y
+	help
+	  All files of the library "app": the app, common/src and the board
+	  port. The code pad is always relocated.
+
+config LATBENCH_DATA_PAD
+	bool "Data pad before the kernel data"
+	help
+	  common/src/data_pad.c adds an array of LATBENCH_DATA_PAD_BYTES to
+	  the .bss of the app. The data of the kernel (thread objects, the
+	  interrupt stack, the thread stacks) comes after it, so it moves by
+	  about this size. For a check of the data placement effect: the
+	  latency can depend on the address of the stacks (for example SRAM1
+	  or SRAM2). lat_meta_print() prints data_pad, data_pad_at and msp.
+
+config LATBENCH_DATA_PAD_BYTES
+	int "Bytes of the data pad"
+	depends on LATBENCH_DATA_PAD
+	range 4 65536
+	default 1024
+
+config LATBENCH_HIST_BINS
+	int "Number of 1-cycle histogram bins"
+	range 1 65536
+	default 4096
+	help
+	  Values from 0 to LATBENCH_HIST_BINS - 1 go into a bin of their own.
+	  Larger values go into log2 overflow bins, and max records the
+	  largest one. A value of 2^31 or more is a negative difference. It
+	  only counts as invalid.
+
+config LATBENCH_HIST_COARSE_BINS
+	int "Number of coarse histogram bins"
+	default 0
+	help
+	  Coarse bins follow the 1-cycle bins. Each one is
+	  2^LATBENCH_HIST_COARSE_SHIFT cycles wide. Use them for loads that
+	  make long latencies: 2048 fine and 2048 coarse bins of 32 cycles
+	  cover 0 to 67583 cycles with the RAM of 4096 fine bins.
+
+config LATBENCH_HIST_COARSE_SHIFT
+	int "log2 of the width of a coarse bin"
+	range 1 12
+	default 5
+
+config LATBENCH_PHASE_BINS
+	int "Number of bins of a phase histogram"
+	default 64
+	help
+	  A phase histogram splits the kernel tick into this many bins of
+	  equal width. For each bin it records count, min, max and sum of
+	  the samples whose stimulus edge had that tick phase.
+
+choice LATBENCH_STIM_MODE
+	prompt "Time between two stimuli (apps with the hardware stimulus)"
+	default LATBENCH_STIM_RANDOM
+
+config LATBENCH_STIM_RANDOM
+	bool "Random"
+	help
+	  The next edge comes a random time in [LATBENCH_STIM_MIN_US,
+	  LATBENCH_STIM_MAX_US) after the code that handled the previous
+	  edge armed it. The seed is LATBENCH_STIM_SEED, so each run with
+	  the same seed uses the same sequence of delays.
+
+config LATBENCH_STIM_FIXED
+	bool "Fixed period"
+	help
+	  The next edge comes LATBENCH_STIM_PERIOD_US plus
+	  LATBENCH_STIM_PERIOD_ADJ_CYC core cycles after the previous edge.
+	  The period does not depend on the latency. If the code arms the
+	  next edge too late, the stimulus counts an overrun and starts a
+	  new period from the time of arming.
+
+endchoice
+
+config LATBENCH_STIM_SEED
+	hex "Seed of the random stimulus"
+	depends on LATBENCH_STIM_RANDOM
+	range 0x1 0xffffffff
+	default 0x2545f491
+	help
+	  Start value of the xorshift32 generator of the random delays (0 is
+	  not a valid state). The default is the seed of all runs before
+	  this option. The load generators have seeds of their own; they do
+	  not change with this option.
+
+config LATBENCH_STIM_PERIOD_US
+	int "Period of the fixed stimulus (us)"
+	depends on LATBENCH_STIM_FIXED
+	default 300
+	help
+	  On nucleo_g474re TIM2 and the system timer count the same clock. If the period is a
+	  whole number of ticks, each edge has the same tick phase. Use
+	  LATBENCH_STIM_PERIOD_ADJ_CYC to move the phase.
+
+config LATBENCH_STIM_PERIOD_ADJ_CYC
+	int "Cycles added to the period of the fixed stimulus"
+	depends on LATBENCH_STIM_FIXED
+	range -10000 10000
+	default 1
+	help
+	  The unit is one count of the stimulus timer (a core cycle on
+	  nucleo_g474re). With a period of a whole number of ticks, the tick
+	  phase of each edge moves by this many counts. 0 keeps the phase constant. A
+	  small value scans the full tick slowly: 1 cycle at 170 MHz and
+	  10000 ticks/s scans the tick in 17000 edges.
+
+config LATBENCH_SWTRIG
+	bool "Also pend the response IRQ from software (NVIC STIR)"
+	depends on CPU_CORTEX_M && ARMV7_M_ARMV8_M_MAINLINE
+	help
+	  The app alternates two stimuli in one image: an edge of the wire,
+	  then a write of the response IRQ to NVIC STIR by a trigger thread.
+	  The trigger thread reads the stimulus timer just before the write.
+	  The same ISR records the software samples in histograms with the
+	  suffix _sw. The difference to the edge samples is the cost of the
+	  hardware path (compare match, pin, wire, input synchronizer,
+	  EXTI). See common/src/swtrig.c. Only for the apps and paths that
+	  support it (irq_latency: wrapped and direct; wake_latency).
+
+config LATBENCH_TAIL
+	bool "Witnesses of the tail samples"
+	depends on CPU_CORTEX_M_HAS_DWT && CORTEX_M_SYSTICK
+	help
+	  Keep a table of the largest samples of the main histograms, with
+	  the counters of a window around each sample: DWT EXCCNT, SysTick
+	  VAL, the load counters and the interrupted PC. The host names the
+	  cause of each sample from them (scripts/probatrix/benchmarks/tails.py). The
+	  witness code runs after the end time stamp of the sample. See
+	  latbench/tail.h.
+
+config LATBENCH_TAIL_N
+	int "Rows of a witness table"
+	depends on LATBENCH_TAIL
+	range 1 256
+	default 32
+
+config LATBENCH_TAIL_MIN_CYC
+	int "Smallest sample for a witness table (cycles)"
+	depends on LATBENCH_TAIL
+	default 0
+	help
+	  Only samples of this value or more go into the table. The table
+	  keeps the largest of them. The LAT TAIL line counts all of them
+	  (seen=).
+
+endmenu
+
+menu "Load generators (common/src/load.c)"
+
+config LATBENCH_LOAD_THREADS
+	int "Number of load threads"
+	range 0 64
+	default 0
+
+choice LATBENCH_LOAD_THREAD_KIND
+	prompt "What each load thread does"
+	default LATBENCH_LOAD_THREAD_BLOCKED
+
+config LATBENCH_LOAD_THREAD_BLOCKED
+	bool "Waits forever on a semaphore of its own"
+
+config LATBENCH_LOAD_THREAD_SLEEPER
+	bool "Sleeps for a random time, in a loop"
+	help
+	  Each sleep adds a timeout to the timeout queue, and each wake is
+	  a timer expiry and a switch.
+
+config LATBENCH_LOAD_THREAD_BUSY
+	bool "Busy loop at the lowest application priority"
+	help
+	  All busy threads have the same priority. With TIMESLICING=y they
+	  take turns at each slice expiry.
+
+endchoice
+
+config LATBENCH_LOAD_THREAD_PRIO
+	int "Priority of the blocked and sleeping load threads"
+	default 5
+
+config LATBENCH_LOAD_THREAD_STACK
+	int "Stack size of a load thread"
+	default 384
+
+config LATBENCH_LOAD_SLEEP_MIN_MS
+	int "Minimum sleep of a load thread (ms)"
+	depends on LATBENCH_LOAD_THREAD_SLEEPER
+	default 1
+
+config LATBENCH_LOAD_SLEEP_MAX_MS
+	int "Maximum sleep of a load thread (ms)"
+	depends on LATBENCH_LOAD_THREAD_SLEEPER
+	default 20
+
+config LATBENCH_LOAD_TIMERS
+	int "Number of load timers (k_timer)"
+	range 0 512
+	default 0
+
+choice LATBENCH_LOAD_TIMER_KIND
+	prompt "Kind of the load timers"
+	default LATBENCH_LOAD_TIMER_PERIODIC
+
+config LATBENCH_LOAD_TIMER_PERIODIC
+	bool "Periodic, with random period and start"
+	help
+	  Each timer gets a period in [LATBENCH_LOAD_TIMER_MIN_MS,
+	  LATBENCH_LOAD_TIMER_MAX_MS] and a random first expiry. The expiry
+	  function runs in the system timer ISR.
+
+config LATBENCH_LOAD_TIMER_FAR
+	bool "One-shot, one hour from the start"
+	help
+	  The timers stay in the timeout queue for the whole run and never
+	  expire. Only the length of the queue changes.
+
+endchoice
+
+config LATBENCH_LOAD_TIMER_MIN_MS
+	int "Minimum period of a periodic load timer (ms)"
+	depends on LATBENCH_LOAD_TIMER_PERIODIC
+	default 10
+
+config LATBENCH_LOAD_TIMER_MAX_MS
+	int "Maximum period of a periodic load timer (ms)"
+	depends on LATBENCH_LOAD_TIMER_PERIODIC
+	default 100
+
+config LATBENCH_LOAD_TIMER_SEED
+	hex "Seed of the periodic load timers"
+	depends on LATBENCH_LOAD_TIMER_PERIODIC
+	range 0x1 0xffffffff
+	default 0x6a09e667
+	help
+	  Start value of the xorshift32 generator that gives the period and
+	  the first expiry of each load timer. The default is the seed of all
+	  runs before this option. The seed sets which ticks have many
+	  expiries, and thus the long system timer ISRs of the run.
+	  scripts/probatrix/benchmarks/loadmodel.py calculates these ticks for a seed.
+
+config LATBENCH_SYSTICK_PRIO
+	int "IRQ priority of SysTick (-1: the driver default)"
+	depends on CORTEX_M_SYSTICK
+	default -1
+	help
+	  A value of 0 or more sets the priority of SysTick at the start of
+	  the load, in the numbers of IRQ_CONNECT() (0 is the highest).
+	  The driver gives SysTick the same priority as an IRQ with
+	  priority 0, and SysTick then goes first. With a value of 1, an
+	  IRQ with priority 0 can preempt the SysTick ISR, except in its
+	  locked sections. load_print() prints the value that the NVIC
+	  has as "systick_prio".
+
+endmenu
