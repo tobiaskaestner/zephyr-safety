@@ -159,6 +159,16 @@
  * contract hold, also the rule that the CPU runs a thread with the highest
  * priority.
  *
+ * The scenario @c kernel.unit.sem.real_sched
+ * (@kconfig{CONFIG_KERNEL_UNIT_SEM_REAL_SCHED}) runs the same tests on the
+ * real @c kernel/sched.c. The scheduler is then the real code on the model of
+ * the platform, as in the application sched (adapter
+ * @c kernel_unit_sched_adapter.inc). The tests call the helpers ref_*(): each
+ * helper has two implementations, one for the reference fake and one for the
+ * real scheduler. The assertions are the same in both builds. The binary of
+ * this scenario has only the tests test_ref_*: the other tests need the
+ * scripted fakes of the scheduler.
+ *
  * Priorities in these tests are Zephyr priorities: a lower number is a higher
  * priority.
  */
@@ -281,8 +291,17 @@
 #include <string.h>
 #include <zephyr/ztest.h>
 #include <kernel_unit.h>
+#ifdef CONFIG_KERNEL_UNIT_SEM_REAL_SCHED
+#include <kernel_unit_platform.h>
+#include <kernel_unit_sched_contract.h>
+#include <fakes/timeout.h>
+#include <fakes/timeslicing.h>
+#include <fakes/thread.h>
+#include <fakes/fatal.h>
+#else
 #include <kernel_unit_models.h>
 #include <kernel_unit_sched_ref.h>
+#endif
 #ifdef CONFIG_OBJ_CORE
 #include <fakes/obj_core.h>
 #endif
@@ -292,6 +311,42 @@
 #ifdef CONFIG_ASSERT
 #include <fakes/assert.h>
 #endif
+
+#ifdef CONFIG_KERNEL_UNIT_SEM_REAL_SCHED
+/* The scheduler of the unit: the real sched.c, and the adapter of its contract tests. */
+#include <kernel/sched.c>
+#include <kernel_unit_sched_adapter.inc>
+
+/*
+ * Two spies on the calls of sem.c into the scheduler, in place of the trace
+ * of the reference fake. They call the real function. The macros come after
+ * the spies, so that only the calls in sem.c go through them.
+ */
+static unsigned int n_reschedules;
+static struct k_thread *spied_woken[4];
+static size_t n_spied_woken;
+
+static void spy_z_reschedule(struct k_spinlock *lock, k_spinlock_key_t key)
+{
+	n_reschedules++;
+	z_reschedule(lock, key);
+}
+
+static bool spy_z_sched_wake(_wait_q_t *wait_q, int swap_retval, void *swap_data)
+{
+	struct k_thread *first = _priq_wait_best(&wait_q->waitq);
+	bool woke = z_sched_wake(wait_q, swap_retval, swap_data);
+
+	if (woke && (n_spied_woken < ARRAY_SIZE(spied_woken))) {
+		spied_woken[n_spied_woken++] = first;
+	}
+
+	return woke;
+}
+
+#define z_reschedule  spy_z_reschedule
+#define z_sched_wake  spy_z_sched_wake
+#endif /* CONFIG_KERNEL_UNIT_SEM_REAL_SCHED */
 
 #include <kernel/sem.c>
 
@@ -304,6 +359,7 @@
 /* Timeout that is not K_NO_WAIT and not K_FOREVER */
 #define TEST_TIMEOUT K_TICKS(10)
 
+#ifndef CONFIG_KERNEL_UNIT_SEM_REAL_SCHED
 /* Value of a spy record before the spy fake runs */
 #define COUNT_UNSET 0xDEADBEEFU
 
@@ -363,14 +419,21 @@ static void spy_on_lock(struct k_sem *sem)
 	z_pend_curr_fake.custom_fake = pend_spy;
 }
 
+#endif /* !CONFIG_KERNEL_UNIT_SEM_REAL_SCHED */
+
 /* Put a semaphore into a known state without k_sem_init(). */
 static void sem_prepare(struct k_sem *sem, unsigned int count, unsigned int limit)
 {
 	memset(sem, 0, sizeof(*sem));
 	sem->count = count;
 	sem->limit = limit;
+#ifdef CONFIG_KERNEL_UNIT_SEM_REAL_SCHED
+	/* The real wait queue needs its initial state. The reference fake does not. */
+	z_waitq_init(&sem->wait_q);
+#endif
 }
 
+#ifndef CONFIG_KERNEL_UNIT_SEM_REAL_SCHED
 /*
  * Assert the lock invariant of one operation (kernel_unit_models.h) on
  * sem_lock. The check permits calls before the lock: with CONFIG_ASSERT,
@@ -392,6 +455,11 @@ static void sem_unit_before(void *fixture)
 }
 
 ZTEST_SUITE(sem_unit, NULL, NULL, sem_unit_before, NULL, NULL);
+#else
+ZTEST_SUITE(sem_unit, NULL, NULL, NULL, NULL, NULL);
+#endif /* !CONFIG_KERNEL_UNIT_SEM_REAL_SCHED */
+
+#ifndef CONFIG_KERNEL_UNIT_SEM_REAL_SCHED
 
 /*
  * Tests: Initialization. Each test is in the group of the function that it
@@ -2315,6 +2383,8 @@ ZTEST(sem_unit, test_obj_core_type_covers_static_semaphores)
 }
 #endif /* CONFIG_OBJ_CORE_SEM */
 
+#endif /* !CONFIG_KERNEL_UNIT_SEM_REAL_SCHED */
+
 /*
  * Tests: Semaphore on the reference scheduler. Each test is in the group of the function that it
  * tests. The design text is in that group, or in the introduction of
@@ -2330,6 +2400,83 @@ static struct k_thread ref_c;
 
 /* The semaphore that an action of the environment uses. */
 static struct k_sem *env_sem;
+
+#ifdef CONFIG_KERNEL_UNIT_SEM_REAL_SCHED
+
+/*
+ * The helpers on the real kernel/sched.c. The threads are real threads of the
+ * adapter. The CPU runs ref_main after ref_install().
+ */
+
+#define woken   spied_woken
+#define n_woken n_spied_woken
+
+/* Install the real scheduler: ref_main runs with priority prio. */
+static void ref_install(int prio)
+{
+	kernel_unit_contract_setup();
+	kernel_unit_contract_thread(&ref_main, prio);
+	kernel_unit_contract_start(&ref_main);
+	n_woken = 0U;
+	n_reschedules = 0U;
+}
+
+/* Add a ready thread. */
+static void ref_thread(struct k_thread *thread, int prio)
+{
+	kernel_unit_contract_thread(thread, prio);
+}
+
+/* Let a thread wait on the semaphore (a wait in the past). */
+static void ref_wait(struct k_thread *thread, struct k_sem *sem, k_timeout_t timeout)
+{
+	kernel_unit_contract_wait(thread, &sem->wait_q, timeout);
+}
+
+static void ref_env_thread(struct k_thread *thread, void (*action)(void))
+{
+	kernel_unit_contract_env_thread(thread, action);
+}
+
+static void ref_env_isr(void (*action)(void))
+{
+	kernel_unit_contract_env_isr(action);
+}
+
+/* The return value of the last wake of a thread. */
+static int ref_ret(struct k_thread *thread)
+{
+	return kernel_unit_contract_ret(thread);
+}
+
+static bool ref_is_pending(struct k_thread *thread)
+{
+	return z_is_thread_pending(thread);
+}
+
+static bool ref_is_ready(struct k_thread *thread)
+{
+	return z_is_thread_ready(thread);
+}
+
+/* A thread has an armed timeout. */
+static bool ref_is_armed(struct k_thread *thread)
+{
+	return z_is_thread_timeout_active(thread);
+}
+
+/* The number of calls of z_reschedule() by the unit since ref_install(). */
+static unsigned int ref_reschedules(void)
+{
+	return n_reschedules;
+}
+
+static void ref_assert_ok(void)
+{
+	kernel_unit_contract_assert_ok();
+}
+
+#else /* CONFIG_KERNEL_UNIT_SEM_REAL_SCHED */
 
 /*
  * The helpers on the reference fake of the scheduler (kernel_unit_sched_ref.h).
@@ -2417,6 +2564,8 @@ static void ref_assert_ok(void)
 {
 	kernel_unit_sched_ref_assert_ok();
 }
+
+#endif /* CONFIG_KERNEL_UNIT_SEM_REAL_SCHED */
 
 /* Add a thread that waits on the semaphore with K_FOREVER. */
 static void ref_waiter(struct k_thread *thread, int prio, struct k_sem *sem)

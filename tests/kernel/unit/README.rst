@@ -24,6 +24,12 @@ The application ``sched_ref`` is an exception: it includes no kernel source
 file. It is the self-test of the reference fake of the scheduler (see
 `Reference fake of the scheduler`_).
 
+The application ``sched`` is the other exception: its kernel-internal headers
+are real, and the arch layer below the unit has a model of the platform (see
+`The real scheduler on the platform model`_). It also includes
+``kernel/scheduler.c``, the second source file of the scheduler contract (see
+`Contract tests of the scheduler`_).
+
 Test applications
 *****************
 
@@ -38,6 +44,16 @@ Test applications
      - 7
    * - ``sched_ref``
      - the fake group ``sched_ref`` (no kernel source file)
+     - 2
+   * - ``sched``
+     - ``kernel/sched.c`` with its real headers (and ``kernel/scheduler.c``
+       for the contract tests)
+     - 12
+   * - ``scheduler``
+     - ``kernel/scheduler.c``
+     - 5
+   * - ``timeslicing``
+     - ``kernel/timeslicing.c``
      - 2
 
 `Configurations`_ gives the configuration options of each unit.
@@ -335,8 +351,44 @@ the *shadow headers*.
   ``__ztest_set_test_result_mrsh.c`` and ``libc-hooks.h`` are empty. ztest
   and ``zephyr/sys/libc-hooks.h`` include them.
 
+- ``kernel_arch_func.h`` replaces the arch header of a real port (for
+  Cortex-M ``arch/arm/include/cortex_m/kernel_arch_func.h``). It declares the
+  fakes ``arch_swap()``, ``arch_switch()`` and ``arch_spin_relax()`` of the
+  group ``arch``. ``kernel/sched.c`` and ``kswap.h`` include it.
+- ``zephyr/arch/cpu.h`` gives ``struct _thread_arch`` the two fields of the
+  Cortex-M thread record that the context switch uses:
+  ``swap_return_value`` and ``basepri``. Only the model group ``platform``
+  uses them.
+
 ``kernel/include`` is not on the include path. If a unit includes a new
-kernel-internal header, the build fails until the header has a shadow.
+kernel-internal header, the build fails until the header has a shadow, or
+until the application makes the header real (see `Real headers of an
+application`_).
+
+Real headers of an application
+==============================
+
+An application can make kernel-internal headers real (decision Q8 of the unit
+map). Thus it states its unit boundary in its ``CMakeLists.txt``:
+
+.. code-block:: cmake
+
+   kernel_unit_real_headers(ksched kthread wait_q)
+
+For each name, ``kernel_unit_real_headers()`` writes a forwarding header
+``<build>/kernel_unit/real_include/<name>.h`` with one ``#include`` of
+``kernel/include/<name>.h``. This directory comes before ``common/include``.
+The other kernel-internal headers stay shadows. A forwarding header and not
+a copy: the compiler messages and gcov see the real path. Each name also
+gives the definition ``KERNEL_UNIT_REAL_HEADER_<name>``.
+
+Do not link a fake group that fakes a function of a real header. For
+example, the group ``sched`` fakes ``z_sched_wake()``, which is inline code
+of the real ``ksched.h``. Today the applications ``sched`` and ``scheduler``
+have real headers. ``scheduler`` makes ``kthread.h``, ``run_q.h``,
+``priority_q.h``, ``kspinlock.h`` and ``ipi.h`` real and links the group
+``sched``. The real ``kthread.h`` calls ``z_add_thread_timeout()``, so the
+shadow ``timeout_q.h`` has a fake of it.
 
 Pure helpers stay real
 ======================
@@ -429,7 +481,8 @@ it must not link. The groups are:
   of ``zephyr/arch/cpu.h`` and, with ``CONFIG_USERSPACE``, of
   ``zephyr/arch/syscall.h``. The group also has ``arch_is_in_isr()``,
   ``arch_thread_return_value_set()`` and ``arch_coprocessors_disable()`` of
-  ``kernel_arch_interface.h``. With ``CONFIG_USE_SWITCH``,
+  ``kernel_arch_interface.h``, and ``arch_swap()``, ``arch_switch()`` and
+  ``arch_spin_relax()`` of ``kernel_arch_func.h``. With ``CONFIG_USE_SWITCH``,
   the real ``kernel_internal.h`` defines ``arch_thread_return_value_set()``,
   and the group has no fake of it.
 - ``sched``: the kernel-internal scheduler interface. These are the fakes
@@ -448,7 +501,8 @@ it must not link. The groups are:
   After the reset, it returns NULL. A test that needs a current thread sets
   ``return_val``. ``z_sched_waitq_walk()`` and ``z_sched_wait()`` are the
   fakes of the shadow ``scheduler.h`` (the list
-  ``SCHEDULER_C_FFF_FAKES_LIST``).
+  ``SCHEDULER_C_FFF_FAKES_LIST``). The unit test of ``kernel/scheduler.c``
+  (application ``scheduler``) links ``sched`` and not ``scheduler``.
 - ``kernel_internal``: ``z_handle_obj_poll_events()`` (``kernel/poll.c``).
 - ``mempool``: ``z_thread_malloc()`` and ``k_free()``
   (``kernel/mempool.c``). After the reset, ``z_thread_malloc()`` returns
@@ -492,6 +546,24 @@ it must not link. The groups are:
   kernel source file defines its functions. It sets the ``custom_fake`` of
   the fakes of the groups ``sched`` and ``arch``, so it needs the groups
   ``sched``, ``arch``, ``fatal`` and ``init``.
+- ``timeout``: ``z_add_timeout()``, ``z_try_abort_timeout()`` and
+  ``z_timeout_inflight_superseded()`` (``kernel/timeout.c``, header
+  ``fakes/timeout.h``). Link it only with the real ``timeout_q.h``: with the
+  shadow, ``z_try_abort_thread_timeout()`` is a fake of the group ``sched``.
+  After the reset, each fake returns 0. The opt-in model
+  (``kernel_unit_timeout_model_install()``) is the C form of the module
+  Timeout: armed timeouts with a deadline on a fake clock, and
+  ``kernel_unit_timeout_expire_first()``, which runs the handler of the first
+  armed timeout.
+- ``timeslicing``: ``z_time_slice_reset()`` and the data ``pending_current``
+  (``kernel/timeslicing.c``, header ``fakes/timeslicing.h``).
+- ``thread``: ``z_dummy_thread_init()`` (``kernel/thread.c``, header
+  ``fakes/thread.h``). Do not link it in a unit test of ``kernel/thread.c``.
+- ``platform``: the model of the platform below the scheduler (see `The real
+  scheduler on the platform model`_). This group is a model group, as
+  ``sched_ref``. It sets the ``custom_fake`` of the fakes of the group
+  ``arch``, so it needs the groups ``arch`` and ``init``. With the group
+  ``timeout``, its timer ISR lets the timeouts expire.
 
 For each linked group, ``kernel_unit_fakes()`` adds the definition
 ``KERNEL_UNIT_FAKE_GROUP_<group>`` to the sources. Thus a shared header can
@@ -516,6 +588,27 @@ of each unit are:
   (``CONFIG_NO_RUNTIME_CHECKS``, ``CONFIG_ASSERT_ON_ERRORS``).
 - ``sched_ref`` (the self-test of the reference fake): ``CONFIG_ASSERT``
   (scenario ``assert``), for the assertion hook of the ISR refusal.
+- ``sched.c``: the context switch (``CONFIG_USE_SWITCH``, scenarios ``switch``
+  and ``switch_assert``; the default is ``arch_swap()`` with PendSV), the run
+  queue backend (``CONFIG_SCHED_MULTIQ``), the wait queue backend
+  (``CONFIG_WAITQ_SCALABLE``), ``CONFIG_TIMESLICING`` (scenario
+  ``no_timeslicing``), ``CONFIG_NUM_METAIRQ_PRIORITIES`` (scenario
+  ``metairq``) and ``CONFIG_ASSERT`` (with ``CONFIG_SPIN_VALIDATE``). The
+  option ``CONFIG_KERNEL_UNIT_CORTEX_M_SWITCH`` of the application (default
+  y) selects ``CONFIG_SWAP_NONATOMIC`` and ``CONFIG_USE_SWITCH_SUPPORTED``, as
+  the Cortex-M port does. The kinds of priorities, each with both switch
+  variants: ``CONFIG_NUM_PREEMPT_PRIORITIES=0`` (scenarios ``coop_only`` and
+  ``coop_only_switch``, ``CONFIG_PREEMPT_ENABLED`` is n) and
+  ``CONFIG_NUM_COOP_PRIORITIES=0`` (scenarios ``preempt_only`` and
+  ``preempt_only_switch``, ``CONFIG_COOP_ENABLED`` is n). A test that needs a
+  kind of thread that the scenario does not have skips with
+  ``CONFIG_PREEMPT_ENABLED`` or ``CONFIG_COOP_ENABLED``.
+- ``scheduler.c``: the wait queue backend (``CONFIG_WAITQ_SCALABLE``, the
+  walk), the run queue backend (``CONFIG_SCHED_SCALABLE``,
+  ``CONFIG_SCHED_MULTIQ``, the init in ``z_sched_init()``) and
+  ``CONFIG_ASSERT`` (the assertions of ``k_sched_lock()`` and
+  ``k_sched_unlock()``). No scenario with ``CONFIG_USE_SWITCH``:
+  ``scheduler.c`` and its real headers do not read it.
 
 Kconfig options for the harness
 ===============================
@@ -767,10 +860,146 @@ with the lock spies or the lock model, because all three replace the
 ``custom_fake`` of ``z_reschedule()``.
 
 An application that uses the fake links the groups ``init`` and ``sched_ref``.
-Today ``sem`` uses it (the tests ``test_ref_*``). The
+Today ``sem`` uses it (the tests ``test_ref_*``). The scenario
+``kernel.unit.sem.real_sched`` of ``sem`` runs the same tests on the real
+``kernel/sched.c`` (see `The tests test_ref_* on the real scheduler`_). The
 application ``sched_ref`` tests the fake against the example values of
 ``verification/mc/kernel/scheduler/MCSchedulerTest.tla`` and against the
 misuses of ``verification/mc/kernel/scheduler/MCScheduler.tla``.
+
+The real scheduler on the platform model
+----------------------------------------
+
+The application ``sched`` builds the real ``kernel/sched.c``. Its headers
+``kswap.h``, ``ksched.h``, ``kthread.h``, ``metairq.h``, ``run_q.h``,
+``priority_q.h``, ``wait_q.h``, ``kspinlock.h``, ``scheduler.h``,
+``kernel_internal.h``, ``timeout_q.h``, ``timeslicing.h``, ``ipi.h`` and
+``usage.h`` are real (see `Real headers of an application`_). With
+``CONFIG_WAITQ_SCALABLE``, the test source also includes
+``kernel/priority_queues.c`` and ``lib/utils/rb.c``: they are data structures
+below the scheduler without a layer below.
+
+The model group ``platform`` (``common/include/kernel_unit_platform.h``,
+``common/fakes/platform.c``) is the contract below the scheduler: the C form of
+``safety/spec/tla/arch/arm/CortexM.tla`` for one Cortex-M CPU. Each model function
+names its operator or its ``@assumption``:
+
+- The interrupt lock is BASEPRI: ``arch_irq_lock()`` returns the old value and
+  locks, ``arch_irq_unlock(key)`` writes the key, ``arch_irq_unlocked(key)``
+  is true only for the key 0.
+- ``arch_is_in_isr()`` is true while an ISR step of the model runs.
+- ``arch_swap()`` sets PendSV pending and unlocks. The ISR steps of the gap run
+  before PendSV (``CONFIG_SWAP_NONATOMIC``). Then PendSV switches to
+  ``_kernel.ready_q.cache``.
+- ``arch_switch()`` (``CONFIG_USE_SWITCH``) comes after ``do_swap()`` has
+  set ``_current``. No gap.
+- The exit of an ISR is a reschedule point: ``z_arm_int_exit()`` without
+  ``CONFIG_USE_SWITCH``, the real ``z_sched_next_handle()`` with it.
+- Without ``CONFIG_PREEMPT_ENABLED`` (``CONFIG_NUM_PREEMPT_PRIORITIES=0``),
+  ``z_arm_int_exit()`` does not set PendSV pending (``exc_exit.c:57``). Then
+  the idle loop switches itself (``idle.c:90-105``): after an ISR that
+  returns to the idle thread, the model sets PendSV pending if the cache is
+  not the idle thread (the switch has the place ``idle``). A cooperative
+  thread keeps the CPU at the exit. With ``CONFIG_USE_SWITCH`` the exit has
+  no such condition.
+
+One host thread runs all threads of a test. The test code always runs as
+``_current``. A switch of a thread that cannot run (it waits or is dead) runs
+the environment steps of the test until the thread runs again: a thread
+action, an action of the thread that runs, an ISR, an ISR in the gap of
+``arch_swap()``, and the timer ISR, which calls the real ``z_thread_timeout()``.
+Then the switch returns the swap return value. If no step is left, the first
+armed timeout expires. If no timeout is armed, the check ``NO_RETURN`` fails.
+A switch of a thread that can run (a preemption) returns at once, and the
+test continues as the new current thread. An environment action must not
+wait (check ``MISUSE``), and it ends after its last reschedule point.
+
+Contract tests of the scheduler
+-------------------------------
+
+The contract tests (``common/src/test_sched_contract.c``, suite
+``sched_contract``) check layer A of ``safety/spec/tla/kernel/Scheduler.tla``,
+with the example values of ``verification/mc/kernel/scheduler/MCSchedulerTest.tla`` and the actions that the
+objects use. The applications ``sched_ref`` and ``sched`` both build them:
+
+- In ``sched_ref``, the scheduler is the reference fake. The adapter is
+  ``sched_ref/src/contract_ref.c``.
+- In ``sched``, the scheduler is the real ``kernel/sched.c`` on the platform
+  model. The adapter is ``common/include/kernel_unit_sched_adapter.inc``. A
+  source file includes it after ``kernel/sched.c``, because a start state
+  calls the static ``update_cache()``. ``sched/src/test_sched.c`` and the
+  scenario ``kernel.unit.sem.real_sched`` include it.
+
+The adapter (``common/include/kernel_unit_sched_contract.h``) makes only what
+the two schedulers do in a different way: the setup, the environment of a
+wait, the code of ``kernel/thread.c`` (abort, priority change) and the
+queries. The actions call the functions of layer A directly. Thus a
+difference between the reference fake and the real code is a failing test. A
+known difference of the reference fake has ``ZTEST_EXPECT_FAIL()`` only in the
+``sched_ref`` build, with its id in a comment.
+
+The contract has two source files: ``kernel/sched.c`` and
+``kernel/scheduler.c`` (``z_sched_waitq_walk()``, ``z_sched_wait()``). The
+contract tests of the walk (operator ``WakeWalk``) and of the wait need the
+real code of both files, so the test source of ``sched`` also includes
+``kernel/scheduler.c``. In ``sched_ref``, the group ``scheduler`` has the
+fakes of these functions, and the reference fake sets their custom fakes.
+The walk callbacks of the tests do what ``kernel/events.c`` and
+``kernel/mailbox.c`` do.
+
+The scenarios of ``sched`` with one kind of priority run the same tests. A
+test whose result is the same for cooperative threads writes its priorities
+with ``KERNEL_UNIT_CONTRACT_PRIO(n)``: with only cooperative priorities, these
+become cooperative priorities in the same order. A test that needs a kind of
+thread that the scenario does not have is skipped (see `Tests for some
+configurations`_).
+
+The tests of the design findings of the scheduler (suite ``sched_unit`` of
+``sched``) assert the behavior that the requirement asks for, and have
+``ZTEST_EXPECT_FAIL()``. The id of the finding is in a comment. After the
+action, such a test asserts only the requirement, so a fix of the code makes
+the test pass, and ztest reports the unexpected pass as a failure. Then
+remove the ``ZTEST_EXPECT_FAIL()`` line, and regenerate the expected sets.
+
+The tests test_ref_* on the real scheduler
+------------------------------------------
+
+The tests ``test_ref_*`` of ``sem`` check ``k_sem_give()``, ``k_sem_take()``
+and ``k_sem_reset()`` against the contract of the scheduler. The scenario
+``kernel.unit.sem.real_sched`` (``CONFIG_KERNEL_UNIT_SEM_REAL_SCHED``) runs
+them on the real ``kernel/sched.c`` and not on the reference fake:
+
+- ``sem/CMakeLists.txt`` makes the same headers real as ``sched`` does, and
+  links the groups ``arch fatal init timeout timeslicing thread platform``. It
+  does not link the groups ``sched``, ``kernel_internal`` and ``sched_ref``.
+- ``test_sem.c`` includes ``kernel/sched.c`` and the adapter before
+  ``kernel/sem.c``. ``Kconfig`` of ``sem`` selects the symbols of the
+  Cortex-M switch model (``SWAP_NONATOMIC``, ``USE_SWITCH_SUPPORTED``).
+- The tests call the helpers ``ref_*()`` (``ref_install()``, ``ref_wait()``,
+  ``ref_ret()``, ``ref_is_armed()``, ``ref_reschedules()`` and others). Each
+  helper has two implementations: one for the reference fake, one for the real
+  scheduler. The assertions are the same in both builds. Two spies in the real
+  build replace the trace of the reference fake: they count the calls of
+  ``z_reschedule()`` and record the thread of each ``z_sched_wake()``.
+- The other tests of ``sem`` need the scripted fakes of the scheduler. The
+  source leaves them out of this binary, and the expected set
+  (``sem/inventory/kernel.unit.sem.real_sched.txt``) has only the eight tests
+  ``test_ref_*``.
+- The scenario has no trace.
+
+The unit test of kernel/scheduler.c
+-----------------------------------
+
+The application ``scheduler`` builds the real ``kernel/scheduler.c`` on the
+fakes of ``kernel/sched.c`` (group ``sched``). Its tests show what the code
+of ``scheduler.c`` does with the layer below: the arguments of
+``z_pend_curr()`` and ``z_sched_lock_reschedule()``, the order of the calls,
+and the scheduler lock around the walk and its callbacks. The shadow
+``wait_q.h`` has a real copy of the walk macros (``_WAIT_Q_FOR_EACH()`` and
+``_WAIT_Q_FOR_EACH_SAFE()``), and a test builds a wait queue with the real
+``_priq_wait_add()`` of ``priority_q.h``. With ``CONFIG_WAITQ_SCALABLE`` or
+``CONFIG_SCHED_SCALABLE``, the test source also includes
+``kernel/priority_queues.c`` and ``lib/utils/rb.c``, as ``sched`` does.
 
 Doxygen comments
 ================

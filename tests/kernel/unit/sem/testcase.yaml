@@ -43,6 +43,12 @@ tests:
       - CONFIG_ASSERT_TEST=y
       - CONFIG_SPIN_VALIDATE=y
       - CONFIG_ASSERT_ON_ERRORS=y
+  # The tests test_ref_* on the real kernel/sched.c (the platform model)
+  # instead of the reference fake. The other tests need the scripted fakes
+  # of the scheduler. They are not in this binary.
+  kernel.unit.sem.real_sched:
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_SEM_REAL_SCHED=y
   kernel.unit.sem.all:
     extra_configs:
       - CONFIG_POLL=y
