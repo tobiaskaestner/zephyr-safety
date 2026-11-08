@@ -18,7 +18,7 @@ reason why each one does not affect the evidence, and the regression tests.
 The note is a separate file and not a part of the design of the library
 (the chapter ``design/`` of the formal design document) for three
 reasons. The note changes with a tool version, not with the model. It
-also covers tools outside ``spec/tla`` (the doc extension). And an
+also covers tools outside ``spec/tla`` (CBMC, the doc extension). And an
 assessor can read the record of each tool version in one place.
 
 .. contents::
@@ -489,6 +489,22 @@ selftest and a survey of the known defects. The archive on the lab host
 exists.
 The decisions on ``WaitQueue!Head``, ``WalkStop`` and ``Waitable!Flush``
 are made and applied (D15, D16 of 2026-10-31).
+
+CBMC
+****
+
+:Version: 6.8.0 of Fedora (``cbmc-6.8.0-1.fc44``, ``cbmc --version``:
+   ``6.8.0 (ad933aa-dirty)``). Not the upstream release (6.11.0).
+:Use: research only. The harness of ``k_sem_give()`` against a predicate
+   from ``KSem.tla`` (workspace notes, ``kernel-unit/cbmc/results.md``).
+   The planted defects of the predicate (step 6 of the notes) showed that
+   the check finds them.
+:Known defects: not surveyed. The Fedora package has local patches
+   ("dirty").
+:Status: no CBMC result is evidence today. Before the first evidence
+   run: the harness in the repository, an upstream release or a recorded
+   reason for the distribution package, an archive of the binary by hash,
+   known-answer harnesses, and a survey of the known defects.
 
 The doc extension
 *****************

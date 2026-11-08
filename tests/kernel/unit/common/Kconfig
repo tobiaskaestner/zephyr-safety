@@ -37,8 +37,17 @@ config KERNEL_UNIT_TRACE
 	  lines start with "KTRACE ". The trace module of the object in
 	  spec/tla/verification/trace/ checks each trace against the contract module.
 
+config KERNEL_UNIT_CBMC
+	bool "Run the CBMC check of the unit in the build"
+	help
+	  The build runs goto-cc, goto-instrument and cbmc on the CBMC harness
+	  of the application (kernel_unit_cbmc() in cmake/modules/kernel_unit.cmake).
+	  The harness gets the compile flags of the unit test binary. The
+	  results are in <build>/cbmc. The tools are in the CBMC package.
+
 config KERNEL_UNIT_ILP32
 	bool "Build the unit with 32-bit int, long and pointer (-m32)"
 	help
-	  Adds -m32 to the compile and the link of the build. The build needs an x86 host with gcc -m32. On another host
+	  Adds -m32 to the compile and the link of the build, and to the CBMC
+	  compile. The build needs an x86 host with gcc -m32. On another host
 	  it stops: leave out the scenarios with the tag ilp32.

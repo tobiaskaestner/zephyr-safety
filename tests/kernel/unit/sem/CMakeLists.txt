@@ -34,3 +34,18 @@ if(CONFIG_KERNEL_UNIT_TRACE)
 endif()
 
 target_sources(testbinary PRIVATE src/test_sem.c)
+
+if(CONFIG_KERNEL_UNIT_CBMC)
+  # The CBMC check of k_sem. The unit source is the cache variable
+  # KERNEL_UNIT_CBMC_SEM_C (default: the tree's kernel/sem.c).
+  # KERNEL_UNIT_CBMC_MUTANT_DIR names a folder <fn>/<mutant>.c of changed
+  # copies (cbmc/mutants.py).
+  kernel_unit_cbmc(
+    HARNESS ${CMAKE_CURRENT_SOURCE_DIR}/cbmc/ksem_harness.c
+    FUNCTIONS give take
+    SOURCE_VAR KERNEL_UNIT_CBMC_SEM_C
+    SOURCE_MACRO SEM_C
+    RTC_MACRO KSEM_RUNTIME_CHECKS
+    REACH_MACRO KSEM_REACH
+    REFERENCE src/test_sem.c)
+endif()

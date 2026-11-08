@@ -1,0 +1,106 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# The vacuity probes of each configuration (the CBMC runs with -DKSEM_REACH). A
+# probe is a property that must fail: it proves that the code path is
+# reachable. A configuration lists only the probes that it does not exclude.
+# Probes of other configurations must not fail.
+#
+# Columns: <fn> <poll|nopoll> <lp64|ilp32> <rtc|nortc> <message of the probe>
+# The message is the rest of the line.
+give poll lp64 rtc Reach: wake with a full queue
+give poll lp64 rtc Reach: increment, unlock
+give poll lp64 rtc Reach: increment, resched (poll ready)
+give poll lp64 rtc Reach: no waiter, count = limit = UMax
+give poll lp64 rtc Reach: no waiter, count = limit < UMax
+give poll lp64 rtc Reach: waiter and count > 0
+give poll lp64 nortc Reach: wake with a full queue
+give poll lp64 nortc Reach: increment, unlock
+give poll lp64 nortc Reach: increment, resched (poll ready)
+give poll lp64 nortc Reach: no waiter, count = limit = UMax
+give poll lp64 nortc Reach: no waiter, count = limit < UMax
+give poll lp64 nortc Reach: no waiter, count = UMax # limit (wrap)
+give poll lp64 nortc Reach: no waiter, count > limit
+give poll lp64 nortc Reach: limit 0
+give poll lp64 nortc Reach: waiter and count > 0
+give nopoll lp64 rtc Reach: wake with a full queue
+give nopoll lp64 rtc Reach: increment, unlock
+give nopoll lp64 rtc Reach: no waiter, count = limit = UMax
+give nopoll lp64 rtc Reach: no waiter, count = limit < UMax
+give nopoll lp64 rtc Reach: waiter and count > 0
+give nopoll lp64 nortc Reach: wake with a full queue
+give nopoll lp64 nortc Reach: increment, unlock
+give nopoll lp64 nortc Reach: no waiter, count = limit = UMax
+give nopoll lp64 nortc Reach: no waiter, count = limit < UMax
+give nopoll lp64 nortc Reach: no waiter, count = UMax # limit (wrap)
+give nopoll lp64 nortc Reach: no waiter, count > limit
+give nopoll lp64 nortc Reach: limit 0
+give nopoll lp64 nortc Reach: waiter and count > 0
+give poll ilp32 rtc Reach: wake with a full queue
+give poll ilp32 rtc Reach: increment, unlock
+give poll ilp32 rtc Reach: increment, resched (poll ready)
+give poll ilp32 rtc Reach: no waiter, count = limit = UMax
+give poll ilp32 rtc Reach: no waiter, count = limit < UMax
+give poll ilp32 rtc Reach: waiter and count > 0
+give poll ilp32 nortc Reach: wake with a full queue
+give poll ilp32 nortc Reach: increment, unlock
+give poll ilp32 nortc Reach: increment, resched (poll ready)
+give poll ilp32 nortc Reach: no waiter, count = limit = UMax
+give poll ilp32 nortc Reach: no waiter, count = limit < UMax
+give poll ilp32 nortc Reach: no waiter, count = UMax # limit (wrap)
+give poll ilp32 nortc Reach: no waiter, count > limit
+give poll ilp32 nortc Reach: limit 0
+give poll ilp32 nortc Reach: waiter and count > 0
+give nopoll ilp32 rtc Reach: wake with a full queue
+give nopoll ilp32 rtc Reach: increment, unlock
+give nopoll ilp32 rtc Reach: no waiter, count = limit = UMax
+give nopoll ilp32 rtc Reach: no waiter, count = limit < UMax
+give nopoll ilp32 rtc Reach: waiter and count > 0
+give nopoll ilp32 nortc Reach: wake with a full queue
+give nopoll ilp32 nortc Reach: increment, unlock
+give nopoll ilp32 nortc Reach: no waiter, count = limit = UMax
+give nopoll ilp32 nortc Reach: no waiter, count = limit < UMax
+give nopoll ilp32 nortc Reach: no waiter, count = UMax # limit (wrap)
+give nopoll ilp32 nortc Reach: no waiter, count > limit
+give nopoll ilp32 nortc Reach: limit 0
+give nopoll ilp32 nortc Reach: waiter and count > 0
+take poll lp64 rtc Reach: take available
+take poll lp64 rtc Reach: take busy
+take poll lp64 rtc Reach: wait forever
+take poll lp64 rtc Reach: wait with ticks
+take poll lp64 rtc Reach: take at UMax
+take poll lp64 nortc Reach: take available
+take poll lp64 nortc Reach: take busy
+take poll lp64 nortc Reach: wait forever
+take poll lp64 nortc Reach: wait with ticks
+take poll lp64 nortc Reach: take at UMax
+take nopoll lp64 rtc Reach: take available
+take nopoll lp64 rtc Reach: take busy
+take nopoll lp64 rtc Reach: wait forever
+take nopoll lp64 rtc Reach: wait with ticks
+take nopoll lp64 rtc Reach: take at UMax
+take nopoll lp64 nortc Reach: take available
+take nopoll lp64 nortc Reach: take busy
+take nopoll lp64 nortc Reach: wait forever
+take nopoll lp64 nortc Reach: wait with ticks
+take nopoll lp64 nortc Reach: take at UMax
+take poll ilp32 rtc Reach: take available
+take poll ilp32 rtc Reach: take busy
+take poll ilp32 rtc Reach: wait forever
+take poll ilp32 rtc Reach: wait with ticks
+take poll ilp32 rtc Reach: take at UMax
+take poll ilp32 nortc Reach: take available
+take poll ilp32 nortc Reach: take busy
+take poll ilp32 nortc Reach: wait forever
+take poll ilp32 nortc Reach: wait with ticks
+take poll ilp32 nortc Reach: take at UMax
+take nopoll ilp32 rtc Reach: take available
+take nopoll ilp32 rtc Reach: take busy
+take nopoll ilp32 rtc Reach: wait forever
+take nopoll ilp32 rtc Reach: wait with ticks
+take nopoll ilp32 rtc Reach: take at UMax
+take nopoll ilp32 nortc Reach: take available
+take nopoll ilp32 nortc Reach: take busy
+take nopoll ilp32 nortc Reach: wait forever
+take nopoll ilp32 nortc Reach: wait with ticks
+take nopoll ilp32 nortc Reach: take at UMax

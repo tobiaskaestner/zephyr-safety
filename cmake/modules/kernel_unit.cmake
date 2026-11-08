@@ -31,6 +31,8 @@ set(KERNEL_UNIT_COMMON_DIR ${ZEPHYR_SAFETY_MODULE_DIR}/tests/kernel/unit/common)
 # The data model of the build:
 # - CONFIG_KERNEL_UNIT_ILP32=y: -m32 for compile and link, on an x86 host
 #   only. The build stops on another host.
+# - CONFIG_KERNEL_UNIT_CBMC=y without ILP32: -m64 on an x86 host. The CBMC
+#   check of the LP64 model needs a 64-bit build.
 # - Else: the choice of unittest.cmake (-m32 on an x86 host).
 if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
   if(CONFIG_KERNEL_UNIT_ILP32)
@@ -43,6 +45,9 @@ if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
 elseif(CONFIG_KERNEL_UNIT_ILP32)
   set(CMAKE_C_FLAGS "-m32")
   set(CMAKE_CXX_FLAGS "-m32")
+elseif(CONFIG_KERNEL_UNIT_CBMC)
+  set(CMAKE_C_FLAGS "-m64")
+  set(CMAKE_CXX_FLAGS "-m64")
 endif()
 
 target_include_directories(testbinary BEFORE PRIVATE ${KERNEL_UNIT_COMMON_DIR}/include)
@@ -116,7 +121,9 @@ if(NOT DEFINED KERNEL_UNIT_SCENARIO AND DEFINED TC_NAME)
   # With --detailed-test-id, TC_NAME starts with the path of the application.
   string(REGEX REPLACE "^.*/" "" KERNEL_UNIT_SCENARIO "${TC_NAME}")
 endif()
-if(NOT "${KERNEL_UNIT_SCENARIO}" STREQUAL "")
+if(CONFIG_KERNEL_UNIT_CBMC)
+  message(STATUS "kernel_unit: CBMC scenario, the test inventory check is off")
+elseif(NOT "${KERNEL_UNIT_SCENARIO}" STREQUAL "")
   set(kernel_unit_inventory_dir ${CMAKE_CURRENT_SOURCE_DIR}/inventory)
   set(kernel_unit_inventory_file ${kernel_unit_inventory_dir}/${KERNEL_UNIT_SCENARIO}.txt)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
@@ -258,6 +265,158 @@ function(kernel_unit_fakes_ifdef feature)
   if(${${feature}})
     kernel_unit_fakes(${ARGN})
   endif()
+endfunction()
+
+# kernel_unit_cbmc(HARNESS <file> FUNCTIONS <fn>... SOURCE_VAR <var>
+#                  SOURCE_MACRO <macro> RTC_MACRO <macro> REACH_MACRO <macro>
+#                  REFERENCE <source> [MUTANT_DIR <dir>])
+#
+# The CBMC check of the unit, as a part of the default build. Call it after
+# the sources of testbinary, and only if CONFIG_KERNEL_UNIT_CBMC is set.
+#
+# Flags. The harness compiles as an OBJECT library with the usage
+# requirements of testbinary (the include directories, definitions and
+# options of the target, copied with generator expressions) and of
+# test_interface (linked, as for testbinary). The compiler is goto-cc: the
+# property C_COMPILER_LAUNCHER of the library runs common/cbmc_goto_cc.sh,
+# which drops the compiler name and runs goto-cc with the same arguments.
+# Thus CMake makes the whole command line, as for a source of testbinary.
+# The libraries add only the definitions of the harness (<SOURCE_MACRO>,
+# <RTC_MACRO>, <REACH_MACRO>). common/check_cbmc_flags.py compares the
+# arguments that goto-cc got with the compile command of REFERENCE in
+# compile_commands.json, and fails the build if they differ.
+#
+# Variants. A build has one harness object for each run of the unit source,
+# <RTC_MACRO> 0 or 1 and <REACH_MACRO> unset or set (the unit source is
+# the cache variable <SOURCE_VAR>). Each FUNCTION gets one CBMC run on each
+# object (the entry harness_<fn>). MUTANT_DIR is a folder
+# <MUTANT_DIR>/<fn>/<name>.c of changed copies of the unit source. Each
+# copy is one more set: its <RTC_MACRO> 0 and 1, without <REACH_MACRO>, and
+# the function <fn> only. The variable KERNEL_UNIT_CBMC_MUTANT_DIR (cache)
+# overrides MUTANT_DIR.
+#
+# Result. For each run: <build>/cbmc/<set>/<fn>-<rtc|nortc>[-reach]/ with
+# cbmc.txt (the plain log), cbmc.json (--json-ui) and cbmc.rc (the exit
+# status of CBMC). The verdict is not made here: the CBMC exit status 10
+# (a property fails) is a result. Another status stops the build.
+function(kernel_unit_cbmc)
+  cmake_parse_arguments(A "" "HARNESS;SOURCE_VAR;SOURCE_MACRO;RTC_MACRO;REACH_MACRO;REFERENCE;MUTANT_DIR"
+                        "FUNCTIONS" ${ARGN})
+  foreach(req HARNESS SOURCE_VAR SOURCE_MACRO RTC_MACRO REACH_MACRO REFERENCE FUNCTIONS)
+    if(NOT A_${req})
+      message(FATAL_ERROR "kernel_unit_cbmc: ${req} is missing")
+    endif()
+  endforeach()
+  foreach(tool goto-cc goto-instrument cbmc)
+    find_program(KERNEL_UNIT_${tool} ${tool})
+    if(NOT KERNEL_UNIT_${tool})
+      message(FATAL_ERROR "kernel_unit_cbmc: ${tool} is not installed (CBMC package)")
+    endif()
+  endforeach()
+
+  # The unit source is an input of the build (a mutant, or another tree).
+  set(${A_SOURCE_VAR} ${ZEPHYR_BASE}/kernel/sem.c CACHE FILEPATH
+      "The unit source that the CBMC harness includes")
+  if(KERNEL_UNIT_CBMC_MUTANT_DIR)
+    set(A_MUTANT_DIR ${KERNEL_UNIT_CBMC_MUTANT_DIR})
+  endif()
+
+  # compile_commands.json for the flag check
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON PARENT_SCOPE)
+  set_target_properties(testbinary PROPERTIES EXPORT_COMPILE_COMMANDS ON)
+
+  # The options of run.sh, unchanged.
+  set(cbmc_options
+    --bounds-check --pointer-check --signed-overflow-check --unsigned-overflow-check
+    --div-by-zero-check --pointer-primitive-check --unwind 20 --unwinding-assertions)
+
+  # Sets, as "name|source|functions|reach flags" (a comma separates a list).
+  string(REPLACE ";" "," functions_text "${A_FUNCTIONS}")
+  set(sets "original|${${A_SOURCE_VAR}}|${functions_text}|0,1")
+  if(A_MUTANT_DIR)
+    foreach(fn ${A_FUNCTIONS})
+      file(GLOB found ${A_MUTANT_DIR}/${fn}/*.c)
+      list(SORT found)
+      foreach(src ${found})
+        get_filename_component(name ${src} NAME_WE)
+        list(APPEND sets "${name}|${src}|${fn}|0")
+      endforeach()
+    endforeach()
+  endif()
+
+  # One CBMC at a time in a build (Ninja only).
+  set_property(GLOBAL APPEND PROPERTY JOB_POOLS kunit_cbmc=1)
+
+  set(all_results)
+  set(all_objects)
+  foreach(entry ${sets})
+    string(REPLACE "|" ";" f "${entry}")
+    list(GET f 0 set_name)
+    list(GET f 1 set_src)
+    list(GET f 2 set_fns)
+    list(GET f 3 set_reach)
+    string(REPLACE "," ";" set_fns "${set_fns}")
+    string(REPLACE "," ";" set_reach "${set_reach}")
+    foreach(reach ${set_reach})
+      foreach(rtc 0 1)
+        set(tag ${set_name}_rtc${rtc}_reach${reach})
+        set(lib kunit_cbmc_${tag})
+        add_library(${lib} OBJECT ${A_HARNESS})
+        target_link_libraries(${lib} PRIVATE test_interface)
+        target_include_directories(${lib} PRIVATE $<TARGET_PROPERTY:testbinary,INCLUDE_DIRECTORIES>)
+        target_compile_definitions(${lib} PRIVATE $<TARGET_PROPERTY:testbinary,COMPILE_DEFINITIONS>)
+        target_compile_options(${lib} PRIVATE $<TARGET_PROPERTY:testbinary,COMPILE_OPTIONS>)
+        target_compile_definitions(${lib} PRIVATE
+          "${A_SOURCE_MACRO}=\"${set_src}\"" ${A_RTC_MACRO}=${rtc})
+        if(reach)
+          target_compile_definitions(${lib} PRIVATE ${A_REACH_MACRO})
+        endif()
+        set(argv_log ${CMAKE_CURRENT_BINARY_DIR}/cbmc/${tag}.args)
+        set_target_properties(${lib} PROPERTIES
+          C_COMPILER_LAUNCHER "${KERNEL_UNIT_COMMON_DIR}/cbmc_goto_cc.sh;${KERNEL_UNIT_goto-cc};${argv_log}")
+        # The object of the library is the goto binary of the harness.
+        set(goto_bin $<TARGET_OBJECTS:${lib}>)
+        list(APPEND all_objects ${lib})
+        set(rtc_name nortc)
+        if(rtc)
+          set(rtc_name rtc)
+        endif()
+        foreach(fn ${set_fns})
+          set(run ${fn}-${rtc_name})
+          if(reach)
+            set(run ${run}-reach)
+          endif()
+          set(out ${CMAKE_CURRENT_BINARY_DIR}/cbmc/${set_name}/${run})
+          add_custom_command(OUTPUT ${out}/cbmc.rc
+            COMMAND ${CMAKE_COMMAND}
+              -DGOTO_BINARY=${goto_bin} -DENTRY=harness_${fn} -DOUT_DIR=${out}
+              -DGOTO_INSTRUMENT=${KERNEL_UNIT_goto-instrument} -DCBMC=${KERNEL_UNIT_cbmc}
+              "-DCBMC_OPTIONS=${cbmc_options}"
+              -P ${ZEPHYR_SAFETY_MODULE_DIR}/cmake/util/kernel_unit_cbmc_run.cmake
+            DEPENDS ${lib} ${goto_bin} ${ZEPHYR_SAFETY_MODULE_DIR}/cmake/util/kernel_unit_cbmc_run.cmake
+            COMMENT "kernel_unit_cbmc: ${set_name} ${run}"
+            JOB_POOL kunit_cbmc
+            VERBATIM)
+          list(APPEND all_results ${out}/cbmc.rc)
+        endforeach()
+      endforeach()
+    endforeach()
+  endforeach()
+
+  # The check that the harness got the flags of testbinary.
+  add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/cbmc/flags.ok
+    COMMAND ${PYTHON_EXECUTABLE} ${KERNEL_UNIT_COMMON_DIR}/check_cbmc_flags.py
+            --compile-commands ${CMAKE_BINARY_DIR}/compile_commands.json
+            --reference ${CMAKE_CURRENT_SOURCE_DIR}/${A_REFERENCE}
+            --args-dir ${CMAKE_CURRENT_BINARY_DIR}/cbmc
+            --ok ${CMAKE_CURRENT_BINARY_DIR}/cbmc/flags.ok
+            --harness-macros ${A_SOURCE_MACRO} ${A_RTC_MACRO} ${A_REACH_MACRO}
+    DEPENDS ${all_objects} ${KERNEL_UNIT_COMMON_DIR}/check_cbmc_flags.py
+    COMMENT "kernel_unit_cbmc: check the flags of the harness"
+    VERBATIM)
+  add_custom_target(kernel_unit_cbmc ALL
+    DEPENDS ${all_results} ${CMAKE_CURRENT_BINARY_DIR}/cbmc/flags.ok)
 endfunction()
 
 # kernel_unit_trace_kconfig(<TLA+ object>)

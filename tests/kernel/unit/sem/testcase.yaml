@@ -102,3 +102,34 @@ tests:
     tags: ilp32
     extra_configs:
       - CONFIG_KERNEL_UNIT_ILP32=y
+  # The CBMC check of k_sem (cbmc/README.rst): poll on or off, LP64 or
+  # ILP32. The build runs goto-cc and cbmc, the test binary does not run
+  # (build only: twister --build-only -s kernel.unit.sem.cbmc.poll.lp64 ...).
+  kernel.unit.sem.cbmc.nopoll.lp64:
+    build_only: true
+    tags: cbmc
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_CBMC=y
+  kernel.unit.sem.cbmc.poll.lp64:
+    build_only: true
+    tags: cbmc
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_CBMC=y
+      - CONFIG_POLL=y
+  kernel.unit.sem.cbmc.nopoll.ilp32:
+    build_only: true
+    tags:
+      - cbmc
+      - ilp32
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_CBMC=y
+      - CONFIG_KERNEL_UNIT_ILP32=y
+  kernel.unit.sem.cbmc.poll.ilp32:
+    build_only: true
+    tags:
+      - cbmc
+      - ilp32
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_CBMC=y
+      - CONFIG_KERNEL_UNIT_ILP32=y
+      - CONFIG_POLL=y
