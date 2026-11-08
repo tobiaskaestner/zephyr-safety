@@ -1,6 +1,17 @@
 # Copyright (c) 2026 inovex GmbH
 # SPDX-License-Identifier: Apache-2.0
 
+config KERNEL_UNIT_SEM_REAL_SCHED
+	bool "Run the contract tests on the real kernel/sched.c"
+	select SWAP_NONATOMIC
+	select USE_SWITCH_SUPPORTED
+	help
+	  The scheduler of the unit is the real kernel/sched.c, on the model
+	  of the platform (the model group platform), as in the application
+	  sched. Only the tests test_ref_* run. They run on the reference
+	  fake without this option. The options select the same symbols as
+	  KERNEL_UNIT_CORTEX_M_SWITCH of the application sched.
+
 rsource "../common/Kconfig"
 
 source "Kconfig.zephyr"

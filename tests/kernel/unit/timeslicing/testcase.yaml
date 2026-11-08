@@ -1,0 +1,26 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The real kernel/timeslicing.c on the fakes of kernel/sched.c. Two scenarios:
+#
+# - CONFIG_TIMESLICE_PER_THREAD=y (default): a thread can have its own slice
+#   (k_thread_time_slice_set()). The tests of the per-thread slice compile
+#   only in this scenario.
+# - CONFIG_TIMESLICE_PER_THREAD=n: only the global slice
+#   (k_sched_time_slice_set()) exists.
+#
+# The tests state the design rules of the slice end for cooperative and
+# preemptible threads, and for a thread that holds the scheduler lock. Finding
+# TS-1 (claude/kernel-unit/tla/findings.md) is open: the tests of the per-thread
+# slice that check the normative rule are marked ZTEST_EXPECT_FAIL().
+
+common:
+  type: unit
+  tags:
+    - kernel
+    - kernel_unit
+tests:
+  kernel.unit.timeslicing: {}
+  kernel.unit.timeslicing.no_per_thread:
+    extra_configs:
+      - CONFIG_TIMESLICE_PER_THREAD=n

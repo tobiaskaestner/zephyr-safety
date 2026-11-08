@@ -1,0 +1,6 @@
+# Expected test inventory of the twister scenario kernel.unit.timeslicing.no_per_thread.
+# Each line is "<state> <suite>.<test>". The state is "run" or "skip".
+# To regenerate, see "Test inventory" in tests/kernel/unit/README.rst.
+run timeslicing_unit.test_global_slice_does_not_yield_cooperative_thread
+run timeslicing_unit.test_global_slice_honours_sched_lock
+run timeslicing_unit.test_global_slice_yields_preemptible_thread
