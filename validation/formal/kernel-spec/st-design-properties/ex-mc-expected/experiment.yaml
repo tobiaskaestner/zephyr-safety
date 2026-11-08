@@ -1,0 +1,40 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The model checks of the kernel spec. One point for each run in the mc.yaml files below verification/mc/,
+# without the sensitivity runs (no key tags: all runs without the opt-in tag sensitivity).
+#
+# subject: the files that the result depends on. The models read the modules of lib/, arch/ and kernel/
+#   (the -DTLA-Library path of run_tlc.sh). The runs are in the mc.yaml files of verification/mc/. A run counts
+#   for this experiment only if these four trees are the trees of the run. The mc.yaml files also hold the
+#   sensitivity runs, so a change of a sensitivity run changes the subject too. No model imports a module of
+#   verification/trace/, so a new recording of the traces does not turn the evidence runs into historical ones.
+# subject_exclude: the list of the Kconfig coverage (kconfig.yaml), the parse check of the models (CMakeLists.txt)
+#   and the pages of the folders in the formal design document (README.rst). No run of this
+#   experiment reads them. A change there must not turn the evidence runs into historical ones.
+# tools: the runner, its report writer, the reader of the mc.yaml files and its schema, the pin of the jar and the
+#   selftest of TLC.
+
+name: mc-expected
+tool: tlc
+list: spec/tla/verification/mc
+subject:
+  - spec/tla/arch
+  - spec/tla/lib
+  - spec/tla/kernel
+  - spec/tla/verification/mc
+subject_exclude:
+  - spec/tla/arch/README.rst
+  - spec/tla/arch/arm/README.rst
+  - spec/tla/kernel/README.rst
+  - spec/tla/lib/README.rst
+  - spec/tla/verification/mc/kconfig.yaml
+  - spec/tla/verification/mc/README.rst
+  - spec/tla/verification/mc/CMakeLists.txt
+tools:
+  - scripts/tla/run_tlc.sh
+  - scripts/tla/mc_runs.py
+  - scripts/tla/tlc_report.py
+  - scripts/schemas/tla
+  - scripts/tla/tla2tools.sha256
+  - scripts/tla/selftest

@@ -19,6 +19,16 @@ Folders
    The kind ``latbench``: the latency benchmarks, with the runner, the
    trees, the boards, the histograms, the M4 data and the notebooks.
 
+``tlaplus/``
+   The kind ``tlaplus``: TLA+ model checks of ``spec/tla``. It has the list
+   parser, the subject trees of a run and the adapter for TLC runs (model
+   checking and simulation, and the trace check), the importer of lab runs
+   (``import-lab``), the run tool ``run.py`` and the campaign hooks
+   (``study.py tlaplus campaign``). A TLC campaign takes a lock of the lab
+   space. The lab space needs the keys ``archive`` and ``java_home`` in
+   the section ``[tlaplus]`` of ``.lab/config``. Its design root is
+   ``validation/formal/kernel-spec``.
+
 Start the tools
 ---------------
 
@@ -40,7 +50,7 @@ Run this command in the root of the repository:
 
    pytest scripts/probatrix
 
-The folders ``core/tests/`` and ``benchmarks/tests/`` hold the tests.
+The folders ``core/tests/``, ``benchmarks/tests/`` and ``tlaplus/tests/`` hold the tests.
 
 More information
 ----------------

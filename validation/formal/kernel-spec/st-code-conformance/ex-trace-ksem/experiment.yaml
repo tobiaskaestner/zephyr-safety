@@ -1,0 +1,41 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The trace check of the sem unit tests. One point for each line of the list: a recorded trace.
+#
+# subject: the files that the result depends on. The trace module KSemTrace.tla and the recorded traces
+#   are in verification/trace/ (with the list). It reads the modules of lib/, arch/ and kernel/ (the
+#   -DTLA-Library path of check_traces.py). The TLC constants of each trace configuration come from its
+#   kconfig.json (in verification/trace/) through verification/mc/kconfig.yaml. A run counts for this
+#   experiment only if these trees are the trees of the run.
+# subject_exclude: the parse check of KSemTrace (CMakeLists.txt), the description of the check (README.rst) and the
+#   pages of the folders of the library in the formal design document (README.rst). No run of this experiment reads
+#   them. A change there must not turn the evidence runs into historical ones.
+# tools: the trace check (with the reader of kconfig.yaml), the runner of the selftest (with its report writer, the
+#   reader of mc.yaml and the schemas), the pin of the jar and the selftest of TLC.
+
+name: trace-ksem
+tool: traces
+list: spec/tla/verification/trace/expected.txt
+subject:
+  - spec/tla/arch
+  - spec/tla/lib
+  - spec/tla/kernel
+  - spec/tla/verification/trace
+  - spec/tla/verification/mc/kconfig.yaml
+subject_exclude:
+  - spec/tla/arch/README.rst
+  - spec/tla/arch/arm/README.rst
+  - spec/tla/kernel/README.rst
+  - spec/tla/lib/README.rst
+  - spec/tla/verification/trace/CMakeLists.txt
+  - spec/tla/verification/trace/README.rst
+tools:
+  - scripts/tla/check_traces.py
+  - scripts/tla/kconfig_map.py
+  - scripts/tla/run_tlc.sh
+  - scripts/tla/mc_runs.py
+  - scripts/tla/tlc_report.py
+  - scripts/schemas/tla
+  - scripts/tla/tla2tools.sha256
+  - scripts/tla/selftest

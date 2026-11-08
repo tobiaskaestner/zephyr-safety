@@ -1,0 +1,91 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The keys and types of experiment.yaml of the kind tlaplus (JSON Schema 2020-12, in YAML).
+# One experiment is one list file: each line of the list is a point. The rules between the keys
+# (a list inside a subject path, simulate for tlc-simulate) are in tlaplus/kind.py (the design lint).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: tlaplus/experiment.schema.yaml
+title: experiment.yaml
+type: object
+additionalProperties: false
+required: [name, tool, list, subject, tools]
+properties:
+  name: {$ref: "common.schema.yaml#/$defs/name"}
+  kind:
+    description: the name of the kind of study (core/kinds.py); the nearest design file that names one wins
+    type: string
+  renamed_from:
+    description: the earlier names of the experiment (runs and refs with these names stay valid)
+    oneOf:
+      - {$ref: "common.schema.yaml#/$defs/name"}
+      - {type: array, items: {$ref: "common.schema.yaml#/$defs/name"}, minItems: 1}
+  tool:
+    description: >
+      tlc: TLC model checking. tlc-simulate: TLC in simulation mode (-simulate).
+      traces: the trace check of the code (scripts/tla/check_traces.py), one point for each recorded trace.
+      apalache: reserved, no adapter yet.
+    enum: [tlc, tlc-simulate, apalache, traces]
+  list:
+    description: >
+      the list, a path below the root of the repository. Tool tlc: the folder of the mc.yaml files
+      (spec/tla/verification/mc), one run is one point. Other tools: the list file, one line is one point.
+    type: string
+    minLength: 1
+  tags:
+    description: >
+      tool tlc only: only the runs of the mc.yaml files with at least one of these tags. A run with the opt-in
+      tag sensitivity is a point only if tags names it. Default: all runs without an opt-in tag.
+    $ref: "#/$defs/tags"
+  exclude_tags:
+    description: >
+      tool tlc only: not the runs with one of these tags.
+    $ref: "#/$defs/tags"
+  subject:
+    description: >
+      the paths (files or folders) whose content the results depend on: the models and the list.
+      A run counts for the experiment only if their git trees are the trees of the run.
+    $ref: "common.schema.yaml#/$defs/paths"
+    minItems: 1
+  subject_exclude:
+    description: >
+      files inside a subject path that do not change the result (for example the list files of other
+      experiments in the same folder). Repo paths or globs. They are left out of the subject tree, and
+      subject.json lists them. The list file of the experiment must not match.
+    $ref: "common.schema.yaml#/$defs/paths"
+  tools:
+    description: the paths of the tools that make the result (the runner, the pin of the jar, the selftest)
+    $ref: "common.schema.yaml#/$defs/paths"
+    minItems: 1
+  simulate:
+    description: >
+      tlc-simulate only: the defaults of the point parameters. A line of the list can give
+      depth=, traces= or seed= instead.
+    type: object
+    additionalProperties: false
+    required: [depth, traces, seed]
+    properties:
+      depth: {type: integer, minimum: 1}
+      traces: {type: integer, minimum: 1}
+      seed: {type: integer}
+  resources:
+    description: >
+      the run limits of the run tool (tlaplus/run.py), for the tool tlc: jobs = TLC processes that run at the same
+      time (at most 8), heap = the Java heap of a line without heap=, mem_budget = the sum of the heaps of the lines
+      that run together. The defaults are 6, 2g and 20g. For the tool traces only heap counts.
+    type: object
+    additionalProperties: false
+    properties:
+      jobs: {type: integer, minimum: 1, maximum: 8}
+      heap: {type: string, pattern: "^[0-9]+[gGmM]$"}
+      mem_budget: {type: string, pattern: "^[0-9]+[gGmM]$"}
+  acceptance:
+    type: array
+    items: {$ref: "common.schema.yaml#/$defs/check"}
+$defs:
+  tags:
+    description: tag names of the runs (the key tags of a run in scripts/schemas/tla/mc-schema.yaml)
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items: {type: string, pattern: "^[a-z0-9][a-z0-9_-]*$"}

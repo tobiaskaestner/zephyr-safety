@@ -1,0 +1,53 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Hypotheses of the study code-conformance. The result of each line of the list is a check that the
+# kind generates (hypothesis trace-ksem-generated): the verdict of the trace equals the expected
+# verdict. The hypotheses below are about the run.
+
+hypotheses:
+  - id: H1
+    type: method
+    statement: >
+      The run of the trace check is an evidence run: the code is a commit, TLC has one worker, the
+      jar is the pinned jar and the selftest of TLC passed.
+    basis: >
+      The trace check reads the account of the acceptance from one worker, so it needs one worker
+      too. The rules are in scripts/tla/TOOLS.rst ("The one-worker rule").
+    wrong_if: >
+      The results of the run are not evidence. They show the state of the traces, but a reader
+      must not cite them as proof.
+    checks:
+      - id: a
+        experiment: trace-ksem
+        metric: evidence
+        expect: {equals: true}
+        basis: the evidence rule of the adapter (tlc.py)
+  - id: H2
+    type: model
+    statement: >
+      Each recorded trace of the sem unit tests gets its expected verdict from KSemTrace: a trace of
+      the code that the spec allows is accepted, and a trace that the spec cannot follow is rejected.
+    basis: >
+      The traces come from the unit tests of kernel/sem.c. KSem is the model of that code. The
+      expected verdicts, and the reason of each rejected trace, are in spec/tla/verification/trace/expected.txt.
+    wrong_if: >
+      A trace gets another verdict than the list says. Then the code changed in a way that the spec
+      does not describe, or the spec changed in a way that the code does not follow.
+    checks:
+      - id: accepted
+        experiment: trace-ksem
+        select: {point: "default:test_give_hands_over_to_waiting_thread"}
+        metric: verdict
+        expect: {equals: accept}
+        basis: a trace of the code that the spec allows (the anchor of the accepted traces)
+      - id: rejected
+        experiment: trace-ksem
+        select: {point: "default:test_lock_spy_give_limit_under_lock"}
+        metric: verdict
+        expect: {equals: reject}
+        basis: >
+          the lock spy changes the count as another actor that the trace does not show, so KSem has
+          no step for it (a rejected trace by design: the check sees a write outside the steps)
+    # The other lines of the list are the checks that the kind generates (trace-ksem-generated):
+    # one for each line.

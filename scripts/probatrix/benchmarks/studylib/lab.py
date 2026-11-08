@@ -26,6 +26,9 @@ lab folder:
     map = hw-map.yml                the hardware map of the host (twister format)
     [python]
     venv = .venv                    the virtual environment that study.py runs in
+    [tlaplus]
+    archive = /wrk/z/lab-tla/archive         the TLC jar archive (<archive>/tla2tools/sha256-<hash>/tla2tools.jar)
+    java_home = /wrk/z/lab-tla/jdk/current   the JDK that runs TLC (<java_home>/bin/java)
 
 The setup order: make the lab folder, clone the safety repo into it, make
 a virtual environment with scripts/probatrix/benchmarks/requirements.lock of that
@@ -113,6 +116,16 @@ class Lab:
         if v is None:
             return None
         return v / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+    @property
+    def tlaplus_archive(self):
+        """[tlaplus] archive: the jar archive of the TLC runs, or None."""
+        return self._path("tlaplus", "archive")
+
+    @property
+    def tlaplus_java_home(self):
+        """[tlaplus] java_home: the JDK of the TLC runs, or None."""
+        return self._path("tlaplus", "java_home")
 
     @property
     def hw_map(self):

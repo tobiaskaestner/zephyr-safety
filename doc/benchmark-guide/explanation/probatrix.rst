@@ -21,7 +21,11 @@ calls nothing else of a kind.
 
 The kind ``latbench`` is in ``scripts/probatrix/benchmarks/``. It has all
 the code for the latency benchmarks: the builds, the boards, the
-histograms, the M4 data and the notebooks.
+histograms, the M4 data and the notebooks. The kind ``tlaplus`` checks a
+formal model against the code. It uses the same core. It has a run
+tool and campaign hooks. The TLC campaigns take a lock of
+the lab space, because TLC uses much memory. The old ssh runner of
+``tlaplus`` is removed. ``import-lab`` still reads its old run folders.
 
 The Kind interface
 ------------------
