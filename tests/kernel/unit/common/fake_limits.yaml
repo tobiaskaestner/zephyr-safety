@@ -58,6 +58,7 @@ limits:
     applies:
       - fake: z_pend_curr
         how: [value, sequence]
+      - uses: kernel_unit_set_wait_result
       - fake: z_pend_curr
         custom: pend_spy
       # The local z_pend_curr() fakes of event and msgq return a result that
@@ -90,6 +91,7 @@ limits:
       return value and the data of the wake. No test can show that the thread
       with the highest priority gets the object.
     applies:
+      - uses: kernel_unit_set_waiting_threads
       - fake: z_sched_wake
         how: [value, sequence]
       # The local z_sched_wake() model of condvar (before each test) counts

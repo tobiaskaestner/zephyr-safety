@@ -42,6 +42,9 @@ Test applications
    * - ``sem``
      - ``kernel/sem.c``
      - 7
+   * - ``mem_slab``
+     - ``kernel/mem_slab.c``
+     - 9
    * - ``event``
      - ``kernel/events.c``
      - 6
@@ -535,6 +538,10 @@ it must not link. The groups are:
   ``k_obj_core_init_and_link()`` and ``k_obj_core_unlink()``
   (``kernel/obj_core.c``). Link it with
   ``kernel_unit_fakes_ifdef(CONFIG_OBJ_CORE obj_core)``.
+- ``obj_core_stats``: ``k_obj_core_stats_register()`` and
+  ``k_obj_core_stats_deregister()`` (``kernel/obj_core.c`` with
+  ``CONFIG_OBJ_CORE_STATS``). Link it with
+  ``kernel_unit_fakes_ifdef(CONFIG_OBJ_CORE_STATS obj_core_stats)``.
 - ``kobject``: ``k_object_init()`` (``kernel/userspace/userspace.c``). Link
   it only with ``CONFIG_USERSPACE``.
 - ``syscall_handler``: the fakes of the shadow
@@ -596,6 +603,10 @@ of each unit are:
 - ``sem.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_SEM``,
   ``CONFIG_USERSPACE`` and the ``CHECKIF()`` options
   (``CONFIG_NO_RUNTIME_CHECKS``, ``CONFIG_ASSERT_ON_ERRORS``).
+- ``mem_slab.c``: ``CONFIG_MEM_SLAB_POINTER_VALIDATE``,
+  ``CONFIG_MEM_SLAB_TRACE_MAX_UTILIZATION``, ``CONFIG_OBJ_CORE_MEM_SLAB``,
+  ``CONFIG_OBJ_CORE_STATS_MEM_SLAB``, ``CONFIG_MULTITHREADING`` and the
+  ``CHECKIF()`` options.
 - ``events.c``: ``CONFIG_WAITQ_SCALABLE``, ``CONFIG_OBJ_CORE_EVENT``,
   ``CONFIG_USERSPACE`` and ``CONFIG_ASSERT``. ``events.c`` has no
   ``CHECKIF()``, so the ``CHECKIF()`` options have no scenario.
@@ -632,6 +643,11 @@ The ``unit_testing`` architecture has no user mode support. The option
 ``CONFIG_KERNEL_UNIT_USERSPACE`` (``common/Kconfig``) selects the
 architecture features that ``CONFIG_USERSPACE`` needs. An application
 sources ``common/Kconfig`` from its own ``Kconfig`` file.
+
+``CONFIG_MULTITHREADING`` can be disabled only if the architecture
+declares ``ARCH_HAS_SINGLE_THREAD_SUPPORT``. The ``mem_slab`` application
+has its own option ``CONFIG_KERNEL_UNIT_MEM_SLAB_SINGLE_THREAD``, which
+selects it.
 
 The ``unit_testing`` board has no SMP. ``CONFIG_MP_MAX_NUM_CPUS=2``
 without ``CONFIG_SMP`` selects the code for more than one CPU. Then
