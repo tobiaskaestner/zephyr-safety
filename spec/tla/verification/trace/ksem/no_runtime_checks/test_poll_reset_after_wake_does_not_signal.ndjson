@@ -1,0 +1,2 @@
+{"ev":"test","suite":"sem_unit","name":"test_poll_reset_after_wake_does_not_signal","config":{"poll":false,"rtc":false,"assert":false}}
+{"ev":"end"}

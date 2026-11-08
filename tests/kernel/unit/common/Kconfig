@@ -28,6 +28,15 @@ config ZTEST_COVERAGE_PER_TEST
 	  test-tagged set of .gcda files after each test (named
 	  "<gcda-path>@@<suite>.<test>").
 
+config KERNEL_UNIT_TRACE
+	bool "Write a trace of each test for the trace check"
+	help
+	  The fake group trace writes one line of JSON for each call of the
+	  object API and for each call of the unit into the scheduler, the
+	  lock and the poll events (common/include/kernel_unit_trace.h). The
+	  lines start with "KTRACE ". The trace module of the object in
+	  spec/tla/verification/trace/ checks each trace against the contract module.
+
 config KERNEL_UNIT_ILP32
 	bool "Build the unit with 32-bit int, long and pointer (-m32)"
 	help

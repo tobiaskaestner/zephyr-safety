@@ -259,3 +259,30 @@ function(kernel_unit_fakes_ifdef feature)
     kernel_unit_fakes(${ARGN})
   endif()
 endfunction()
+
+# kernel_unit_trace_kconfig(<TLA+ object>)
+#
+# For a trace scenario (CONFIG_KERNEL_UNIT_TRACE): writes
+# <build>/trace_kconfig.json beside the traces. It holds the values in the
+# .config of the build of the Kconfig symbols that the @kconfig tags of the
+# object and its library modules name (scripts/tla/kconfig_snapshot.py).
+# scripts/tla/check_traces.py record keeps the file with the traces, and
+# check takes the model constants of the trace configuration from it
+# (spec/tla/verification/mc/kconfig.yaml).
+function(kernel_unit_trace_kconfig object)
+  set(tool ${ZEPHYR_SAFETY_MODULE_DIR}/scripts/tla/kconfig_snapshot.py)
+  file(GLOB tla_files ${ZEPHYR_SAFETY_MODULE_DIR}/spec/tla/lib/*.tla
+                      ${ZEPHYR_SAFETY_MODULE_DIR}/spec/tla/arch/arm/*.tla
+                      ${ZEPHYR_SAFETY_MODULE_DIR}/spec/tla/kernel/*.tla)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    ${tool} ${ZEPHYR_SAFETY_MODULE_DIR}/doc/_extensions/tla_extract.py ${tla_files})
+  execute_process(
+    COMMAND ${PYTHON_EXECUTABLE} ${tool} --object ${object} --dotconfig ${DOTCONFIG}
+            --out ${APPLICATION_BINARY_DIR}/trace_kconfig.json
+    RESULT_VARIABLE result
+    OUTPUT_VARIABLE output
+    ERROR_VARIABLE output)
+  if(NOT result EQUAL 0)
+    message(FATAL_ERROR "kernel_unit_trace_kconfig: ${output}")
+  endif()
+endfunction()

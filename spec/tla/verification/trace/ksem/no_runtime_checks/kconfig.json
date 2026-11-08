@@ -1,0 +1,24 @@
+{
+  "modules": [
+    "KSem",
+    "Waitable",
+    "Scheduler",
+    "Apalache",
+    "CortexM",
+    "WaitQueue",
+    "Timeout"
+  ],
+  "object": "KSem",
+  "symbols": {
+    "CONFIG_MP_MAX_NUM_CPUS": "1",
+    "CONFIG_NO_RUNTIME_CHECKS": "y",
+    "CONFIG_POLL": "n",
+    "CONFIG_RUNTIME_ERROR_CHECKS": "n",
+    "CONFIG_SMP": null,
+    "CONFIG_TIMEOUT_BACKEND_DLIST": "y",
+    "CONFIG_TIMEOUT_BACKEND_MINHEAP": "n",
+    "CONFIG_TIMEOUT_BACKEND_WHEEL": "n",
+    "CONFIG_TIMEOUT_HEAP_MAX_ENTRIES": null,
+    "CONFIG_USE_SWITCH": null
+  }
+}

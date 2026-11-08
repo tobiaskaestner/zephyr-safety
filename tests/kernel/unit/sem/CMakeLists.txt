@@ -25,5 +25,12 @@ kernel_unit_fakes_ifdef(CONFIG_OBJ_CORE obj_core)
 kernel_unit_fakes_ifdef(CONFIG_ASSERT assert)
 kernel_unit_fakes_ifdef(CONFIG_SPIN_VALIDATE spinlock)
 kernel_unit_fakes_ifdef(CONFIG_USERSPACE syscall_handler kobject)
+kernel_unit_fakes_ifdef(CONFIG_KERNEL_UNIT_TRACE trace)
+
+if(CONFIG_KERNEL_UNIT_TRACE)
+  # The Kconfig values of the build that the model KSem depends on, for the
+  # trace check (scripts/tla/check_traces.py).
+  kernel_unit_trace_kconfig(KSem)
+endif()
 
 target_sources(testbinary PRIVATE src/test_sem.c)

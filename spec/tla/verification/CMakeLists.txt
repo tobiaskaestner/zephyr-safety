@@ -4,6 +4,7 @@
 # The checks of the TLA+ specification. Each method has a folder:
 #
 #   mc/        the TLC model checks (scripts/tla/run_tlc.sh)
+#   trace/     the trace check of the sem unit tests (scripts/tla/check_traces.py)
 #   apalache/  the Apalache checks (scripts/tla/run_apalache.sh)
 #
 # This file is a CMake project, as a test application of Zephyr is. It
@@ -77,4 +78,5 @@ set(TLA_SPEC_LIBRARY
 tla_sany(spec DIRS ${TLA_SPEC_LIBRARY} LIBRARY ${TLA_SPEC_LIBRARY})
 
 add_subdirectory(mc)
+add_subdirectory(trace)
 add_subdirectory(apalache)
