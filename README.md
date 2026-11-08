@@ -32,6 +32,9 @@ directions.
 | `doc/dox/` | The Doxygen projects |
 | `doc/test-scope.yaml` | The Zephyr test modules in the test specification |
 | `doc/_scripts/`, `doc/_extensions/` | Generators, checks and Sphinx extensions of this document set |
+| `cmake/modules/`, `cmake/util/` | CMake modules and script-mode files (`cmake -P`), in the folders that Zephyr uses for them |
+| `tests/kernel/unit/`, `cmake/modules/kernel_unit.cmake` | Unit tests of single kernel source files, with FFF fakes (see `tests/kernel/unit/README.rst`) |
+| `zephyr/module.yml` | Makes this repository a Zephyr module, so that the unit tests find `cmake/modules/kernel_unit.cmake` |
 
 ## Prerequisites
 
