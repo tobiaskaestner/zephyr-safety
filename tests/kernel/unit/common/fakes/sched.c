@@ -31,7 +31,8 @@ struct kernel_unit_pend_refusal kernel_unit_pend_refusal;
 /*
  * Return the value that a call of the fake arch_is_in_isr() gives now, but
  * do not call it. The order is the order of FFF: custom fake sequence,
- * custom fake, return value sequence, return value.
+ * custom fake, return value sequence, return value. The reference fake
+ * (fake group sched_ref) also reads the context with this function.
  */
 bool kernel_unit_context_is_isr(void)
 {
