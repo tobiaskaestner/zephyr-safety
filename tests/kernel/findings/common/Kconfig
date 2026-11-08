@@ -1,0 +1,72 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Options of the shared code of the finding apps. Each app sources this
+# file from its own Kconfig.
+
+menu "Finding apps"
+
+config FA_WATCH
+	bool "Delay trials (findings/watch.h)"
+	help
+	  The app measures the delay until a ready thread of higher priority
+	  runs, and the interrupt that ends the delay. The spare interrupt
+	  line belongs to the watch code.
+
+config FA_TRIALS
+	int "Trials for each end mode"
+	default 10
+	depends on FA_WATCH
+
+config FA_WATCH_LIMIT_MS
+	int "Longest spin of the actor in a trial (ms)"
+	default 300
+	depends on FA_WATCH
+	help
+	  Longer than the longest SysTick period. With the tickless kernel
+	  and no timeout, SysTick fires after 2^24 cycles (98.7 ms at
+	  170 MHz).
+
+config FA_SPARE_AFTER_US
+	int "Time until the spare interrupt in the end mode spare_irq (us)"
+	default 1000
+	depends on FA_WATCH
+
+config FA_RACE
+	bool "Race harness (findings/race.h)"
+	help
+	  A hardware timer interrupt with a set period and jitter, a hit
+	  counter, a stop rule and the rate output. Only boards with a timer
+	  port (common/src/port_*.c) have it.
+
+if FA_RACE
+
+config FA_RACE_LIMIT_S
+	int "Time limit of a race run (s)"
+	default 60
+	help
+	  0 skips the race test.
+
+config FA_RACE_MAX_HITS
+	int "Stop a race run after this number of hits"
+	default 10000
+
+config FA_RACE_PERIOD_US
+	int "Mean period of the timer interrupt (us)"
+	default 1000
+
+config FA_RACE_JITTER_US
+	int "Jitter of the timer period (us, uniform in +-jitter)"
+	default 250
+
+config FA_RACE_REPORT_S
+	int "Interval of the progress lines (s)"
+	default 60
+
+config FA_RACE_WORK_CYC
+	int "Busy work of the thread under test after each wake (cycles)"
+	default 0
+
+endif # FA_RACE
+
+endmenu

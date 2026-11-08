@@ -1,0 +1,72 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Finding SW-1. The model predicts the finding only with arch_swap()
+# (CONFIG_USE_SWITCH=n). With CONFIG_USE_SWITCH=y the tests must pass.
+#
+# Tests 2 and 3 need the timer port of the race harness (NUCLEO-G474RE
+# only). In the scenarios without .race, test 3 is a stress race: t2 does
+# no work after a wake, the timer runs at 1 kHz, and the run stops after
+# 10000 hits or 60 s. The scenarios .race are a sparse race for up to one
+# hour: t2 does 1 ms of work after each wake (170000 cycles), and the timer
+# runs at 100 Hz with a jitter of +-5 ms.
+
+common:
+  tags:
+    - kernel
+    - findings
+  timeout: 300
+tests:
+  findings.sw_1:
+    platform_allow:
+      - nucleo_g474re
+    extra_configs:
+      - CONFIG_FA_RACE=y
+  findings.sw_1.use_switch:
+    platform_allow:
+      - nucleo_g474re
+    extra_configs:
+      - CONFIG_FA_RACE=y
+      - CONFIG_USE_SWITCH=y
+  findings.sw_1.forced:
+    platform_allow:
+      - qemu_cortex_m3
+      - nucleo_g474re
+  findings.sw_1.forced.use_switch:
+    platform_allow:
+      - qemu_cortex_m3
+      - nucleo_g474re
+    extra_configs:
+      - CONFIG_USE_SWITCH=y
+  findings.sw_1.race:
+    platform_allow:
+      - nucleo_g474re
+    timeout: 3900
+    extra_configs:
+      - CONFIG_FA_RACE=y
+      - CONFIG_FA_RACE_LIMIT_S=3600
+      - CONFIG_FA_RACE_MAX_HITS=10000
+      - CONFIG_FA_RACE_PERIOD_US=10000
+      - CONFIG_FA_RACE_JITTER_US=5000
+      - CONFIG_FA_RACE_WORK_CYC=170000
+      - CONFIG_FA_RACE_REPORT_S=300
+  findings.sw_1.race.use_switch:
+    platform_allow:
+      - nucleo_g474re
+    timeout: 3900
+    extra_configs:
+      - CONFIG_FA_RACE=y
+      - CONFIG_USE_SWITCH=y
+      - CONFIG_FA_RACE_LIMIT_S=3600
+      - CONFIG_FA_RACE_MAX_HITS=10000
+      - CONFIG_FA_RACE_PERIOD_US=10000
+      - CONFIG_FA_RACE_JITTER_US=5000
+      - CONFIG_FA_RACE_WORK_CYC=170000
+      - CONFIG_FA_RACE_REPORT_S=300
+  findings.sw_1.sweep_nosleep:
+    platform_allow:
+      - nucleo_g474re
+    extra_configs:
+      - CONFIG_FA_RACE=y
+      - CONFIG_FA_RACE_LIMIT_S=0
+      - CONFIG_FA_SW1_SWEEP_SLEEP_US=0

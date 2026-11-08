@@ -1,0 +1,21 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Finding P7-a. The model predicts the finding with both switch variants.
+# The switch is in the call, so no delay is measured.
+
+common:
+  tags:
+    - kernel
+    - findings
+  platform_allow:
+    - nucleo_g474re
+    - qemu_cortex_m3
+  integration_platforms:
+    - nucleo_g474re
+  timeout: 60
+tests:
+  findings.p7_a: {}
+  findings.p7_a.use_switch:
+    extra_configs:
+      - CONFIG_USE_SWITCH=y

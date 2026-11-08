@@ -1,0 +1,29 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Finding P6-u. The wait queue backend changes effect 2 (see src/main.c),
+# so both backends have a scenario. The switch variant does not change the
+# code path, but each finding app has both variants.
+
+common:
+  tags:
+    - kernel
+    - findings
+  platform_allow:
+    - nucleo_g474re
+    - qemu_cortex_m3
+  integration_platforms:
+    - nucleo_g474re
+  timeout: 60
+tests:
+  findings.p6_u: {}
+  findings.p6_u.use_switch:
+    extra_configs:
+      - CONFIG_USE_SWITCH=y
+  findings.p6_u.scalable:
+    extra_configs:
+      - CONFIG_WAITQ_SCALABLE=y
+  findings.p6_u.use_switch.scalable:
+    extra_configs:
+      - CONFIG_USE_SWITCH=y
+      - CONFIG_WAITQ_SCALABLE=y
