@@ -42,6 +42,9 @@ Test applications
    * - ``sem``
      - ``kernel/sem.c``
      - 7
+   * - ``condvar``
+     - ``kernel/condvar.c``
+     - 4
    * - ``sched_ref``
      - the fake group ``sched_ref`` (no kernel source file)
      - 2
@@ -521,6 +524,10 @@ it must not link. The groups are:
   ``z_fatal_error(reason, NULL)``. The fake returns. A test examines
   ``z_fatal_error_fake.arg0_val``, for example ``K_ERR_KERNEL_PANIC``. Each
   application links this group, because the group ``sched`` needs it.
+- ``mutex``: ``k_mutex_lock()`` and ``k_mutex_unlock()``
+  (``kernel/mutex.c``). ``zephyr/kernel.h`` declares them as system calls.
+  After the reset, both fakes return 0. Do not link this group in a unit
+  test of ``kernel/mutex.c``.
 - ``obj_core``: ``k_obj_core_init()``, ``k_obj_core_link()``,
   ``k_obj_core_init_and_link()`` and ``k_obj_core_unlink()``
   (``kernel/obj_core.c``). Link it with
@@ -586,6 +593,8 @@ of each unit are:
 - ``sem.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_SEM``,
   ``CONFIG_USERSPACE`` and the ``CHECKIF()`` options
   (``CONFIG_NO_RUNTIME_CHECKS``, ``CONFIG_ASSERT_ON_ERRORS``).
+- ``condvar.c``: ``CONFIG_USERSPACE`` and ``CONFIG_OBJ_CORE_CONDVAR``.
+  ``condvar.c`` has no ``CHECKIF()`` and no ``__ASSERT()``.
 - ``sched_ref`` (the self-test of the reference fake): ``CONFIG_ASSERT``
   (scenario ``assert``), for the assertion hook of the ISR refusal.
 - ``sched.c``: the context switch (``CONFIG_USE_SWITCH``, scenarios ``switch``
@@ -639,6 +648,11 @@ If the unit has its own ``__ASSERT()`` checks, add a scenario ``assert``.
 This scenario sets ``CONFIG_ASSERT`` and ``CONFIG_ASSERT_TEST``, but not
 ``CONFIG_ASSERT_ON_ERRORS``. Then the ``CHECKIF()`` checks keep their error
 return, and the assertions are active.
+
+``CONFIG_ASSERT`` also enables ``CONFIG_SPIN_VALIDATE`` by default. Thus
+the tests run with the calls of the spinlock validation. For this reason,
+the scenario ``all`` of ``condvar`` sets ``CONFIG_ASSERT``, although
+``condvar.c`` has no ``__ASSERT()``.
 
 Linker sections
 ===============
@@ -860,6 +874,12 @@ reach ``z_pend_curr()`` must show it:
 
 The lock invariant (``kernel_unit_assert_lock_rule()``) does not apply to a
 refused call: this call does not release the lock.
+
+These models stay local, because only one unit needs them:
+
+- ``condvar``: the mutex (``k_mutex_lock()`` and ``k_mutex_unlock()``
+  record if the current thread holds the mutex) and the wait queue with the
+  position of the current thread.
 
 Reference fake of the scheduler
 -------------------------------
