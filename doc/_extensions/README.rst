@@ -18,6 +18,12 @@ Modules
     RST from the StrictDoc sources. Used by ``requirements`` and
     ``safety-committee``.
 
+``timeline_viz/``
+    The ``timeline-viz`` directive: a timing diagram from a TDL file, as
+    inline SVG. It uses the compiler and the renderer of
+    ``scripts/timeline-viz`` (see its ``README.md``) and needs Node on
+    ``PATH``. Used by ``benchmark-guide``.
+
 ``skip_classes.py``
     The ``skipclasscounts`` directive: the test report's skipped results by
     zdocs ``skip_class`` and board (one ``:need_count:`` per cell, the boards
