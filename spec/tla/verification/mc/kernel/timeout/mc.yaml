@@ -1,0 +1,57 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+# yaml-language-server: $schema=../../../../../../scripts/schemas/tla/mc-schema.yaml
+#
+# The TLC runs of the models of this folder and the expected result of each run. The format and
+# the meaning of each key: scripts/schemas/tla/mc-schema.yaml. scripts/tla/run_tlc.sh runs them.
+
+runs:
+  MCTimeoutTest:default:
+    expect: pass
+    states: 1
+    depth: 1
+  MCTimeout:dlist:
+    expect: pass
+    states: 57
+    depth: 5
+  MCTimeout:minheap:
+    expect: pass
+    states: 51
+    depth: 5
+  MCTimeout:minheap_full:
+    expect: fail
+    violates: Inv_NoPanic
+  MCTimeoutReach:dlist:
+    expect: probes
+  MCTimeoutReach:minheap:
+    expect: probes
+
+  # The sensitivity runs (tag sensitivity): bounds of the base run changed, or a symmetry
+  # set added. A run without --tag sensitivity leaves them out (verification/mc/README.rst).
+
+  # Tier A: each line less than 5 minutes (estimate).
+  MCTimeout:dlist_sens_e2:
+    expect: pass
+    tags: [sensitivity]
+    base: dlist
+  MCTimeout:minheap_full_sens_e4:
+    expect: fail
+    violates: Inv_NoPanic
+    tags: [sensitivity]
+    base: minheap_full
+  MCTimeout:minheap_sens_e4:
+    expect: pass
+    tags: [sensitivity]
+    base: minheap
+  MCTimeout:dlist_sens_e4:
+    expect: pass
+    tags: [sensitivity]
+    base: dlist
+  MCTimeout:minheap_sens_e5:
+    expect: pass
+    tags: [sensitivity]
+    base: minheap
+  MCTimeout:dlist_sens_e5:
+    expect: pass
+    tags: [sensitivity]
+    base: dlist

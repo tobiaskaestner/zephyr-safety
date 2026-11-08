@@ -1,0 +1,428 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+# yaml-language-server: $schema=../../../../../../scripts/schemas/tla/mc-schema.yaml
+#
+# The TLC runs of the models of this folder and the expected result of each run. The format and
+# the meaning of each key: scripts/schemas/tla/mc-schema.yaml. scripts/tla/run_tlc.sh runs them.
+
+runs:
+  MCSchedulerTest:default:
+    expect: pass
+    states: 1
+    depth: 1
+  MCScheduler:default:
+    expect: pass
+    states: 556266
+    depth: 20
+    tags: [slow]
+  MCScheduler:coop:
+    expect: pass
+    states: 553614
+    depth: 20
+    tags: [slow]
+  MCScheduler:smp:
+    expect: pass
+    states: 270747
+    depth: 17
+    tags: [slow]
+  MCScheduler:smp_rule:
+    expect: fail
+    violates: Inv_RunRuleHolds
+  MCScheduler:isr_pend:
+    expect: fail
+    violates: Inv_NoPanic
+  MCScheduler:missed_resched:
+    expect: fail
+    violates: Inv_RunRuleHolds
+  MCScheduler:wake_no_cancel:
+    expect: fail
+    violates: Inv_ArmedArePending
+  MCSchedulerReach:default:
+    expect: probes
+  MCSchedulerReach:smp:
+    expect: probes
+
+  # The normative properties of kernel/Scheduler.tla (method: README.rst,
+  # "Behavior part and property part"). p7_rules and p7_rules_coop: ZEP-SRS-2-9 and 2-12 hold.
+  # The expected failures are design findings of the pilot P7 (register:
+  # claude/kernel-unit/tla/findings.md of the workspace notes).
+  MCScheduler:p7_rules:
+    expect: pass
+    states: 556266
+    depth: 20
+    tags: [slow]
+  MCScheduler:p7_rules_coop:
+    expect: pass
+    states: 553614
+    depth: 20
+    tags: [slow]
+
+  # P7-a: k_thread_priority_set() of the current thread to the same priority
+  # gives the CPU to a peer that became ready later (ZEP-SRS-2-13).
+  MCScheduler:p7_tie:
+    expect: fail
+    violates: Sched!TieGoesToLongestReady
+
+  # P7-b: k_thread_priority_set() of another ready thread gives the CPU of a
+  # cooperative thread to a ready thread with a higher priority (ZEP-SRS-2-14).
+  MCScheduler:p7_coop:
+    expect: fail
+    violates: Sched!CoopKeepsCpu
+
+  # P7-c: k_thread_abort() calls update_cache(1): an abort gives the CPU of a
+  # cooperative thread to a ready thread with a higher priority (ZEP-SRS-2-14),
+  # and an abort by a thread leaves the cache different from the current
+  # thread until the next reschedule point (RunRuleHolds).
+  MCScheduler:p7_abort:
+    expect: fail
+    violates: Sched!CoopKeepsCpu
+  MCScheduler:coop_rule:
+    expect: fail
+    violates: Inv_RunRuleHolds
+
+  # Candidate P7-w (the waiter form of P7-a, 2026-10-31): k_thread_priority_set()
+  # of a waiter to the priority that it has puts it behind the waiters of the
+  # same priority (WaitQueue!KeepsArrivalOrder).
+  MCScheduler:arrival_same:
+    expect: fail
+    violates: Sched!WQ!KeepsArrivalOrder
+
+  # CortexM (Platform round A, 2026-10-29): the variant arch_swap() with PendSV
+  # (CONFIG_USE_SWITCH=n). The configurations above without a suffix have
+  # CONFIG_USE_SWITCH=y. The findings P7-a, P7-b and P7-c occur with both
+  # variants.
+  MCScheduler:p7_tie_pendsv:
+    expect: fail
+    violates: Sched!TieGoesToLongestReady
+  MCScheduler:p7_coop_pendsv:
+    expect: fail
+    violates: Sched!CoopKeepsCpu
+  MCScheduler:p7_abort_pendsv:
+    expect: fail
+    violates: Sched!CoopKeepsCpu
+  MCScheduler:coop_rule_pendsv:
+    expect: fail
+    violates: Inv_RunRuleHolds
+
+  # small and small_pendsv: one object, no priority change; small_pendsv
+  # also without the abort (see the comment of its .cfg file).
+  MCScheduler:small:
+    expect: pass
+    states: 75841
+    depth: 23
+    tags: [slow]
+  MCScheduler:small_pendsv:
+    expect: pass
+    states: 109930
+    depth: 35
+    tags: [slow]
+  MCSchedulerReach:pendsv:
+    expect: probes
+
+  # Candidate finding SW-1: with arch_swap() an ISR in the gap before PendSV
+  # wakes a cooperative waiter, and PendSV gives the CPU back to it while a
+  # thread with a higher priority is ready (ZEP-SRS-2-12, 2-14). gap_coop is
+  # the control with CONFIG_USE_SWITCH=y.
+  MCScheduler:gap_coop_pendsv:
+    expect: fail
+    violates: Sched!BlockedLosesCpu
+  MCScheduler:gap_coop:
+    expect: pass
+    states: 44268
+    depth: 22
+
+  # P2-w: an outer irq_lock() defers the reschedule of z_reschedule(), and
+  # irq_unlock() is not a reschedule point (ZEP-SRS-2-9). Both variants.
+  MCScheduler:p2_window:
+    expect: fail
+    violates: Sched!UnlockPreempts
+  MCScheduler:p2_window_pendsv:
+    expect: fail
+    violates: Sched!UnlockPreempts
+  MCScheduler:p2_rule:
+    expect: fail
+    violates: Inv_RunRuleHolds
+  MCScheduler:p2_lock:
+    expect: pass
+    states: 75650
+    depth: 24
+  MCScheduler:p2_lock_pendsv:
+    expect: pass
+    states: 151582
+    depth: 35
+    tags: [slow]
+  MCSchedulerReach:lock:
+    expect: probes
+
+  # Mutants: a thread waits under an outer interrupt lock.
+  MCScheduler:pend_locked:
+    expect: fail
+    violates: Sched!NoSwitchWhileLocked
+  MCScheduler:pend_locked_pendsv:
+    expect: fail
+    violates: Inv_P_PendingIsUnlocked
+
+  # Round B (2026-10-29): proposals P1, P3-P6 of the review of the reference
+  # fake, and the join queue. small_b and MCSchedulerReach:b: the swap data in both
+  # directions (P1), z_unpend_all() (P4), the walk with a stop (P5).
+  MCScheduler:small_b:
+    expect: pass
+    states: 324148
+    depth: 24
+    tags: [slow]
+  MCSchedulerReach:b:
+    expect: probes
+  MCScheduler:join:
+    expect: pass
+    states: 26085
+    depth: 11
+  MCSchedulerReach:join:
+    expect: probes
+
+  # F14: k_thread_abort() of another thread makes a joiner with a higher
+  # priority ready, and halt_thread() does not reschedule (ZEP-SRS-2-9).
+  MCScheduler:f14_join:
+    expect: fail
+    violates: Inv_PreemptibleRunsHighest
+  MCScheduler:f14_join_pendsv:
+    expect: fail
+    violates: Inv_PreemptibleRunsHighest
+
+  # P6-u: z_waitq_init() of an object with waiters (fault model).
+  MCScheduler:p6_init:
+    expect: fail
+    violates: Inv_NoUndefined
+
+  # The sensitivity runs (tag sensitivity): bounds of the base run changed, or a symmetry
+  # set added. A run without --tag sensitivity leaves them out (verification/mc/README.rst).
+
+  # Symmetry validation. Each line must give the result of its base, with a
+  # count between the count of the base divided by the order of the
+  # symmetry group (2 for p2_lock, 4 for p7_rules) and the count of the base.
+  # If one fails, the lines *_sym are void.
+  MCScheduler:p2_lock_sym:
+    expect: pass
+    tags: [sensitivity]
+    base: p2_lock
+  MCScheduler:p7_rules_sym:
+    expect: pass
+    tags: [sensitivity]
+    base: p7_rules
+
+  # Witness size checks: F14 needs 3 threads (expected pass with 2), P7-a
+  # needs 2 threads (expected fail with 2).
+  MCScheduler:f14_join_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: f14_join
+  MCScheduler:p7_tie_sens_t2:
+    expect: fail
+    violates: Sched!TieGoesToLongestReady
+    tags: [sensitivity]
+    base: p7_tie
+
+  # Tier A: each line less than 5 minutes (estimate).
+  MCScheduler:gap_coop_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: gap_coop
+  MCScheduler:p2_lock_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: p2_lock
+  MCScheduler:join_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: join
+  MCScheduler:small_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: small
+  MCScheduler:small_pendsv_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: small_pendsv
+  MCScheduler:p7_tie_sens_t4:
+    expect: fail
+    violates: Sched!TieGoesToLongestReady
+    tags: [sensitivity]
+    base: p7_tie
+  MCScheduler:p6_init_sens_t4:
+    expect: fail
+    violates: Inv_NoUndefined
+    tags: [sensitivity]
+    base: p6_init
+  MCScheduler:p7_rules_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: p7_rules
+  MCScheduler:pend_locked_sens_t4:
+    expect: fail
+    violates: Sched!NoSwitchWhileLocked
+    tags: [sensitivity]
+    base: pend_locked
+  MCScheduler:small_b_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: small_b
+  MCScheduler:f14_join_sens_t4:
+    expect: fail
+    violates: Inv_PreemptibleRunsHighest
+    tags: [sensitivity]
+    base: f14_join
+  MCScheduler:default_sens_t2:
+    expect: pass
+    tags: [sensitivity]
+    base: default
+  MCScheduler:wake_no_cancel_sens_t4:
+    expect: fail
+    violates: Inv_ArmedArePending
+    tags: [sensitivity]
+    base: wake_no_cancel
+  MCScheduler:missed_resched_sens_t4:
+    expect: fail
+    violates: Inv_RunRuleHolds
+    tags: [sensitivity]
+    base: missed_resched
+  MCScheduler:p2_lock_sens_pc:
+    expect: pass
+    tags: [sensitivity]
+    base: p2_lock
+  MCScheduler:join_sens_pc:
+    expect: pass
+    tags: [sensitivity]
+    base: join
+  MCScheduler:small_sens_pc:
+    expect: pass
+    tags: [sensitivity]
+    base: small
+  MCScheduler:p2_window_sens_t4:
+    expect: fail
+    violates: Sched!UnlockPreempts
+    tags: [sensitivity]
+    base: p2_window
+  MCScheduler:p2_rule_sens_t4:
+    expect: fail
+    violates: Inv_RunRuleHolds
+    tags: [sensitivity]
+    base: p2_rule
+  MCScheduler:gap_coop_pendsv_sens_t4:
+    expect: fail
+    violates: Sched!BlockedLosesCpu
+    tags: [sensitivity]
+    base: gap_coop_pendsv
+  MCSchedulerReach:default_sens_t4:
+    expect: probes
+    tags: [sensitivity]
+    base: default
+  MCScheduler:p7_rules_sens_o1:
+    expect: pass
+    tags: [sensitivity]
+    base: p7_rules
+  MCScheduler:p7_coop_sens_t4:
+    expect: fail
+    violates: Sched!CoopKeepsCpu
+    tags: [sensitivity]
+    base: p7_coop
+  MCScheduler:p7_abort_sens_t4:
+    expect: fail
+    violates: Sched!CoopKeepsCpu
+    tags: [sensitivity]
+    base: p7_abort
+  MCScheduler:small_pendsv_sens_pc:
+    expect: pass
+    tags: [sensitivity]
+    base: small_pendsv
+  MCScheduler:p2_lock_sens_o2:
+    expect: pass
+    tags: [sensitivity]
+    base: p2_lock
+
+  # Tier B: each line 5 to 60 minutes.
+  MCScheduler:coop_rule_sens_t4:
+    expect: fail
+    violates: Inv_RunRuleHolds
+    tags: [sensitivity]
+    base: coop_rule
+  MCScheduler:small_sens_pw:
+    expect: pass
+    tags: [sensitivity]
+    base: small
+  MCScheduler:small_sens_o2:
+    expect: pass
+    tags: [sensitivity]
+    base: small
+  MCScheduler:small_pendsv_sens_o2:
+    expect: pass
+    tags: [sensitivity]
+    base: small_pendsv
+  MCScheduler:p2_lock_sens_t4_sym:
+    expect: pass
+    tags: [sensitivity]
+    base: p2_lock
+  MCScheduler:p7_rules_sens_pw:
+    expect: pass
+    tags: [sensitivity]
+    base: p7_rules
+  MCScheduler:p7_rules_coop_sens_o3:
+    expect: pass
+    tags: [sensitivity]
+    base: p7_rules_coop
+  MCScheduler:p7_rules_sens_o3:
+    expect: pass
+    tags: [sensitivity]
+    base: p7_rules
+
+  # Tier C: each line more than 1 hour.
+  MCScheduler:p2_lock_pendsv_sens_t4_sym:
+    expect: pass
+    tags: [sensitivity]
+    base: p2_lock_pendsv
+  MCScheduler:small_b_sens_o2:
+    expect: pass
+    heap: 3g
+    tags: [sensitivity]
+    base: small_b
+  MCScheduler:p2_lock_sens_t4:
+    expect: pass
+    heap: 3g
+    tags: [sensitivity]
+    base: p2_lock
+  MCScheduler:default_sens_o3:
+    expect: pass
+    heap: 3g
+    tags: [sensitivity]
+    base: default
+  MCScheduler:join_sens_t4:
+    expect: pass
+    heap: 4g
+    tags: [sensitivity]
+    base: join
+  MCScheduler:small_sens_t4:
+    expect: pass
+    heap: 4g
+    tags: [sensitivity]
+    base: small
+  MCScheduler:p7_rules_coop_sens_t4o1_sym:
+    expect: pass
+    heap: 3g
+    tags: [sensitivity]
+    base: p7_rules_coop
+  MCScheduler:p7_rules_sens_t4o1_sym:
+    expect: pass
+    heap: 3g
+    tags: [sensitivity]
+    base: p7_rules
+  MCScheduler:small_pendsv_sens_t4:
+    expect: pass
+    heap: 4g
+    tags: [sensitivity]
+    base: small_pendsv
+
+  # The largest line (estimate 5 to 10 hours, not run yet). Run it as its
+  # own job, after the other lines (decision D20).
+  MCScheduler:p7_rules_sens_t4_sym:
+    expect: pass
+    heap: 6g
+    tags: [sensitivity]
+    base: p7_rules

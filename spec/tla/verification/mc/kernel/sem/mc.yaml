@@ -1,0 +1,96 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+# yaml-language-server: $schema=../../../../../../scripts/schemas/tla/mc-schema.yaml
+#
+# The TLC runs of the models of this folder and the expected result of each run. The format and
+# the meaning of each key: scripts/schemas/tla/mc-schema.yaml. scripts/tla/run_tlc.sh runs them.
+
+runs:
+  MCKSemTest:default:
+    expect: pass
+    states: 1
+    depth: 1
+
+  # KSem (roadmap step 2, the k_sem slice, 2026-10-30): kernel/KSem.tla on
+  # kernel/Waitable.tla and the scheduler contract, with Scheduler!EnvNext as
+  # its environment. One CPU, CONFIG_USE_SWITCH=y, DLIST, no outer lock.
+  MCKSem:default:
+    expect: pass
+    states: 261836
+    depth: 23
+    tags: [slow]
+  MCKSem:poll:
+    expect: pass
+    states: 4242
+    depth: 16
+  MCKSem:two_sems:
+    expect: pass
+    states: 9976
+    depth: 16
+  MCKSem:nochecks:
+    expect: pass
+    states: 4820
+    depth: 18
+  MCKSem:nochecks_valid:
+    expect: pass
+  MCKSem:live:
+    expect: pass
+    states: 1747
+    depth: 13
+  MCKSemReach:default:
+    expect: probes
+  MCKSemReach:poll:
+    expect: probes
+
+  # Design observation 4 of the sem findings: before v4.5.0, k_sem_reset()
+  # signalled K_POLL_STATE_SEM_AVAILABLE with the count 0 (a violation). Since
+  # v4.5.0 (a08e6b95976) it does not: the property holds.
+  MCKSem:poll_signal:
+    expect: pass
+
+  # Finding 1 of the sem findings: without runtime checks, a give above the
+  # limit increments the count (the comparison is !=).
+  MCKSem:nochecks_tokens:
+    expect: fail
+    violates: Inv_TokenConservation
+
+  # The conditions of use, broken: an ISR waits (ZEP-SRS-5-20), an init of a
+  # semaphore with waiters (finding P6-u).
+  MCKSem:isr_waits:
+    expect: fail
+    violates: Inv_NoPanic
+  MCKSem:reinit:
+    expect: fail
+    violates: Inv_NoUndefined
+
+  # Starvation: a waiter with a lower priority is never served (ZEP-SRS-5-14
+  # gives each give to the waiter with the highest priority).
+  MCKSem:live_prio:
+    expect: fail
+    violates: Live_WaiterServedIfGives
+
+  # The model mutants of KSem (verification/mc/kernel/sem/MCKSemMutants.tla).
+  MCKSemMutants:give_counts:
+    expect: fail
+    violates: Inv_TokenConservation
+  MCKSemMutants:pend_split:
+    expect: fail
+    violates: Inv_NoWaitWhileAvailable
+  MCKSemMutants:reset_wakes_one:
+    expect: fail
+    violates: K!ResetWakesAll
+  MCKSemMutants:init_count_zero:
+    expect: fail
+    violates: K!InitSetsFields
+  MCKSemMutants:init_limit_ignored:
+    expect: fail
+    violates: K!InitSetsFields
+  MCKSemMutants:init_limit_zero:
+    expect: fail
+    violates: K!InitRejectsInvalid
+  MCKSemMutants:timeout_ok:
+    expect: fail
+    violates: K!TimeoutReturnsEagain
+  MCKSemMutants:give_wakes_last:
+    expect: fail
+    violates: K!GiveWakesHighest

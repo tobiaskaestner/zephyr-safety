@@ -1,0 +1,135 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+# yaml-language-server: $schema=../../../../scripts/schemas/tla/kconfig-schema.yaml
+#
+# The Kconfig values of the model configurations (the rules: the chapter
+# design/kconfig.rst of doc/specification/formal-design). Each Kconfig symbol of a @kconfig tag in kernel/,
+# arch/arm/ or lib/ must have an entry here, with one entry in values for
+# each relevant value of the symbol. A value is a label: y, n, a number or
+# a short name.
+#
+# A value gives the TLA+ value of each library constant that checks it: a
+# model configuration in which each of these constants has its value
+# checks the symbol with this value. Or a value has not-checked: no
+# configuration checks it, for the reason.
+#
+# The TLA+ values are YAML strings, so TRUE and a TLA+ string need quotes:
+# "TRUE", '"DLIST"'. A number as a label needs quotes too: "1".
+#
+# scripts/tla/kconfig_map.py reads this file. The readers:
+# scripts/tla/kconfig_coverage.py (the Kconfig coverage of the runs) and
+# scripts/tla/check_traces.py (the model constants of a recorded trace).
+
+symbols:
+  CONFIG_USE_SWITCH:
+    modules: [CortexM, Scheduler]
+    kind: behavior
+    note: The variant of the context switch.
+    values:
+      y: {UseSwitch: "TRUE"}
+      n: {UseSwitch: "FALSE"}
+
+  CONFIG_SMP:
+    modules: [CortexM, Scheduler]
+    kind: behavior
+    note: >-
+      The CPUs. The coarse-grain claim is for one CPU; two CPUs are design
+      exploration.
+    values:
+      n: {CPUS: "{c1}"}
+      y: {CPUS: "{c1, c2}"}
+      y_one_cpu:
+        not-checked: >-
+          Not in the model: with one CPU the model follows the code of
+          CONFIG_SMP=n (the cache); CONFIG_SMP=y uses next_up() without the
+          cache, fine grain (roadmap step 5).
+
+  CONFIG_MP_MAX_NUM_CPUS:
+    modules: [CortexM, Scheduler]
+    kind: behavior
+    note: The number of CPUs.
+    values:
+      "1": {CPUS: "{c1}"}
+      "2": {CPUS: "{c1, c2}"}
+
+  CONFIG_CORTEX_M_SYSTICK_INTERRUPT_PRIORITY:
+    modules: [CortexM]
+    kind: condition-of-use
+    note: >-
+      The priority of the SysTick interrupt (an assumption of use, see
+      CortexM!ClockCanFire). The model has no interrupt priorities; it
+      assumes that SysTick has the highest kernel ISR priority.
+    values:
+      "0":
+        not-checked: >-
+          The modelled case: the default, SysTick has the highest kernel ISR
+          priority; the model has no constant for it.
+      other:
+        not-checked: >-
+          Outside the assumption of use: SysTick must keep the highest
+          kernel ISR priority.
+
+  CONFIG_TIMEOUT_BACKEND_DLIST:
+    modules: [Timeout, Scheduler]
+    kind: behavior
+    note: The backend of the timeout queue (a choice).
+    values:
+      y: {Backend: '"DLIST"'}
+
+  CONFIG_TIMEOUT_BACKEND_MINHEAP:
+    modules: [Timeout, Scheduler]
+    kind: behavior
+    note: The backend of the timeout queue (a choice).
+    values:
+      y: {Backend: '"MINHEAP"'}
+
+  CONFIG_TIMEOUT_BACKEND_SKIPLIST:
+    modules: [Timeout, Scheduler]
+    kind: behavior
+    note: The backend of the timeout queue (a choice).
+    values:
+      y:
+        not-checked: Not modelled; not the default backend.
+
+  CONFIG_TIMEOUT_BACKEND_WHEEL:
+    modules: [Timeout, Scheduler]
+    kind: behavior
+    note: The backend of the timeout queue (a choice).
+    values:
+      y:
+        not-checked: >-
+          Not in the model yet: in scope (decision Q3 of the unit map, kind
+          behavior: the firing order of the timeouts of one tick differs),
+          to do.
+
+  CONFIG_TIMEOUT_HEAP_MAX_ENTRIES:
+    modules: [Timeout, Scheduler]
+    kind: condition-of-use
+    note: >-
+      The size of the heap (a condition of use). enough: the heap holds all
+      entries of the model; too_small: it does not.
+    values:
+      enough: {HeapCapacity: "3", Backend: '"MINHEAP"'}
+      too_small: {HeapCapacity: "2", Backend: '"MINHEAP"'}
+
+  CONFIG_POLL:
+    modules: [KSem]
+    kind: behavior
+    note: The poll events of the semaphore.
+    values:
+      y: {Poll: "TRUE"}
+      n: {Poll: "FALSE"}
+
+  CONFIG_RUNTIME_ERROR_CHECKS:
+    modules: [KSem]
+    kind: checks-only
+    note: The argument check of k_sem_init() (the fault model).
+    values:
+      y: {RuntimeChecks: "TRUE"}
+
+  CONFIG_NO_RUNTIME_CHECKS:
+    modules: [KSem]
+    kind: checks-only
+    note: The argument check of k_sem_init() (the fault model).
+    values:
+      y: {RuntimeChecks: "FALSE"}
