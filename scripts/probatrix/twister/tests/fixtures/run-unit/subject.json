@@ -1,0 +1,16 @@
+{
+  "revision": "2be8126a5d6366244a19c8b3660998665a506ae2",
+  "subject": {
+    "tests/kernel/unit/sem": "1111111111111111111111111111111111111111",
+    "validation/testing/kernel-tests/st-sem/ex-sem-unit/tests.txt": "2222222222222222222222222222222222222222"
+  },
+  "subject_exclude": [],
+  "subject_tree": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tool_tree": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tools": {
+    "scripts/probatrix/twister/run.py": "3333333333333333333333333333333333333333"
+  },
+  "zephyr": {
+    "commit": "770fdef15673c1f2d04a27ca0b750f75a6bec3da"
+  }
+}

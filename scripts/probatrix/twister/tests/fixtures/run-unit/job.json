@@ -1,0 +1,121 @@
+{
+  "experiment": "sem-unit",
+  "finished": "2026-11-01T12:03:02+00:00",
+  "format": "twister-job/1",
+  "groups": [
+    {
+      "dir": "twister/safety",
+      "exit": 1,
+      "points": [
+        "kernel.unit.sem@unit_testing",
+        "kernel.unit.sem.poll@unit_testing",
+        "kernel.unit.sem.real_sched@unit_testing",
+        "kernel.unit.sem.trace@unit_testing",
+        "kernel.unit.sem.all@unit_testing",
+        "kernel.unit.sem.userspace@unit_testing"
+      ],
+      "root": "safety",
+      "seconds": 120.5
+    },
+    {
+      "dir": "twister/zephyr",
+      "exit": 2,
+      "points": [
+        "kernel.semaphore@native_sim"
+      ],
+      "root": "zephyr",
+      "seconds": 1.5
+    }
+  ],
+  "only": false,
+  "points": [
+    {
+      "allow": [],
+      "axes": {
+        "path": "tests/kernel/unit/sem",
+        "platform": "unit_testing",
+        "root": "safety",
+        "scenario": "kernel.unit.sem"
+      },
+      "id": "kernel.unit.sem@unit_testing"
+    },
+    {
+      "allow": [
+        "skipped"
+      ],
+      "axes": {
+        "path": "tests/kernel/unit/sem",
+        "platform": "unit_testing",
+        "root": "safety",
+        "scenario": "kernel.unit.sem.poll"
+      },
+      "id": "kernel.unit.sem.poll@unit_testing"
+    },
+    {
+      "allow": [],
+      "axes": {
+        "path": "tests/kernel/unit/sem",
+        "platform": "unit_testing",
+        "root": "safety",
+        "scenario": "kernel.unit.sem.real_sched"
+      },
+      "id": "kernel.unit.sem.real_sched@unit_testing"
+    },
+    {
+      "allow": [],
+      "axes": {
+        "path": "tests/kernel/unit/sem",
+        "platform": "unit_testing",
+        "root": "safety",
+        "scenario": "kernel.unit.sem.trace"
+      },
+      "id": "kernel.unit.sem.trace@unit_testing"
+    },
+    {
+      "allow": [
+        "skipped"
+      ],
+      "axes": {
+        "path": "tests/kernel/unit/sem",
+        "platform": "unit_testing",
+        "root": "safety",
+        "scenario": "kernel.unit.sem.all"
+      },
+      "id": "kernel.unit.sem.all@unit_testing"
+    },
+    {
+      "allow": [],
+      "axes": {
+        "path": "tests/kernel/unit/sem",
+        "platform": "unit_testing",
+        "root": "safety",
+        "scenario": "kernel.unit.sem.userspace"
+      },
+      "id": "kernel.unit.sem.userspace@unit_testing"
+    },
+    {
+      "allow": [],
+      "axes": {
+        "path": "tests/kernel/semaphore/semaphore",
+        "platform": "native_sim",
+        "root": "zephyr",
+        "scenario": "kernel.semaphore"
+      },
+      "id": "kernel.semaphore@native_sim"
+    }
+  ],
+  "repo": {
+    "dirty": false,
+    "rev": "2be8126a5d6366244a19c8b3660998665a506ae2"
+  },
+  "started": "2026-11-01T12:00:00+00:00",
+  "status": "complete",
+  "tree": {
+    "dirty": false,
+    "local": false,
+    "name": "ws-safety-770fdef",
+    "path": "/lab/trees/ws-safety-770fdef/zephyr",
+    "pin": "770fdef15673c1f2d04a27ca0b750f75a6bec3da",
+    "rev": "770fdef15673c1f2d04a27ca0b750f75a6bec3da"
+  }
+}

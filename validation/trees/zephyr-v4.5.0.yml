@@ -1,0 +1,30 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The pinned tree zephyr-v4.5.0: a west manifest. "study.py trees setup zephyr-v4.5.0"
+# copies it to <trees root>/zephyr-v4.5.0/manifest/west.yml and makes the west
+# workspace <trees root>/zephyr-v4.5.0/ with exactly this project at this
+# revision (scripts/probatrix/benchmarks/trees.py). Do not change a revision: old
+# results refer to it. Pin a new commit as a new tree (a new file).
+#
+# This is the release v4.5.0 of upstream Zephyr: the target of the consistency
+# work on the kernel objects. The tests of the kind twister (unit_testing and
+# native_sim, ZEPHYR_MODULES = the safety repo) need no module, so the tree has
+# the project zephyr only. The revision is the commit that the tag v4.5.0 points
+# to (the tag is annotated). userdata of self: the description and the Zephyr SDK
+# version of the tree (the SDK_VERSION file of the tree); userdata of a project:
+# the tag that has the commit.
+
+manifest:
+  version: "1.0"
+  self:
+    userdata:
+      description: upstream Zephyr release v4.5.0 (tag v4.5.0)
+      zephyr_sdk: "1.0.1"
+  projects:
+    - name: zephyr
+      url: https://github.com/zephyrproject-rtos/zephyr
+      revision: 41d10b59730406bbab4ca9f1fbbe9e96aafb4966
+      path: zephyr
+      west-commands: scripts/west-commands.yml
+      userdata: {tag: v4.5.0}

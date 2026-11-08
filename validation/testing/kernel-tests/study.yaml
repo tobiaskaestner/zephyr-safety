@@ -1,0 +1,14 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Study design (top level) of the twister runs of existing tests: the unit tests of the safety repo and the
+# tests of the Zephyr tree, on each pinned tree. The folders below with a study.yaml are its sub-studies. Only
+# the first one exists: the semaphore (kernel/sem.c).
+
+name: kernel-tests
+kind: twister
+question: >
+  Do the existing tests of the kernel objects pass on each pinned Zephyr tree?
+
+substudies:
+  - sem

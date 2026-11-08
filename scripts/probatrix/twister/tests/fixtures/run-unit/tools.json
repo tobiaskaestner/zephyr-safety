@@ -1,0 +1,14 @@
+{
+  "cmake": "cmake version 4.1.1",
+  "gcc": "gcc (GCC) 16.2.1 20260810",
+  "host": {
+    "arch": "x86_64",
+    "node": "cos-workstation",
+    "system": "Linux"
+  },
+  "python": "3.14.8",
+  "sdk": {
+    "path": "/home/u/zephyr-sdk-1.0.1",
+    "version": "1.0.1"
+  }
+}

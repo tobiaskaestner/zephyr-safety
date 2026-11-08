@@ -1,0 +1,19 @@
+# The unit tests of kernel/sem.c: the scenarios of tests/kernel/unit/sem/testcase.yaml on the platform
+# unit_testing. Format: scripts/probatrix/twister/lists.py. Each test case must pass.
+#
+# allow=skipped: a test of the unit binary skips itself (ztest_test_skip) if the configuration of the
+# scenario does not have the code that it tests (for example the tests of CONFIG_POLL in a scenario
+# without it). Each scenario except real_sched has such tests, on the tree of the design.
+# real_sched runs only the tests of the real scheduler: none of its tests skips.
+safety tests/kernel/unit/sem kernel.unit.sem unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.poll unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.obj_core unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.userspace unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.no_runtime_checks unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.assert_on_errors unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.trace unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.trace_poll unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.trace_no_runtime_checks unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.real_sched unit_testing
+safety tests/kernel/unit/sem kernel.unit.sem.all unit_testing allow=skipped
+safety tests/kernel/unit/sem kernel.unit.sem.ilp32 unit_testing allow=skipped

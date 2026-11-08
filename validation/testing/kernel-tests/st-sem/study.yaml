@@ -1,0 +1,11 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+name: sem
+kind: twister
+question: >
+  Do the unit tests of kernel/sem.c and the semaphore tests of Zephyr pass on each pinned tree?
+
+experiments:
+  - sem-unit
+  - sem-zephyr

@@ -35,7 +35,8 @@ def test_the_formal_root_resolves_to_tlaplus_and_the_latency_root_stays_the_defa
 
 
 def test_design_lint_takes_the_roots_of_the_real_project():
-    assert cli.lint_roots(None) == [REPO / "validation" / "empirical" / "latencies", ROOT]
+    assert cli.lint_roots(None) == [REPO / "validation" / "empirical" / "latencies", ROOT,
+                                    REPO / "validation" / "testing" / "kernel-tests"]
     assert cli.lint_roots(ROOT / "st-reproducibility") == [ROOT]
 
 

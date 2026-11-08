@@ -29,6 +29,14 @@ Folders
    the section ``[tlaplus]`` of ``.lab/config``. Its design root is
    ``validation/formal/kernel-spec``.
 
+``twister/``
+   The kind ``twister``: twister runs of existing tests (the safety unit
+   tests and the tests of the Zephyr tree). It has the list parser, the
+   adapter for a raw run (``twister.json``), the run tool ``run.py`` and the
+   campaign hooks. A run is for one pinned Zephyr tree. The expectation is
+   that each test case passes. Its design root is
+   ``validation/testing/kernel-tests``.
+
 Start the tools
 ---------------
 
@@ -50,7 +58,8 @@ Run this command in the root of the repository:
 
    pytest scripts/probatrix
 
-The folders ``core/tests/``, ``benchmarks/tests/`` and ``tlaplus/tests/`` hold the tests.
+The folders ``core/tests/``, ``benchmarks/tests/``, ``tlaplus/tests/`` and
+``twister/tests/`` hold the tests.
 
 More information
 ----------------

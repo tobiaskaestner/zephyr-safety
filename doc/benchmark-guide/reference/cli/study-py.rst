@@ -39,6 +39,9 @@ repository that has only the older launcher
    * - ``import-lab``
      - Copies a TLC run of a lab folder into a results tree (kind
        ``tlaplus``).
+   * - ``twister``
+     - ``campaign check``, ``campaign run``, ``campaign resume``: twister
+       runs of existing tests on a pinned tree (kind ``twister``).
    * - ``tlaplus``
      - ``campaign check``, ``campaign run``, ``campaign resume``: runs of
        the TLC experiments (model checks and the trace check) in a lab
@@ -491,6 +494,32 @@ changes nothing. ``--no-pin`` does not make the git ref
 ``refs/tlaplus/run/<experiment>/<UTC>`` for the commit of the run.
 ``analysis build`` then makes the aggregates.
 
+Twister campaigns
+-----------------
+
+.. code-block:: console
+
+   study.py twister campaign check FOLDER --tree TREE [--only EXP ...]
+                                   [--skip EXP ...] [--warn-as-error]
+   study.py twister campaign run FOLDER --tree TREE [--only EXP ...]
+                                   [--skip EXP ...] [--role ROLE]
+                                   [--reason TEXT] [--warn-as-error]
+   study.py twister campaign resume ID [--warn-as-error]
+
+``FOLDER`` is a study or experiment folder of
+``validation/testing/kernel-tests``. ``--tree`` names the pinned
+:term:`tree <Tree>` (``validation/trees/TREE.yml``, made by
+``trees setup``). The commands work like the commands of
+``campaign``, with no lock, because the tests use host platforms only,
+and an experiment whose ``trees`` list does not have ``TREE`` is skipped
+with a note. The pre-flight check tests the repository, the lint,
+``cmake``, ``ninja`` and ``gcc``, the SDK and the tree. Each experiment
+runs ``scripts/probatrix/twister/run.py``. It checks that the repository
+is clean and that the tree is at its pin, runs twister once for each root
+of the list (the safety repo and the tree), and seals the run. The
+expectation is that each test case passes. A failed test is a result, not
+an error of the run.
+
 TLC campaigns
 -------------
 
@@ -512,7 +541,7 @@ of ``campaign``, with these differences.
 
 A campaign of this kind takes the lock ``tlc-host`` in
 ``.lab/locks``, so two TLC campaigns never overlap (TLC uses much
-memory). Benchmark campaigns do not take it. The pre-flight
+memory). Benchmark and twister campaigns do not take it. The pre-flight
 check tests the repository, the lint, the jar archive, the JDK, the disk
 and the lock. The lab space has two keys for the tools (a relative path
 is relative to the lab folder):
@@ -564,7 +593,7 @@ the pages or the notebooks. Each aggregate records the safety revision
 of the tools (``made_by``). ``dirty: true`` means that the tools had
 changes that were not committed.
 
-For the kind ``tlaplus``, ``analysis build``
+For the kinds ``tlaplus`` and ``twister``, ``analysis build``
 computes the role of each run again, against the design at the analysed
 commit (the ``HEAD`` of the safety repo). A run is ``historical`` now if its
 subject tree or its tool tree differs from the design. An ``excluded`` run

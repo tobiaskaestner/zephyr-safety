@@ -104,7 +104,8 @@ def test_dirt_paths_are_those_of_one_kind(empty, tmp_path):
 def test_the_default_project_has_a_root_for_each_kind(tmp_path):
     p = config.Project.at(tmp_path)
     assert [(r.path.relative_to(tmp_path).as_posix(), r.kind) for r in p.roots] == [
-        ("validation/empirical/latencies", None), ("validation/formal/kernel-spec", "tlaplus")]
+        ("validation/empirical/latencies", None), ("validation/formal/kernel-spec", "tlaplus"),
+        ("validation/testing/kernel-tests", "twister")]
     assert p.design_root == tmp_path / "validation" / "empirical" / "latencies"      # the first root stays the default
     assert p.root_of(tmp_path / "validation" / "formal" / "kernel-spec" / "st-x").kind == "tlaplus"
     assert len(config.Project.at(tmp_path, design_root=tmp_path / "d").roots) == 1   # an explicit design root: one root

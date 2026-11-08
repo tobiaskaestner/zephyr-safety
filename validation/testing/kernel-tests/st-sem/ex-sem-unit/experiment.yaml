@@ -1,0 +1,26 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The unit tests of kernel/sem.c: twister on each scenario of tests/kernel/unit/sem. One point for each line
+# of tests.txt.
+#
+# trees: the pinned trees that the experiment can run on (run.py --tree). The first tree is the tree of the
+#   design: the tests were made against it (since 2026-11-01 the release v4.5.0; ws-safety-770fdef is the old
+#   base, kept for the history). On another tree a failed test shows a drift of the code.
+# subject: the files that the result depends on: the list, the unit tests and the files that they share. The
+#   Zephyr source is not here: the run records the commit of the tree.
+# tools: the run tool and the adapter.
+
+name: sem-unit
+list: validation/testing/kernel-tests/st-sem/ex-sem-unit/tests.txt
+trees:
+  - zephyr-v4.5.0
+  - ws-safety-770fdef
+  - ws-up
+subject:
+  - validation/testing/kernel-tests/st-sem/ex-sem-unit/tests.txt
+  - tests/kernel/unit/sem
+  - tests/kernel/unit/common
+tools:
+  - scripts/probatrix/twister/run.py
+  - scripts/probatrix/twister/adapter.py

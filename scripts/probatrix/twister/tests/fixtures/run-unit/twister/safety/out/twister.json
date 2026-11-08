@@ -1,0 +1,178 @@
+{
+ "environment": {
+  "os": "Linux",
+  "zephyr_version": "v4.4.0-13511-g770fdef15673",
+  "toolchain": "zephyr/gnu",
+  "commit_date": "2026-10-08T00:18:31+02:00",
+  "run_date": "2026-11-01T12:00:00+00:00",
+  "options": {
+   "command": "twister",
+   "platform": [
+    "unit_testing"
+   ],
+   "extra_args": [
+    "ZEPHYR_MODULES=/lab/safety"
+   ]
+  }
+ },
+ "testsuites": [
+  {
+   "name": "kernel.unit.sem",
+   "arch": "unit",
+   "platform": "unit_testing/unit_testing",
+   "path": "../safety/tests/kernel/unit/sem",
+   "run_id": "ab3521a5cdbe00a8a82604f2ba45255e",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "host/gnu",
+   "status": "passed",
+   "execution_time": "0.02",
+   "build_time": "3.47",
+   "testcases": [
+    {
+     "identifier": "kernel.unit.sem.sem_unit.init_sets_count_and_limit",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.sem_unit.init_accepts_boundary_values",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.sem_unit.init_initializes_wait_queue",
+     "execution_time": "0.00",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "name": "kernel.unit.sem.poll",
+   "arch": "unit",
+   "platform": "unit_testing/unit_testing",
+   "path": "../safety/tests/kernel/unit/sem",
+   "run_id": "a522d272e6404befa332a6834bb1d2ac",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "host/gnu",
+   "status": "passed",
+   "execution_time": "0.02",
+   "build_time": "3.49",
+   "testcases": [
+    {
+     "identifier": "kernel.unit.sem.poll.sem_unit.init_sets_count_and_limit",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.poll.sem_unit.init_accepts_boundary_values",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.poll.sem_unit.init_no_runtime_checks_accepts_invalid",
+     "execution_time": "0.00",
+     "status": "skipped",
+     "reason": "ztest skip"
+    },
+    {
+     "identifier": "kernel.unit.sem.poll.sem_unit.give_count_above_limit_grows",
+     "execution_time": "0.00",
+     "status": "skipped",
+     "reason": "ztest skip"
+    }
+   ]
+  },
+  {
+   "name": "kernel.unit.sem.real_sched",
+   "arch": "unit",
+   "platform": "unit_testing/unit_testing",
+   "path": "../safety/tests/kernel/unit/sem",
+   "run_id": "a1f56a2f0d3f9918e28f5e4e9ab09f38",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "host/gnu",
+   "status": "passed",
+   "execution_time": "0.01",
+   "build_time": "4.12",
+   "testcases": [
+    {
+     "identifier": "kernel.unit.sem.real_sched.sem_unit.ref_give_wakes_highest_priority_waiter",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.real_sched.sem_unit.ref_give_wakes_equal_priority_in_wait_order",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.real_sched.sem_unit.ref_take_waits_for_give_of_other_thread",
+     "execution_time": "0.00",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "name": "kernel.unit.sem.trace",
+   "arch": "unit",
+   "platform": "unit_testing/unit_testing",
+   "path": "../safety/tests/kernel/unit/sem",
+   "run_id": "471c7684594a8c6f016d40ca8361fd7b",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "host/gnu",
+   "status": "passed",
+   "execution_time": "0.05",
+   "build_time": "4.25",
+   "testcases": [
+    {
+     "identifier": "kernel.unit.sem.trace.sem_unit.init_sets_count_and_limit",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.trace.sem_unit.init_accepts_boundary_values",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.trace.sem_unit.init_no_runtime_checks_accepts_invalid",
+     "execution_time": "0.00",
+     "status": "skipped",
+     "reason": "ztest skip"
+    }
+   ]
+  },
+  {
+   "name": "kernel.unit.sem.all",
+   "arch": "unit",
+   "platform": "unit_testing/unit_testing",
+   "path": "../safety/tests/kernel/unit/sem",
+   "run_id": "8b5a3a2fc154ec0c75524ccca7cb2baa",
+   "runnable": true,
+   "retries": 0,
+   "toolchain": "host/gnu",
+   "status": "failed",
+   "execution_time": "0.05",
+   "build_time": "4.32",
+   "testcases": [
+    {
+     "identifier": "kernel.unit.sem.all.sem_unit.init_sets_count_and_limit",
+     "execution_time": "0.00",
+     "status": "passed"
+    },
+    {
+     "identifier": "kernel.unit.sem.all.sem_unit.test_poll_reset_signals_after_clear",
+     "execution_time": "0.00",
+     "status": "failed"
+    },
+    {
+     "identifier": "kernel.unit.sem.all.sem_unit.test_poll_reset_signals_after_wake",
+     "execution_time": "0.00",
+     "status": "failed"
+    }
+   ]
+  }
+ ]
+}

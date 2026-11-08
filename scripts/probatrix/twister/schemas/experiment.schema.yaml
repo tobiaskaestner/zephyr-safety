@@ -1,0 +1,51 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The keys and types of experiment.yaml of the kind twister (JSON Schema 2020-12, in YAML).
+# One experiment is one list file: each line of the list is a point, one test scenario on one platform.
+# The rules between the keys (the list inside a subject path, the paths exist, the trees have a manifest)
+# are in twister/kind.py (the design lint).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: twister/experiment.schema.yaml
+title: experiment.yaml
+type: object
+additionalProperties: false
+required: [name, list, subject, tools, trees]
+properties:
+  name: {$ref: "common.schema.yaml#/$defs/name"}
+  kind:
+    description: the name of the kind of study (core/kinds.py); the nearest design file that names one wins
+    type: string
+  renamed_from:
+    description: the earlier names of the experiment (runs and refs with these names stay valid)
+    oneOf:
+      - {$ref: "common.schema.yaml#/$defs/name"}
+      - {type: array, items: {$ref: "common.schema.yaml#/$defs/name"}, minItems: 1}
+  list:
+    description: >
+      the list file, a path below the root of the repository; one line is one point (one test scenario
+      on one platform, see twister/lists.py)
+    type: string
+    minLength: 1
+  trees:
+    description: >
+      the pinned trees (validation/trees/<name>.yml) that the experiment can run on. A run is for one
+      of them (run.py --tree). The first one is the tree of the design.
+    type: array
+    items: {$ref: "common.schema.yaml#/$defs/tree"}
+    minItems: 1
+    uniqueItems: true
+  subject:
+    description: >
+      the paths (files or folders) whose content the results depend on: the list and the tests of the
+      safety repo that the list names. A run counts for the experiment only if their git trees are the
+      trees of the run. The tests of the Zephyr tree are not here: the run records the commit of the tree.
+    $ref: "common.schema.yaml#/$defs/paths"
+    minItems: 1
+  tools:
+    description: the paths of the tools that make the result (the run tool, the adapter)
+    $ref: "common.schema.yaml#/$defs/paths"
+    minItems: 1
+  acceptance:
+    type: array
+    items: {$ref: "common.schema.yaml#/$defs/check"}

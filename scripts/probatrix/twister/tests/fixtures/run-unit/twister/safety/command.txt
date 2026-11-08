@@ -1,0 +1,1 @@
+cd /lab/trees/ws-safety-770fdef && env -u ZEPHYR_BASE ZEPHYR_BASE=/lab/trees/ws-safety-770fdef/zephyr twister -T /lab/safety/tests/kernel/unit/sem -s kernel.unit.sem -p unit_testing

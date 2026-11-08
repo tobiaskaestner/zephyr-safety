@@ -1,0 +1,52 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Hypotheses of the study sem. The result of each line of each list is a check that the kind generates
+# (hypotheses sem-unit-generated, sem-zephyr-generated). The hypotheses below are the claims of the study. A
+# run counts only if it is an evidence run (adapter.py, evidence_reasons): the safety repo is clean at its
+# commit, the tree is at its pin and clean, and the run completed.
+#
+# Keys: see validation/empirical/latencies/st-measurement-validity/st-reproducibility/hypotheses.yaml.
+
+hypotheses:
+  - id: H1
+    type: model
+    statement: >
+      On the tree of the design, each test case of each unit test scenario of kernel/sem.c passes. A
+      skipped or filtered case is a failed check.
+    basis: >
+      The tests were written against the kernel/sem.c of the tree of the design. On another tree this
+      claim can be wrong: the failed test then shows a drift of the code.
+    wrong_if: >
+      A test case does not pass. The code, the test or the harness has changed.
+    checks:
+      - id: a
+        experiment: sem-unit
+        metric: bad
+        expect: {equals: 0}
+        basis: no test case of the scenario fails the check
+      - id: b
+        experiment: sem-unit
+        metric: evidence
+        expect: {equals: true}
+        basis: the evidence rule of the adapter (adapter.py)
+
+  - id: H2
+    type: model
+    statement: >
+      On the tree of the design, each test case of the semaphore tests of the tree passes.
+    basis: >
+      The tests are the tests of Zephyr for the same tree.
+    wrong_if: >
+      A test case does not pass. The tree or the host has a problem.
+    checks:
+      - id: a
+        experiment: sem-zephyr
+        metric: bad
+        expect: {equals: 0}
+        basis: no test case of the scenario fails the check
+      - id: b
+        experiment: sem-zephyr
+        metric: evidence
+        expect: {equals: true}
+        basis: the evidence rule of the adapter (adapter.py)

@@ -1,0 +1,23 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The semaphore tests of the Zephyr tree: twister on the scenarios of tests/kernel/semaphore of the tree. One
+# point for each line of tests.txt.
+#
+# trees: the pinned trees that the experiment can run on (run.py --tree). The first tree is the tree of the
+#   design (since 2026-11-01 the release v4.5.0; ws-safety-770fdef is the old base, kept for the history). On
+#   another tree a failed test shows a change of the code or of the test.
+# subject: the list only. The tests are in the tree: the run records the commit of the tree.
+# tools: the run tool and the adapter.
+
+name: sem-zephyr
+list: validation/testing/kernel-tests/st-sem/ex-sem-zephyr/tests.txt
+trees:
+  - zephyr-v4.5.0
+  - ws-safety-770fdef
+  - ws-up
+subject:
+  - validation/testing/kernel-tests/st-sem/ex-sem-zephyr/tests.txt
+tools:
+  - scripts/probatrix/twister/run.py
+  - scripts/probatrix/twister/adapter.py
