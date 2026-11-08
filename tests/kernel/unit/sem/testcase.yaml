@@ -43,6 +43,24 @@ tests:
       - CONFIG_ASSERT_TEST=y
       - CONFIG_SPIN_VALIDATE=y
       - CONFIG_ASSERT_ON_ERRORS=y
+  # The trace scenarios: the default configuration, CONFIG_POLL and
+  # CONFIG_NO_RUNTIME_CHECKS with the trace hook (CONFIG_KERNEL_UNIT_TRACE),
+  # tag trace. The build writes trace_kconfig.json beside the traces.
+  # scripts/tla/check_traces.py checks the traces against KSem.
+  kernel.unit.sem.trace:
+    tags: trace
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_TRACE=y
+  kernel.unit.sem.trace_poll:
+    tags: trace
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_TRACE=y
+      - CONFIG_POLL=y
+  kernel.unit.sem.trace_no_runtime_checks:
+    tags: trace
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_TRACE=y
+      - CONFIG_NO_RUNTIME_CHECKS=y
   # The tests test_ref_* on the real kernel/sched.c (the platform model)
   # instead of the reference fake. The other tests need the scripted fakes
   # of the scheduler. They are not in this binary.
