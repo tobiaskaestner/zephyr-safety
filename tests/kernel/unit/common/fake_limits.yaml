@@ -65,6 +65,10 @@ limits:
       # the test gives (pend_result). msgq installs its fake before each test.
       - custom: pend_model
         unit: event
+      - custom: pend_model
+        unit: msgq
+      - uses: set_wait_result
+        unit: msgq
 
   - id: TDL-2
     review: R2
@@ -147,6 +151,39 @@ limits:
       - uses: add_waiter
         unit: event
 
+  - id: TDL-10
+    review: R10
+    severity: medium
+    title: The contract resets the swap data at a wait, msgq uses it as input.
+    text: >-
+      A model on the contract cannot express the hand-over of msgq, in which the
+      waiting thread writes the swap data before the wait.
+    applies:
+      # The suite installs pend_model(), which reads the swap data of the
+      # waiting thread. The hand-over tests: a waiting reader or writer
+      # (waker side), the result of a wait, and the two tests that read the
+      # swap data at the wait (swap_data_at_pend, waiter side).
+      - custom: pend_model
+        unit: msgq
+      - uses: set_waiting_reader
+        unit: msgq
+      - uses: set_waiting_writer
+        unit: msgq
+      - uses: set_wait_result
+        unit: msgq
+      - test: [test_put_full_waits_with_message, test_get_empty_waits_with_buffer]
+        unit: msgq
+
+  - id: TDL-11
+    review: R11
+    severity: low
+    title: Wait queue head queries return a fixed thread.
+    applies:
+      - fake: z_waitq_head
+        how: [value, sequence]
+      - fake: z_waitq_head_locked
+        how: [value, sequence]
+
   - id: TDL-12
     review: R12
     severity: low
@@ -194,3 +231,17 @@ limits:
     applies:
       - fake: k_sched_current_thread_query
         how: [value, sequence]
+
+  - id: TDL-17
+    severity: low
+    title: The msgq lock model does not see the release in z_pend_curr() and z_reschedule().
+    text: >-
+      The local lock model of msgq counts the locks and the unlocks by key. In
+      the real code, z_pend_curr() and z_reschedule() release the lock. The
+      local fakes of these two functions do not decrement the lock depth, so
+      the model counts the lock as held after such a call. A call after the
+      release does not show in the depth. The tests find it with the call
+      history (assert_lock_released_once()).
+    applies:
+      - custom: lock_model
+        unit: msgq

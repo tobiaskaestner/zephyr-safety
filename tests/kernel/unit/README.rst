@@ -42,6 +42,9 @@ Test applications
    * - ``sem``
      - ``kernel/sem.c``
      - 7
+   * - ``msgq``
+     - ``kernel/msg_q.c``
+     - 9
    * - ``mem_slab``
      - ``kernel/mem_slab.c``
      - 9
@@ -603,6 +606,9 @@ of each unit are:
 - ``sem.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_SEM``,
   ``CONFIG_USERSPACE`` and the ``CHECKIF()`` options
   (``CONFIG_NO_RUNTIME_CHECKS``, ``CONFIG_ASSERT_ON_ERRORS``).
+- ``msg_q.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_MSGQ``,
+  ``CONFIG_USERSPACE``, ``CONFIG_MP_MAX_NUM_CPUS``, ``CONFIG_ASSERT`` and
+  the ``CHECKIF()`` options.
 - ``mem_slab.c``: ``CONFIG_MEM_SLAB_POINTER_VALIDATE``,
   ``CONFIG_MEM_SLAB_TRACE_MAX_UTILIZATION``, ``CONFIG_OBJ_CORE_MEM_SLAB``,
   ``CONFIG_OBJ_CORE_STATS_MEM_SLAB``, ``CONFIG_MULTITHREADING`` and the
@@ -905,6 +911,11 @@ refused call: this call does not release the lock.
 
 These models stay local, because only one unit needs them:
 
+- ``msgq``: the hand-over (``z_unpend_first_thread_locked()`` returns a
+  thread of the test once) and its own lock model with nested keys. Its
+  ``z_reschedule()`` and ``z_pend_curr()`` spies do not release the lock
+  model, and the msgq tests rely on this. Thus it does not use the shared
+  lock model.
 - ``event``: the wait queue walk. ``z_sched_waitq_walk()`` calls the walk
   callback for each thread of an array of the test, then the post-walk
   callback, as the real function in ``kernel/scheduler.c`` does.
