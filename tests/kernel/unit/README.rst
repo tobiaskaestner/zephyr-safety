@@ -54,6 +54,9 @@ Test applications
    * - ``condvar``
      - ``kernel/condvar.c``
      - 4
+   * - ``mutex``
+     - ``kernel/mutex.c``
+     - 13
    * - ``sched_ref``
      - the fake group ``sched_ref`` (no kernel source file)
      - 2
@@ -584,6 +587,12 @@ it must not link. The groups are:
   ``sched_ref``. It sets the ``custom_fake`` of the fakes of the group
   ``arch``, so it needs the groups ``arch`` and ``init``. With the group
   ``timeout``, its timer ISR lets the timeouts expire.
+- ``log_minimal``: ``z_log_minimal_printk()``
+  (``subsys/logging/log_minimal.c``). The ``unit_testing`` board uses
+  ``CONFIG_LOG_MODE_MINIMAL``. A ``LOG_DBG()`` of the unit calls this
+  function only if the log level of the unit is DBG, for example with
+  ``CONFIG_KERNEL_LOG_LEVEL_DBG``. Link the group in such a scenario. The
+  history helpers ignore its calls.
 
 For each linked group, ``kernel_unit_fakes()`` adds the definition
 ``KERNEL_UNIT_FAKE_GROUP_<group>`` to the sources. Thus a shared header can
@@ -618,6 +627,19 @@ of each unit are:
   ``CHECKIF()``, so the ``CHECKIF()`` options have no scenario.
 - ``condvar.c``: ``CONFIG_USERSPACE`` and ``CONFIG_OBJ_CORE_CONDVAR``.
   ``condvar.c`` has no ``CHECKIF()`` and no ``__ASSERT()``.
+- ``mutex.c``: ``CONFIG_PRIORITY_CEILING`` (scenarios ``ceiling`` with 0
+  and ``pi_disabled`` with 15), ``CONFIG_MUTEX_DEADLOCK_DETECT``,
+  ``CONFIG_OBJ_CORE_MUTEX``, ``CONFIG_USERSPACE``,
+  ``CONFIG_MP_MAX_NUM_CPUS``, ``CONFIG_ASSERT``, the ``CHECKIF()`` options
+  and ``CONFIG_KERNEL_LOG_LEVEL_DBG`` (scenario ``logging``). Priority
+  inheritance is in the code only if ``CONFIG_PRIORITY_CEILING`` is less
+  than ``CONFIG_NUM_PREEMPT_PRIORITIES`` (``Z_MUTEX_PI_ENABLED`` in
+  ``zephyr/kernel/thread.h``). ``CONFIG_ASSERT`` enables
+  ``CONFIG_MUTEX_DEADLOCK_DETECT`` by default, so the scenario ``assert``
+  disables it, and the scenario ``deadlock_detect`` enables it. The tests
+  of priority inheritance are in ``#if Z_MUTEX_PI_ENABLED`` blocks. The
+  documentation tools do not read this condition (it is not a
+  ``CONFIG_X``).
 - ``sched_ref`` (the self-test of the reference fake): ``CONFIG_ASSERT``
   (scenario ``assert``), for the assertion hook of the ISR refusal.
 - ``sched.c``: the context switch (``CONFIG_USE_SWITCH``, scenarios ``switch``
@@ -824,8 +846,8 @@ test uses such a macro, the test source defines ``<name>()`` as a call of
 ``CONFIG_USERSPACE``.
 
 If the unit itself calls a system call of another kernel source file, a
-fake group defines the extern function. An example is the group
-``scheduler`` (see `Fakes`_).
+fake group defines the extern function. Examples are the groups ``mutex``
+and ``scheduler`` (see `Fakes`_).
 
 Models of the layers below
 ==========================
@@ -922,6 +944,11 @@ These models stay local, because only one unit needs them:
 - ``condvar``: the mutex (``k_mutex_lock()`` and ``k_mutex_unlock()``
   record if the current thread holds the mutex) and the wait queue with the
   position of the current thread.
+- ``mutex``: the wait queues of the mutexes, sorted by priority
+  (``z_waitq_head_locked()``, ``z_unpend_first_thread_locked()`` and
+  ``z_pend_curr()``), the wake by ``arch_thread_return_value_set()``, and
+  the priority (``z_thread_prio_set()`` sets ``base.prio`` and returns its
+  ``return_val`` as the reschedule hint).
 
 Reference fake of the scheduler
 -------------------------------

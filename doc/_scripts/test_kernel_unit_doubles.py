@@ -440,10 +440,11 @@ def test_operator_of_is_the_first_paragraph():
 def test_limit_ids_of_the_repository():
     """The ids are TDL-1 to TDL-17. The review finding is history."""
     limits = kud.read_limits(kud.Harness())
-    assert [lim.id for lim in limits] == [f"TDL-{n}" for n in range(1, 18) if n not in (6, 7, 16)]
+    assert [lim.id for lim in limits] == [f"TDL-{n}" for n in range(1, 18)]
     review = {lim.id: lim.review for lim in limits}
     assert review["TDL-1"] == "R1" and review["TDL-13"] == "R13"
     assert review["TDL-14"].startswith("R14") and review["TDL-15"].startswith("R14")
+    assert review["TDL-16"] == "R15"
     assert all(lim.severity in kud.SEVERITIES for lim in limits)
     assert kud.limit_anchor("TDL-16") == "kunit_doubles_limit_TDL_16"
 
@@ -479,6 +480,16 @@ def test_suite_setup_line(harness):
     text = kud.render_test(harness, unit, t["test_nothing"], limits)
     section = text[text.index("@kunit_limits"):]
     assert section.count("<li>") == 1 and "Limits of the suite setup" in section
+
+
+def test_suite_setup_line_of_mutex():
+    h = kud.Harness()
+    unit = kud.Unit(h, "mutex")
+    t = {x.name: x for x in unit.tests}
+    text = kud.render_test(h, unit, t["test_lock_free_mutex_takes_ownership"], kud.read_limits(h))
+    line = re.search(r"Limits of the suite setup: (.*?) \(see", text).group(1)
+    assert re.findall(r'"(TDL-\d+)"', line) == ["TDL-2", "TDL-6", "TDL-7", "TDL-11", "TDL-13",
+                                                 "TDL-16"]
 
 
 def test_catalog_groups_the_tests_of_a_limit_by_unit(harness):
