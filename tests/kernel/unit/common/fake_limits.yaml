@@ -61,6 +61,20 @@ limits:
       - fake: z_pend_curr
         custom: pend_spy
 
+  - id: TDL-2
+    review: R2
+    severity: high
+    title: A wait without a waker always ends as a timeout, also with K_FOREVER.
+    text: >-
+      If no other thread wakes the current thread, the model returns -EAGAIN.
+      In the real system, a K_FOREVER wait without a waker does not end. A
+      lost wake-up or a deadlock looks like a timeout.
+    applies:
+      # The local z_pend_curr() model of condvar (before each test) returns
+      # -EAGAIN if no action of another thread wakes the current thread.
+      - custom: pend_model
+        unit: condvar
+
   - id: TDL-3
     review: R3
     severity: high
@@ -73,6 +87,12 @@ limits:
     applies:
       - fake: z_sched_wake
         how: [value, sequence]
+      # The local z_sched_wake() model of condvar (before each test) counts
+      # the waiting threads. set_waiting_threads() sets the count.
+      - custom: wake_model
+        unit: condvar
+      - uses: set_waiting_threads
+        unit: condvar
 
   - id: TDL-4
     review: R4
@@ -116,6 +136,7 @@ limits:
       z_pend_curr(), as the contract does. No gap at level 1.
     applies:
       - uses: kernel_unit_spy_on_lock
+      - uses: kernel_unit_lock_model_install
 
   - id: TDL-14
     review: R14 (first part)
