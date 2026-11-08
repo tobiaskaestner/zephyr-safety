@@ -12,6 +12,15 @@ config KERNEL_UNIT_SEM_REAL_SCHED
 	  fake without this option. The options select the same symbols as
 	  KERNEL_UNIT_CORTEX_M_SWITCH of the application sched.
 
+config KERNEL_UNIT_SEM_GEN
+	bool "Run the tests that the generator made from the model KSem"
+	help
+	  Compiles src/test_sem_gen.inc into the test binary. The file has the
+	  tests test_gen_*, which scripts/tla/gen_ksem_tests.py made from the
+	  behaviors of the model. They use the helpers of the reference
+	  scheduler tests, and run on the reference fake or, with
+	  KERNEL_UNIT_SEM_REAL_SCHED, on the real kernel/sched.c.
+
 rsource "../common/Kconfig"
 
 source "Kconfig.zephyr"

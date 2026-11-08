@@ -67,6 +67,23 @@ tests:
   kernel.unit.sem.real_sched:
     extra_configs:
       - CONFIG_KERNEL_UNIT_SEM_REAL_SCHED=y
+  # The tests that scripts/tla/gen_ksem_tests.py made from the model KSem
+  # (src/test_sem_gen.inc), on the reference fake and on the real scheduler.
+  kernel.unit.sem.gen:
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_SEM_GEN=y
+  kernel.unit.sem.gen_poll:
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_SEM_GEN=y
+      - CONFIG_POLL=y
+  kernel.unit.sem.gen_no_runtime_checks:
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_SEM_GEN=y
+      - CONFIG_NO_RUNTIME_CHECKS=y
+  kernel.unit.sem.gen_real_sched:
+    extra_configs:
+      - CONFIG_KERNEL_UNIT_SEM_GEN=y
+      - CONFIG_KERNEL_UNIT_SEM_REAL_SCHED=y
   kernel.unit.sem.all:
     extra_configs:
       - CONFIG_POLL=y

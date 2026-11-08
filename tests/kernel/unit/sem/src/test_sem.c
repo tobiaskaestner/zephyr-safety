@@ -2939,3 +2939,11 @@ ZTEST(sem_unit, test_ref_take_wait_ended_by_reset)
 	zassert_equal(sem.count, 0U);
 	ref_assert_ok();
 }
+
+#ifdef CONFIG_KERNEL_UNIT_SEM_GEN
+/*
+ * Tests that scripts/tla/gen_ksem_tests.py made from the behaviors of the model KSem. They use
+ * the helpers above, on the reference fake and on the real scheduler.
+ */
+#include "test_sem_gen.inc"
+#endif /* CONFIG_KERNEL_UNIT_SEM_GEN */
