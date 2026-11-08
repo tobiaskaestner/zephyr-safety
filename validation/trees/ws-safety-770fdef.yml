@@ -1,0 +1,30 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The pinned tree ws-safety-770fdef: a west manifest. "study.py trees setup ws-safety-770fdef"
+# copies it to <trees root>/ws-safety-770fdef/manifest/west.yml and makes the west
+# workspace <trees root>/ws-safety-770fdef/ with exactly this project at this
+# revision (scripts/probatrix/benchmarks/trees.py). Do not change a revision: old
+# results refer to it. Pin a new commit as a new tree (a new file).
+#
+# This is the Zephyr of the safety branch that the unit tests and the CBMC
+# check of kernel/sem.c were made against (the mutants of
+# tests/kernel/unit/sem/cbmc/mutants.py match its kernel/sem.c). The build of
+# the check (platform unit_testing, ZEPHYR_MODULES = the safety repo) needs no
+# module, so the tree has the project zephyr only.
+# userdata of self: the description and the Zephyr SDK version of the
+# tree; userdata of a project: the branch that has the commit.
+
+manifest:
+  version: "1.0"
+  self:
+    userdata:
+      description: tiacsys/zephyr topic-safety-tskr at 770fdef1567 (the Zephyr of the kernel unit tests and the CBMC check)
+      zephyr_sdk: "1.0.1"
+  projects:
+    - name: zephyr
+      url: https://github.com/tiacsys/zephyr
+      revision: 770fdef15673c1f2d04a27ca0b750f75a6bec3da
+      path: zephyr
+      west-commands: scripts/west-commands.yml
+      userdata: {branch: topic-safety-tskr}
