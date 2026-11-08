@@ -1,0 +1,29 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Finding F14. The model predicts the finding with both switch variants.
+# The delay ends at the next interrupt exit: the scenarios measure it with
+# the tickless kernel (board default) and with the system tick.
+
+common:
+  tags:
+    - kernel
+    - findings
+  platform_allow:
+    - nucleo_g474re
+    - qemu_cortex_m3
+  integration_platforms:
+    - nucleo_g474re
+  timeout: 120
+tests:
+  findings.f14: {}
+  findings.f14.tick:
+    extra_configs:
+      - CONFIG_TICKLESS_KERNEL=n
+  findings.f14.use_switch:
+    extra_configs:
+      - CONFIG_USE_SWITCH=y
+  findings.f14.use_switch.tick:
+    extra_configs:
+      - CONFIG_USE_SWITCH=y
+      - CONFIG_TICKLESS_KERNEL=n

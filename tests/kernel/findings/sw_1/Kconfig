@@ -1,0 +1,13 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+rsource "../common/Kconfig"
+
+config FA_SW1_SWEEP_SLEEP_US
+	int "Sleep of t2 after each sweep trial (us)"
+	default 50
+	help
+	  The lower threads then run once after each trial. 0: no sleep
+	  (only safe with CONFIG_USE_SWITCH=n, see src/main.c).
+
+source "Kconfig.zephyr"

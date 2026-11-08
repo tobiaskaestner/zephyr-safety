@@ -1,0 +1,23 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Finding TS-1 (claude/kernel-unit/tla/findings.md). Part 1: a per-thread
+# slice gives the CPU of a cooperative thread to a peer. Part 2: a per-thread
+# slice gives the CPU of a thread inside k_sched_lock() to a peer. Each
+# scenario runs both parts. The tickless kernel (board default) gives a slice
+# of 5 ticks at 10000 ticks/s.
+
+common:
+  tags:
+    - kernel
+    - findings
+  platform_allow:
+    - nucleo_g474re
+  integration_platforms:
+    - nucleo_g474re
+  timeout: 120
+tests:
+  findings.ts_1: {}
+  findings.ts_1.use_switch:
+    extra_configs:
+      - CONFIG_USE_SWITCH=y
