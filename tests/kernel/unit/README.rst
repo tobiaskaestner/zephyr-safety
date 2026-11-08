@@ -827,7 +827,8 @@ reference fake is the C form of the scheduler contract
 ``common/include/kernel_unit_sched_ref.h``, the code is
 ``common/fakes/sched_ref.c`` (fake group ``sched_ref``). The review of the
 models against the contract is in the workspace notes
-(``claude/kernel-unit/reffake/review.md``).
+(``claude/kernel-unit/reffake/review.md``). The known limits that the review
+found are in ``common/fake_limits.yaml``, with the ids ``TDL-<n>``.
 
 - The fake has the threads of the test with their priorities, a wait queue
   for each ``_wait_q_t`` (a higher priority first, then the order of
@@ -1061,6 +1062,109 @@ group ``kernel_unit_sched_ref_tests`` keeps its subgroups by design topic. The
 contract tests are in one more group, ``kernel_unit_sched_contract``, with
 subgroups by operator, because two applications build them.
 
+The Doxygen document ``dox-kernel-unit-testspec`` ("Kernel Unit Test
+Specification", ``safety/doc/dox/kernel-unit-testspec``) shows these groups.
+Its input is the test sources of the units and ``kernel_unit.h``. If you add
+a test application, add its test sources to the ``INPUT`` of its
+``Doxyfile.in``. To build the document, configure the documentation of the
+safety repository and build the target ``dox-kernel-unit-testspec``:
+
+.. code-block:: console
+
+   cmake -S safety/doc -B build-doc
+   cmake --build build-doc --target dox-kernel-unit-testspec
+
+Test doubles in the specification
+---------------------------------
+
+The document shows the test doubles of each test: the fakes that the test
+configures, how it configures them, the calls that it checks and the known
+limits of these doubles. Nobody writes this text by hand. The input filter
+of the document runs ``safety/doc/_scripts/kernel_unit_doubles.py``. The
+script reads the test source, the ``CMakeLists.txt`` of the application and
+the sources in ``common``. Thus the text changes together with the tests.
+
+- Each unit has the marker ``@kunit_interfaces`` in the file group of one
+  of its test sources. The marker stays there permanently: it also sets the
+  position of the table of the unit. Each of the 9 units has the marker
+  (``obj_core``: in ``test_obj_core.c``, for its two test sources). Put the
+  marker after the paragraph "Interfaces below <file>". The
+  filter adds a table there: each fake of the unit, its fake group, and the
+  number of tests that configure or check it.
+- Each test of each test source of a unit with the marker gets the sections
+  "Test doubles", "Checked calls" and "Known limits". The doubles are a
+  fixed value (``return_val``), a sequence (``SET_RETURN_SEQ()``), a local
+  custom fake, a shared model or the reference fake. The statements of the
+  ``before`` function of the suite are in the file group, not at each test.
+  If they have known limits, each test of the suite has the line "Limits of
+  the suite setup" with the ids of these limits.
+- An FFF fake of a test source that the test source puts into a structure
+  (for example ``unit_stats_raw()`` in the statistics descriptor of
+  ``obj_core``) is a callback of a test descriptor. The unit calls it
+  through the descriptor. The document does not show it as a function of a
+  layer below.
+- The page "Test doubles" (``safety/doc/dox/kernel-unit-testspec/doubles.dox``)
+  has the fake groups, the defaults after the reset, the real copies, the
+  models with their assumptions, the reference fake with the operators of
+  the contract, the local custom fakes and the known limits. Each limit
+  lists its tests, grouped by unit.
+- Each operator of the contract that a comment of the reference fake names
+  (for example ``WakeFirst(o, ret, data)``) links to its definition on the
+  page "Formal Design Model" of the formal design document
+  (``safety/doc/specification/formal-design/formal-model.rst``). The link is
+  relative, so it works when both documents are in the same
+  ``deploy/html`` folder.
+- The known limits are in ``common/fake_limits.yaml``. This file is the only
+  source of the limits, and the only part that is written by hand. Each
+  limit has selectors: the doubles that it applies to. A test that uses such
+  a double in its own statements shows the limit. A statement of a test that
+  sets the same double as the suite setup again (for example after a reset
+  of the fakes) does not add the limit: the line "Limits of the suite setup"
+  has it.
+
+The selectors follow one rule. A limit of a model that the ``before``
+function installs has a selector for this model (``custom``, with
+``unit``): each test of the suite shows it in the line "Limits of the suite
+setup". A limit that matters only in some tests (a hand-over, waiting
+threads) also has a selector for these tests: the helper that sets up the
+state (``uses``) or the checked fake (``checks``). If no other key can see
+the use, for example a read of a variable of a local model, a selector can
+name the tests (``test``). The check reports a selector that matches no test.
+
+Each known limit has a stable id ``TDL-<n>`` ("test double limit"). The
+number is not a rank: the field ``severity`` gives the severity. A new limit
+gets the next free number. Never use an id again, and never change the
+number of a limit, also when you remove a limit. The field ``review`` is
+history: the finding of the review that found the limit.
+
+Give each local custom fake a comment directly before the function. The
+comment says what the fake does and what it assumes. The page "Test
+doubles" shows the comment as the description of the fake.
+
+The script reads the C text. It does not evaluate ``#if`` or ``if``, so the
+result is the set of doubles that a test can use. Run the check after a
+change of the tests or of ``fake_limits.yaml``:
+
+.. code-block:: console
+
+   python3 safety/doc/_scripts/kernel_unit_doubles.py check
+
+The check fails if a limit id is not ``TDL-<n>``, if two limits have the
+same id, if a selector of a limit matches no test or names no fake, or if a
+TLA+ link of the reference fake has no anchor. For the anchors, the check
+reads the built page of the formal model if you give the ``deploy/html``
+folder of the documentation build (``--deploy``). Without the built page,
+it reads the ``tla`` directives of ``formal-model.rst`` and the ``.tla``
+sources. The output tells which of the two the check used.
+
+The check warns if a unit test source in the ``INPUT`` of the document is
+in a unit without the marker, if a local custom fake has no comment, and
+if the doc comment of a test does not name a fake that the test body
+configures. A warning does not fail the check. The target
+``kernel-unit-doubles-check`` of the documentation build and a step after
+``all-docs`` run the same check. The test build does not run it. To see the doubles of the tests of a unit as
+text, run ``kernel_unit_doubles.py unit <unit>``.
+
 Tests for some configurations
 =============================
 
@@ -1104,6 +1208,11 @@ Add a test application
    group with ``@ingroup kernel_unit_tests``, one group for each public
    function of the kernel source file, in the order of the file, and the
    static group. Put each test in the group of its function under test.
+   Put the marker ``@kunit_interfaces`` into the file group (see `Test
+   doubles in the specification`_).
+#. Add the test sources to the ``INPUT`` of
+   ``safety/doc/dox/kernel-unit-testspec/Doxyfile.in``. Build the target
+   ``dox-kernel-unit-testspec`` and make sure that it gives no warning.
 #. Add the application to the table in `Test applications`_ and its
    options to `Configurations`_.
 #. Make the expected sets of the test inventory (see `Regenerate the
