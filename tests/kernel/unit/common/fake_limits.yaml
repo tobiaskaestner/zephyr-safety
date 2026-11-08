@@ -1,0 +1,132 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# Known limits of the test doubles of the kernel unit tests.
+#
+# Each limit is a gap between a test double and the layer below that it
+# replaces: a defect of the unit that a test with this double cannot find.
+# This file is the only source of the limits.
+#
+# The ids: each limit has a stable id TDL-<n> ("test double limit"). The
+# number is not a rank: the severity is the field "severity". A new limit
+# gets the next free number. Never use an id again, and never change the
+# number of a limit, also when a limit is removed.
+#
+# The field "review" is history: the finding of the review of the fakes
+# against the scheduler contract that found the limit (workspace notes,
+# claude/kernel-unit/reffake/review.md, findings R1 to R15). The review
+# finding R14 gave two limits, TDL-14 and TDL-15.
+#
+# doc/_scripts/kernel_unit_doubles.py reads this file. The Kernel Unit Test
+# Specification shows each limit on the page "Test doubles" and at each test
+# that uses such a double. The command "kernel_unit_doubles.py check" fails if
+# an id is not TDL-<n>, if two limits have the same id, or if a selector
+# matches no test.
+#
+# A limit applies to a test if one of its selectors matches the test. All
+# keys of one selector must match:
+#   fake:      a fake that the test configures (with how and custom: in the
+#              same statement)
+#   how:       value, sequence, custom, custom_seq or plain (one or a list)
+#   custom:    the name of the custom fake
+#   uses:      a local or shared function that the test calls or gives as an
+#              argument
+#   checks:    a fake whose calls the test checks
+#   unit:      only the tests of this unit
+#   reference: true for a test with the reference fake, false for a test
+#              without it
+#   test:      the name of a test (or a list of names), for a use that the
+#              other keys cannot see. It never matches the suite setup.
+#
+# A selector of a model that the "before" function of a suite installs
+# (custom, with unit) gives the line "Limits of the suite setup" at each
+# test of the suite. A statement of a test that sets the same double again
+# does not add the limit to the test. A limit that matters only in some
+# tests also has a selector for these tests (uses, checks or test).
+
+limits:
+  - id: TDL-1
+    review: R1
+    severity: high
+    title: A wait result has no connection to a wake.
+    text: >-
+      The fake z_pend_curr() returns a value that the test gives. No waker of
+      the unit gives this value. Each half of a hand-over (the give and the
+      take) is tested alone against a value of the test. A defect in which the
+      waker gives a value or a data pointer that the waiter does not expect
+      passes.
+    applies:
+      - fake: z_pend_curr
+        how: [value, sequence]
+      - fake: z_pend_curr
+        custom: pend_spy
+
+  - id: TDL-3
+    review: R3
+    severity: high
+    title: The waiting-threads model has no thread identity and no order.
+    text: >-
+      z_sched_wake() wakes "a" thread: the model decrements a global count, or
+      the test gives the return value. The model ignores the wait queue, the
+      return value and the data of the wake. No test can show that the thread
+      with the highest priority gets the object.
+    applies:
+      - fake: z_sched_wake
+        how: [value, sequence]
+
+  - id: TDL-4
+    review: R4
+    severity: high
+    title: The reschedule decision is not modeled.
+    text: >-
+      z_reschedule() is a plain fake or a spy. No fake has a current thread with
+      a priority. The tests specify the call, not its effect. A missed
+      reschedule on a path without a test is not found.
+    applies:
+      - checks: z_reschedule
+        reference: false
+
+  - id: TDL-8
+    review: R8
+    severity: medium
+    title: The reschedule contract ignores the interrupt state in the key.
+    text: >-
+      The real z_reschedule() switches only if the key unlocks the interrupts
+      and the CPU is not in an ISR. The contract and the reference fake always
+      select. A gap of the contract, not of the fake.
+    applies:
+      - reference: true
+
+  - id: TDL-12
+    review: R12
+    severity: low
+    title: The ISR refusal does not stop the scheduler state.
+    text: >-
+      After the panic of the refusal, the fakes accept more calls. A unit that
+      continues after the panic is found only with zassert_stopped_by_panic().
+    applies:
+      - uses: kernel_unit_expect_pend_refusal
+
+  - id: TDL-13
+    review: R13
+    severity: low
+    title: The lock spies and the lock model have no lock owner.
+    text: >-
+      The spies and the model release the lock in z_reschedule() and
+      z_pend_curr(), as the contract does. No gap at level 1.
+    applies:
+      - uses: kernel_unit_spy_on_lock
+
+  - id: TDL-14
+    review: R14 (first part)
+    severity: low
+    title: The plain fake z_waitq_init() cannot show the loss of waiters.
+    text: >-
+      A test can show that the unit initializes its wait queue. In the real
+      code, z_waitq_init() on a wait queue with waiters loses the waiters. The
+      plain fake records the call and has no waiters, so no test of the unit can
+      find an init of a wait queue that is in use. The reference fake reports
+      it as a misuse.
+    applies:
+      - checks: z_waitq_init
+        reference: false
