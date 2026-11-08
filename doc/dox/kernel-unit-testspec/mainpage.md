@@ -83,6 +83,6 @@ Each unit of this document has these sections.
 ## Scope
 
 The document has the units `condvar`, `event`, `mem_slab`, `msgq`, `mutex`,
-`obj_core`, `queue` and `sem`. The application `sched_ref` is not in this
-document. It tests the reference fake of the scheduler, not a kernel source
-file.
+`obj_core`, `queue`, `sem` and `stack`. The application `sched_ref` is not in
+this document. It tests the reference fake of the scheduler, not a kernel
+source file.

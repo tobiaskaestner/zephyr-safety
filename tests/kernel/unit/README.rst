@@ -48,6 +48,9 @@ Test applications
    * - ``msgq``
      - ``kernel/msg_q.c``
      - 9
+   * - ``stack``
+     - ``kernel/stack.c``
+     - 7
    * - ``mem_slab``
      - ``kernel/mem_slab.c``
      - 9
@@ -632,6 +635,9 @@ of each unit are:
 - ``msg_q.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_MSGQ``,
   ``CONFIG_USERSPACE``, ``CONFIG_MP_MAX_NUM_CPUS``, ``CONFIG_ASSERT`` and
   the ``CHECKIF()`` options.
+- ``stack.c``: ``CONFIG_OBJ_CORE_STACK``, ``CONFIG_USERSPACE``,
+  ``CONFIG_ASSERT`` and the ``CHECKIF()`` options. ``stack.c`` has no
+  ``CONFIG_POLL`` code.
 - ``mem_slab.c``: ``CONFIG_MEM_SLAB_POINTER_VALIDATE``,
   ``CONFIG_MEM_SLAB_TRACE_MAX_UTILIZATION``, ``CONFIG_OBJ_CORE_MEM_SLAB``,
   ``CONFIG_OBJ_CORE_STATS_MEM_SLAB``, ``CONFIG_MULTITHREADING`` and the
@@ -959,6 +965,8 @@ These models stay local, because only one unit needs them:
   ``z_reschedule()`` and ``z_pend_curr()`` spies do not release the lock
   model, and the msgq tests rely on this. Thus it does not use the shared
   lock model.
+- ``stack``: the wait queue head (``z_waitq_head()`` and
+  ``z_waitq_head_locked()`` return a thread of the test).
 - ``event``: the wait queue walk. ``z_sched_waitq_walk()`` calls the walk
   callback for each thread of an array of the test, then the post-walk
   callback, as the real function in ``kernel/scheduler.c`` does.
