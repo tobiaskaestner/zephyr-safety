@@ -42,6 +42,9 @@ Test applications
    * - ``sem``
      - ``kernel/sem.c``
      - 7
+   * - ``queue``
+     - ``kernel/queue.c``
+     - 7
    * - ``msgq``
      - ``kernel/msg_q.c``
      - 9
@@ -624,6 +627,8 @@ of each unit are:
 - ``sem.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_SEM``,
   ``CONFIG_USERSPACE`` and the ``CHECKIF()`` options
   (``CONFIG_NO_RUNTIME_CHECKS``, ``CONFIG_ASSERT_ON_ERRORS``).
+- ``queue.c``: the same options, with ``CONFIG_OBJ_CORE_FIFO`` and
+  ``CONFIG_OBJ_CORE_LIFO`` in place of ``CONFIG_OBJ_CORE_SEM``.
 - ``msg_q.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_MSGQ``,
   ``CONFIG_USERSPACE``, ``CONFIG_MP_MAX_NUM_CPUS``, ``CONFIG_ASSERT`` and
   the ``CHECKIF()`` options.
@@ -857,7 +862,7 @@ not generate ``zephyr/syscalls/kernel.h``, and ``__syscall`` is empty for
 ``ZTEST_UNITTEST``. Thus ``<name>()`` is an undefined extern function. If a
 test uses such a macro, the test source defines ``<name>()`` as a call of
 ``z_impl_<name>()``. This is the code that the generated file has without
-``CONFIG_USERSPACE``.
+``CONFIG_USERSPACE``. See ``queue/src/test_queue.c``.
 
 If the unit itself calls a system call of another kernel source file, a
 fake group defines the extern function. Examples are the groups ``mutex``
@@ -947,6 +952,8 @@ refused call: this call does not release the lock.
 
 These models stay local, because only one unit needs them:
 
+- ``queue``: the heap. ``z_thread_malloc()`` gives nodes from a static pool
+  of the test and asserts the size.
 - ``msgq``: the hand-over (``z_unpend_first_thread_locked()`` returns a
   thread of the test once) and its own lock model with nested keys. Its
   ``z_reschedule()`` and ``z_pend_curr()`` spies do not release the lock
