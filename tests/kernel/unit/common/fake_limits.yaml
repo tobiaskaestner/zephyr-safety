@@ -60,6 +60,10 @@ limits:
         how: [value, sequence]
       - fake: z_pend_curr
         custom: pend_spy
+      # The local z_pend_curr() fakes of event and msgq return a result that
+      # the test gives (pend_result). msgq installs its fake before each test.
+      - custom: pend_model
+        unit: event
 
   - id: TDL-2
     review: R2
@@ -70,6 +74,7 @@ limits:
       In the real system, a K_FOREVER wait without a waker does not end. A
       lost wake-up or a deadlock looks like a timeout.
     applies:
+      - uses: kernel_unit_set_other_thread
       # The local z_pend_curr() model of condvar (before each test) returns
       # -EAGAIN if no action of another thread wakes the current thread.
       - custom: pend_model
@@ -106,6 +111,17 @@ limits:
       - checks: z_reschedule
         reference: false
 
+  - id: TDL-5
+    review: R5
+    severity: medium
+    title: The timeout state is not modeled.
+    text: >-
+      No plain fake of z_pend_curr() arms a timeout, and no wake cancels one.
+      A test arms a timeout by hand. A defect in the timeout logic of the unit
+      is visible only in the tests that arm the timeout.
+    applies:
+      - checks: z_try_abort_thread_timeout
+
   - id: TDL-8
     review: R8
     severity: medium
@@ -116,6 +132,18 @@ limits:
       select. A gap of the contract, not of the fake.
     applies:
       - reference: true
+
+  - id: TDL-9
+    review: R9
+    severity: medium
+    title: The event walk model keeps the order of the test, not the wait queue order.
+    applies:
+      # The suite installs walk_model(). The order matters only in the tests
+      # that let threads wait (add_waiter()).
+      - custom: walk_model
+        unit: event
+      - uses: add_waiter
+        unit: event
 
   - id: TDL-12
     review: R12
@@ -151,3 +179,16 @@ limits:
     applies:
       - checks: z_waitq_init
         reference: false
+
+  - id: TDL-15
+    review: R14 (second part)
+    severity: low
+    title: k_sched_current_thread_query() returns a thread that the test gives, not the current thread.
+    text: >-
+      The plain fake returns NULL after the reset, or the value of the test.
+      This value has no connection to _current. A unit that uses the result of
+      the query as the current thread passes with a value that the real
+      scheduler does not give.
+    applies:
+      - fake: k_sched_current_thread_query
+        how: [value, sequence]
