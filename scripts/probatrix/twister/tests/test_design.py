@@ -44,10 +44,10 @@ def test_the_experiments_read_the_lines_of_the_lists():
     d = Design(ROOT)
     unit, zephyr = (d.experiment(n).data for n in ("sem-unit", "sem-zephyr"))
     pts = K.points(unit)
-    assert len(pts) == 12 and {p["axes"]["root"] for p in pts} == {"safety"}
+    assert len(pts) == 16 and {p["axes"]["root"] for p in pts} == {"safety"}
     assert "kernel.unit.sem.real_sched@unit_testing" in [p["id"] for p in pts]
     assert {p["axes"]["root"] for p in K.points(zephyr)} == {"zephyr"}
-    assert len(K.generated_checks(unit)) == 12
+    assert len(K.generated_checks(unit)) == 16
 
 
 def test_the_experiments_run_on_the_three_trees_and_the_first_is_the_design_tree():

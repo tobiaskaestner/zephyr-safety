@@ -10,8 +10,9 @@ tree of the design: the tests were made for it.
 
 ## Experiments
 
-- `sem-unit`: the 12 scenarios of the unit tests (`testcase.yaml` of `tests/kernel/unit/sem`) on
-  `unit_testing`.
+- `sem-unit`: the 16 scenarios of the unit tests (`testcase.yaml` of `tests/kernel/unit/sem`) on
+  `unit_testing`. Four of them (`gen*`) also run the tests that `scripts/tla/gen_ksem_tests.py` made
+  from the behaviors of the model `KSem`.
 - `sem-zephyr`: the scenario `kernel.semaphore` of `tests/kernel/semaphore/semaphore` of the tree, on
   `native_sim`. The scenario of `sys_sem` needs a platform with userspace that the lab cannot build.
 
