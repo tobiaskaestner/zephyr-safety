@@ -664,6 +664,17 @@ def test_callbacks_of_a_test_descriptor(harness):
     assert "A callback of a test descriptor is not a function below the unit." in table
 
 
+def test_obj_core_usage_group_and_callbacks():
+    h = kud.Harness()
+    assert h.groups["usage"] == ["z_kernel_stats_raw", "z_kernel_stats_query"]
+    assert h.fakes["z_kernel_stats_raw"].header == "fakes/usage.h"
+    unit = kud.Unit(h, "obj_core")
+    assert ("CONFIG_OBJ_CORE_STATS_SYSTEM", "usage") in unit.fake_groups
+    assert set(unit.local_fakes) == {f"unit_stats_{x}" for x in
+                                     ("raw", "query", "reset", "disable", "enable")}
+    assert all(f.descriptor == "unit_stats_desc" for f in unit.local_fakes.values())
+
+
 # --------------------------------------------------------------------------
 # Roll-out to all units (2026-10-28): fixes found in the review of the pages
 # of the 7 other units.
