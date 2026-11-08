@@ -42,6 +42,9 @@ Test applications
    * - ``sem``
      - ``kernel/sem.c``
      - 7
+   * - ``event``
+     - ``kernel/events.c``
+     - 6
    * - ``condvar``
      - ``kernel/condvar.c``
      - 4
@@ -593,6 +596,9 @@ of each unit are:
 - ``sem.c``: ``CONFIG_POLL``, ``CONFIG_OBJ_CORE_SEM``,
   ``CONFIG_USERSPACE`` and the ``CHECKIF()`` options
   (``CONFIG_NO_RUNTIME_CHECKS``, ``CONFIG_ASSERT_ON_ERRORS``).
+- ``events.c``: ``CONFIG_WAITQ_SCALABLE``, ``CONFIG_OBJ_CORE_EVENT``,
+  ``CONFIG_USERSPACE`` and ``CONFIG_ASSERT``. ``events.c`` has no
+  ``CHECKIF()``, so the ``CHECKIF()`` options have no scenario.
 - ``condvar.c``: ``CONFIG_USERSPACE`` and ``CONFIG_OBJ_CORE_CONDVAR``.
   ``condvar.c`` has no ``CHECKIF()`` and no ``__ASSERT()``.
 - ``sched_ref`` (the self-test of the reference fake): ``CONFIG_ASSERT``
@@ -632,6 +638,12 @@ without ``CONFIG_SMP`` selects the code for more than one CPU. Then
 ``LOCK_SCHED_SPINLOCK`` locks the scheduler spinlock (scenario
 ``multi_cpu`` of ``msgq``). A unit that uses the scheduler spinlock directly
 needs this scenario.
+
+``CONFIG_WAITQ_SCALABLE`` is a choice against ``CONFIG_WAITQ_SIMPLE``. With
+it, ``Z_WAIT_Q_INIT()`` in a static object definition (for example
+``K_EVENT_DEFINE()``) refers to ``z_priq_rb_lessthan()`` of
+``kernel/priority_queues.c``. The ``event`` application defines a stub of
+this function that fails the test if a call occurs.
 
 Assertions
 ==========
@@ -877,6 +889,9 @@ refused call: this call does not release the lock.
 
 These models stay local, because only one unit needs them:
 
+- ``event``: the wait queue walk. ``z_sched_waitq_walk()`` calls the walk
+  callback for each thread of an array of the test, then the post-walk
+  callback, as the real function in ``kernel/scheduler.c`` does.
 - ``condvar``: the mutex (``k_mutex_lock()`` and ``k_mutex_unlock()``
   record if the current thread holds the mutex) and the wait queue with the
   position of the current thread.

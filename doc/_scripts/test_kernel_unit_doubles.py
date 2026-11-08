@@ -440,10 +440,10 @@ def test_operator_of_is_the_first_paragraph():
 def test_limit_ids_of_the_repository():
     """The ids are TDL-1 to TDL-17. The review finding is history."""
     limits = kud.read_limits(kud.Harness())
-    assert [lim.id for lim in limits] == [f"TDL-{n}" for n in range(1, 18) if n not in (5, 6, 7, 9, 10, 11, 15, 16, 17)]
+    assert [lim.id for lim in limits] == [f"TDL-{n}" for n in range(1, 18) if n not in (6, 7, 10, 11, 16, 17)]
     review = {lim.id: lim.review for lim in limits}
     assert review["TDL-1"] == "R1" and review["TDL-13"] == "R13"
-    assert review["TDL-14"].startswith("R14")
+    assert review["TDL-14"].startswith("R14") and review["TDL-15"].startswith("R14")
     assert all(lim.severity in kud.SEVERITIES for lim in limits)
     assert kud.limit_anchor("TDL-16") == "kunit_doubles_limit_TDL_16"
 

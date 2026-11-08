@@ -30,6 +30,7 @@ INPUT                  = @DOXY_SRC_DIR@/mainpage.md \
                          @DOXY_SRC_DIR@/doubles.dox \
                          @SAFETY_BASE@/tests/kernel/unit/common/include/kernel_unit.h \
                          @SAFETY_BASE@/tests/kernel/unit/condvar/src/test_condvar.c \
+                         @SAFETY_BASE@/tests/kernel/unit/event/src/test_event.c \
                          @SAFETY_BASE@/tests/kernel/unit/sched/src/test_sched.c \
                          @SAFETY_BASE@/tests/kernel/unit/scheduler/src/test_scheduler.c \
                          @SAFETY_BASE@/tests/kernel/unit/common/src/test_sched_contract.c \
