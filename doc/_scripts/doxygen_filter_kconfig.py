@@ -24,7 +24,9 @@ the files Doxygen reads next and the result does not depend on the INPUT order.
 
 Twin rule: when a branch that is not taken holds a ZTEST with its own doc
 comment, the whole conditional is opened up (its directive lines blanked) and
-every branch stays visible, each annotated with its own condition. A ZTEST
+every branch stays visible, each annotated with its own condition. A doc
+comment with a ``\\satisfies`` opens up its conditional the same way (in
+``.c`` files it is annotated too). A ZTEST
 whose body is only ``ztest_test_skip();`` is a stub, not a twin: an
 undocumented or documented feature-off stub stays excluded.
 
@@ -80,6 +82,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+SATISFIES = re.compile(r"[@\\]satisfies\b")
 DIRECTIVE = re.compile(r"^[ \t]*#[ \t]*(ifdef|ifndef|if|elif|else|endif)\b(.*)$", re.S)
 # The macros that define a test: ZTEST, ZTEST_USER, their _F (fixture) and _P
 # (parameterized) forms, and sys_mutex's local ZTEST_USER_OR_NOT (ZTEST_USER
@@ -1018,6 +1021,16 @@ def filter_text(text, is_header, suite_groups=None):
 
     apply_rules(lines, conds, ztests, stubs)
 
+    # Satisfies rule: a doc comment with a \satisfies in a branch that is not
+    # taken opens the conditional up, like a documented twin: the entity it
+    # documents implements a requirement, so the documentation shows every
+    # variant of it (kernel/sched.c: next_up() under #ifndef CONFIG_SMP).
+    satisfying = [c for c in comments if c.doc and SATISFIES.search(_comment_text(lines, c))]
+    for cm in satisfying:
+        for c, b in _enclosing(conds, cm.end[0]):
+            if b.taken is False:
+                c.open_up = True
+
     # The text of a comment left open at the end of a directive line.
     open_tail = {}
     for c in comments:
@@ -1045,11 +1058,12 @@ def filter_text(text, is_header, suite_groups=None):
         ]
     else:
         targets = [(c, n) for n, c in ztests.items() if n not in stubs]
+        targets += [(c, c.end[0]) for c in satisfying]
     code = None if is_header else Code.of(lines, comments, in_comment)
     inserts = {}
     for cm, at in targets:
         conds_here = _enclosing_conds(conds, at)
-        if code is not None:  # a ZTEST: and what its in-body skips depend on
+        if code is not None and cm not in satisfying:  # a ZTEST: and its in-body skips
             conds_here += skip_depends(lines, conds, code, at, conds_here)[0]
         if conds_here:
             inserts[cm.end] = conds_here

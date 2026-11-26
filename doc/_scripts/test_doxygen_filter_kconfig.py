@@ -272,6 +272,25 @@ def test_conditions_left_to_doxygen(directive):
     assert run(text) == text.splitlines()
 
 
+def test_satisfies_in_a_branch_not_taken_opens_up():
+    # kernel/sched.c: the uniprocessor next_up() implements requirements too.
+    lines = run(src("""
+        #ifndef CONFIG_SMP
+        /**
+         * @brief Select the next thread.
+         *
+         * @satisfies ZEP-SRS-2-12
+         */
+        static struct k_thread *next_up(void)
+        {
+        	return NULL;
+        }
+        #endif /* !CONFIG_SMP */
+        """))
+    assert lines[0] == lines[10] == ""
+    assert lines[5] == " * @kconfig_depends{!CONFIG_SMP} */"
+
+
 def test_ifndef_twin_opens_up():
     lines = run(src("""
         #ifndef CONFIG_ARCH_POSIX
