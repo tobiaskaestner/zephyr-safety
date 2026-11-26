@@ -205,6 +205,73 @@ def test_documented_twin_kept():
     assert lines[7] == "/** @brief Feature off. @kconfig_depends{!defined(CONFIG_A)} */"
 
 
+def test_kconfig_comparison_guarding_a_documented_ztest_is_taken():
+    # tests/arch/common/cpu_id: Doxygen has no configuration, so it would
+    # evaluate the comparison as false and drop the test.
+    lines = run(src("""
+        #if defined(CONFIG_SMP) && (CONFIG_MP_MAX_NUM_CPUS > 1)
+        /** @brief On SMP. */
+        ZTEST(suite, test_smp)
+        {
+        	smp();
+        }
+        #else
+        ZTEST(suite, test_smp)
+        {
+        	ztest_test_skip();
+        }
+        #endif
+        """))
+    assert lines[0] == "#if 1"
+    assert lines[1] == (
+        "/** @brief On SMP. "
+        "@kconfig_depends{defined(CONFIG_SMP) && (CONFIG_MP_MAX_NUM_CPUS > 1)} */"
+    )
+    assert lines[6] == "#else"  # the stub stays excluded
+
+
+def test_kconfig_comparison_with_a_documented_twin_opens_up():
+    lines = run(src("""
+        #if CONFIG_MP_MAX_NUM_CPUS > 1
+        /** @brief On SMP. */
+        ZTEST(suite, test_smp)
+        {
+        	smp();
+        }
+        #else
+        /** @brief On one CPU. */
+        ZTEST(suite, test_up)
+        {
+        	up();
+        }
+        #endif
+        """))
+    assert lines[0] == lines[6] == lines[12] == ""
+    assert lines[1] == "/** @brief On SMP. @kconfig_depends{CONFIG_MP_MAX_NUM_CPUS > 1} */"
+    assert lines[7] == "/** @brief On one CPU. @kconfig_depends{!(CONFIG_MP_MAX_NUM_CPUS > 1)} */"
+
+
+@pytest.mark.parametrize(
+    "directive",
+    [
+        "#if CONFIG_MP_MAX_NUM_CPUS == 1 || defined(__DOXYGEN__)",  # opt-in already
+        "#ifdef TEST_NESTED_ISR",  # no Kconfig symbol
+        "#if CONFIG_MP_MAX_NUM_CPUS > 1",  # no documented ZTEST below
+    ],
+)
+def test_conditions_left_to_doxygen(directive):
+    body = "/** @brief Doc. */" if "NESTED" in directive or "DOXYGEN" in directive else "#define PRIO 1"
+    text = src(f"""
+        {directive}
+        {body}
+        ZTEST(suite, test_x)
+        {{
+        }}
+        #endif
+        """)
+    assert run(text) == text.splitlines()
+
+
 def test_ifndef_twin_opens_up():
     lines = run(src("""
         #ifndef CONFIG_ARCH_POSIX

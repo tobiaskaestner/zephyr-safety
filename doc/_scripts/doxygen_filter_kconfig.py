@@ -15,7 +15,8 @@ and rewrites them in place, so that Doxygen needs no ``#define`` for them:
   ``defined(__DOXYGEN__)``, ``!``, ``&&``, ``||`` and parentheses is evaluated
   with every ``defined()`` true;
 * anything else (numeric CONFIG comparisons, other macros, include guards) is
-  left to Doxygen and annotates nothing.
+  left to Doxygen and annotates nothing, with one exception: see the twin
+  rule below.
 
 An evaluated directive becomes ``#if 1`` / ``#if 0`` / ``#elif 1`` /
 ``#elif 0`` on the same line. No ``#define`` is emitted, so nothing leaks into
@@ -26,6 +27,15 @@ comment, the whole conditional is opened up (its directive lines blanked) and
 every branch stays visible, each annotated with its own condition. A ZTEST
 whose body is only ``ztest_test_skip();`` is a stub, not a twin: an
 undocumented or documented feature-off stub stays excluded.
+
+Feature-enabled rule for the rest: an ``#if`` / ``#elif`` left to Doxygen
+that names a ``CONFIG_`` symbol and has no ``defined(__DOXYGEN__)`` term
+(``#if defined(CONFIG_SMP) && (CONFIG_MP_MAX_NUM_CPUS > 1)``) and holds a
+documented, non-stub ZTEST is taken as true: Doxygen has no configuration and
+would evaluate it as false, so the test would drop out. It becomes ``#if 1``,
+the test annotates with the expression as written, and the later branches
+are resolved as for an evaluated conditional (a documented twin there opens
+the conditional up, a stub stays excluded).
 
 Every documented entity inside evaluated conditionals gets one
 ``@kconfig_depends{<condition>}`` per enclosing condition, outermost first,
@@ -895,6 +905,7 @@ def list_skips(text, name):
     comments, in_comment = lex(lines)
     conds = parse(lines, in_comment)
     ztests, stubs = documented_ztests(lines, comments, in_comment)
+    apply_rules(lines, conds, ztests, stubs)
     code = Code.of(lines, comments, in_comment)
     out = []
     for n, line in enumerate(lines):
@@ -962,6 +973,41 @@ def suite_groups_for(path, suites_file):
     return {}
 
 
+def _take_unknown(lines, c, b):
+    """Take branch b of c, left to Doxygen, under the feature-enabled rule:
+    when it is an #if / #elif that names a CONFIG_ symbol and has no
+    defined(__DOXYGEN__) term. Its annotation is the expression as written."""
+    if b.kind not in ("if", "elif") or any(
+        p.value is None and p is not b for p in c.branches[:c.branches.index(b)]
+    ):
+        return False
+    m = DIRECTIVE.match("".join(lines[b.line:b.last + 1]))
+    expr = _strip_comments(re.sub(r"\\\s*\n", " ", m.group(2))) if m else ""
+    cond = condition_text(expr)
+    if cond is None or "__DOXYGEN__" in expr:
+        return False
+    b.value, b.cond = True, cond
+    return True
+
+
+def apply_rules(lines, conds, ztests, stubs):
+    """The feature-enabled rule for Kconfig branches left to Doxygen, then the
+    twin rule, for the documented, non-stub ZTESTs. testspec_check.py applies
+    them too, so it sees the tests the filter shows."""
+    for n in ztests:
+        if n in stubs:
+            continue
+        for c, b in _enclosing(conds, n):
+            if b.taken is None and _take_unknown(lines, c, b):
+                _resolve(c)
+    for n in ztests:
+        if n in stubs:
+            continue
+        for c, b in _enclosing(conds, n):
+            if b.taken is False:
+                c.open_up = True
+
+
 def filter_text(text, is_header, suite_groups=None):
     # Lines as Doxygen counts them: split at "\n" only, not at every
     # separator str.splitlines() knows (form feed, ...).
@@ -970,14 +1016,7 @@ def filter_text(text, is_header, suite_groups=None):
     conds = parse(lines, in_comment)
     ztests, stubs = documented_ztests(lines, comments, in_comment)
 
-    # Twin rule: open up a conditional whose not-taken branch holds a
-    # documented, non-stub ZTEST.
-    for n in ztests:
-        if n in stubs:
-            continue
-        for c, b in _enclosing(conds, n):
-            if b.taken is False:
-                c.open_up = True
+    apply_rules(lines, conds, ztests, stubs)
 
     # The text of a comment left open at the end of a directive line.
     open_tail = {}

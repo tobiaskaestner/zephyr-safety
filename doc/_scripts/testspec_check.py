@@ -89,11 +89,7 @@ def _excluded_by(text):
     comments, in_comment = kconfig.lex(lines)
     conds = kconfig.parse(lines, in_comment)
     ztests, stubs = kconfig.documented_ztests(lines, comments)
-    for n in ztests:  # the twin rule, as the filter applies it
-        if n not in stubs:
-            for c, b in kconfig._enclosing(conds, n):
-                if b.taken is False:
-                    c.open_up = True
+    kconfig.apply_rules(lines, conds, ztests, stubs)  # as the filter applies them
 
     def directive(b):
         return f"{' '.join(lines[b.line].split())} (line {b.line + 1})"
