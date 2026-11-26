@@ -996,6 +996,7 @@ INPUT                  = @DOXY_SRC_DIR@/mainpage.md \
                          @ZEPHYR_BASE@/kernel/include/kthread.h \
                          @ZEPHYR_BASE@/kernel/include/metairq.h \
                          @ZEPHYR_BASE@/kernel/include/priority_q.h \
+                         @ZEPHYR_BASE@/kernel/include/kernel_arch_interface.h \
                          
 
                          

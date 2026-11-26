@@ -995,6 +995,35 @@ INPUT                  = @DOXY_SRC_DIR@/mainpage.md \
                          @ZEPHYR_BASE@/include/zephyr/kernel/smp.h \
                          @ZEPHYR_BASE@/include/zephyr/internal/syscall_handler.h \
                          @ZEPHYR_BASE@/include/zephyr/arch/arch_interface.h \
+                         @ZEPHYR_BASE@/include/zephyr/cache.h \
+                         @ZEPHYR_BASE@/include/zephyr/cleanup.h \
+                         @ZEPHYR_BASE@/include/zephyr/cleanup/kernel.h \
+                         @ZEPHYR_BASE@/include/zephyr/device.h \
+                         @ZEPHYR_BASE@/include/zephyr/fs/fs.h \
+                         @ZEPHYR_BASE@/include/zephyr/init.h \
+                         @ZEPHYR_BASE@/include/zephyr/kernel/obj_core.h \
+                         @ZEPHYR_BASE@/include/zephyr/kernel_version.h \
+                         @ZEPHYR_BASE@/include/zephyr/logging/log_backend.h \
+                         @ZEPHYR_BASE@/include/zephyr/logging/log_ctrl.h \
+                         @ZEPHYR_BASE@/include/zephyr/logging/log.h \
+                         @ZEPHYR_BASE@/include/zephyr/logging/log_link.h \
+                         @ZEPHYR_BASE@/include/zephyr/logging/log_output.h \
+                         @ZEPHYR_BASE@/include/zephyr/multi_heap/shared_multi_heap.h \
+                         @ZEPHYR_BASE@/include/zephyr/pm/device.h \
+                         @ZEPHYR_BASE@/include/zephyr/pm/device_runtime.h \
+                         @ZEPHYR_BASE@/include/zephyr/pm/pm.h \
+                         @ZEPHYR_BASE@/include/zephyr/pm/policy.h \
+                         @ZEPHYR_BASE@/include/zephyr/pm/state.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/atomic_builtin.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/atomic_c.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/atomic.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/atomic_types.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/barrier.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/heap_listener.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/multi_heap.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/ring_buffer.h \
+                         @ZEPHYR_BASE@/include/zephyr/sys/sys_heap.h \
+                         @ZEPHYR_BASE@/include/zephyr/tracing/tracing.h \
                          
 # This tag can be used to specify the character encoding of the source files
 # that Doxygen parses. Internally Doxygen uses the UTF-8 encoding. Doxygen uses
