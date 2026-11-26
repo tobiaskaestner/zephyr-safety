@@ -103,8 +103,8 @@ not be set in the templates — they would be silently overridden.
 
 | Doxyfile | `INPUT` sources |
 |---|---|
-| `dox-zephyr-safety-api` | `mainpage.md`, `_doxygen/safety-api-groups.dox`, `kernel.h` and every other public header with a `@satisfies` (irq, fatal, mem_domain, sleep, spinlock, syscall, …) |
-| `dox-zephyr-safety-detailed-design` | `mainpage.md`, `_doxygen/safety-api-groups.dox`, `queue.h_`, `kernel/queue.c`, every `kernel/` file with a `@satisfies`, and `fatal.h` / `syscall.h` for their internal (`z_*`, `_*`) symbols |
+| `dox-zephyr-safety-api` | `mainpage.md`, `_doxygen/safety-api-groups.dox`, `kernel.h` and every other public header with a `@satisfies` (irq, fatal, mem_domain, sleep, spinlock, syscall, device, init, logging, pm, atomic, ring buffer, tracing, …). `EXCLUDE_SYMBOLS` is generated (`_scripts/api_exclude_symbols.py`): every internal name but the ones with a `@satisfies`, which the header filter (`--api-internals`) marks "Internal" |
+| `dox-zephyr-safety-detailed-design` | `mainpage.md`, `_doxygen/safety-api-groups.dox`, `queue.h_`, `kernel/queue.c`, every `kernel/` file and internal header with a `@satisfies` |
 | `dox-zephyr-safety-testspec` | `mainpage.md`, `groups.dox`, the generated groups `.dox`, each in-scope module's `src/` (from `doc/test-scope.yaml`) |
 | `dox-zephyr` | the full upstream Zephyr API plus the generated `requirements.dox` — `crossref: false`, a stand-alone reference that no safety document links into |
 | `dox-requirements` | the generated `requirements.dox` only |
@@ -165,11 +165,14 @@ link renders on both ends. A requirement's page (default layout) lists **verifie
   (`specification/architecture/design_coverage.rst` renders them).
   The kernel internals get the same from the detailed design: the architecture document's
   `detailed-design-symbols.rst` (registry `symbol_needs: {doxygen_source:
-  dox-zephyr-safety-detailed-design}`). The `_* z_* Z_*` exclusion is the API's only; a
-  symbol the API documents is deferred to it by the detailed design (tag file), so each
-  symbol is one need. `_scripts/satisfies_check.py` (`satisfies-check`, POST_BUILD of
-  `all-docs`) fails on a `@satisfies` that lands on no impl need or on two; findings let
-  through on purpose are in `doc/satisfies-accepted.yaml`.
+  dox-zephyr-safety-detailed-design}`). The `_* z_* Z_*` exclusion is the API's only (less
+  the internals with a `@satisfies`); a symbol the API documents is deferred to it by the
+  detailed design (tag file), so each symbol is one need. A `@satisfies` in a group or file
+  block or on a struct is the compound's: need `IMPL-<kind>-<name>` (zdocs symbolneeds).
+  A doc comment with a `@satisfies` in a not-taken `#if` branch opens the conditional (Kconfig
+  filter). `_scripts/satisfies_check.py` (`satisfies-check`, POST_BUILD of `all-docs`) fails
+  on a `@satisfies` that lands on no impl need or on two; findings let through on purpose
+  would go in `doc/satisfies-accepted.yaml`, which is empty since 2026-11-26.
 - **verifies**: `testmodule::` on the generated per-module spec pages, one `test_case` need
   per ZTEST (id `TSPEC-*` from `@testid`).
 - **results**: the generated per-module report pages run
