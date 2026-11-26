@@ -24,6 +24,15 @@ Configuration options
     ``--config``. Optional; needed when the sources rely on project settings
     such as grammar aliases.
 
+- ``strictdoc_link_dirs``: StrictDoc trees that the source links to (list of
+    paths). StrictDoc exports them together with the source, so the
+    relations into them resolve, but only the RST of the source's own
+    ``.sdoc`` files is kept. The links then point to labels in another Sphinx
+    document, which intersphinx resolves. StrictDoc takes the first input
+    path as the project root (the grammar aliases of ``strictdoc_config``
+    are relative to it), so the link directories go before the source.
+    Optional.
+
 """
 import os
 import shutil
@@ -84,6 +93,8 @@ def run_strictdoc_export(app):
         # directory, which during a Sphinx build is the build tree.
         if config.strictdoc_config:
             command += ["--config", config.strictdoc_config]
+        link_dirs = [os.path.abspath(d) for d in config.strictdoc_link_dirs or []]
+        command += link_dirs
         command.append(abs_source_dir)
 
         logger.info(f"Running command: {' '.join(command)}")
@@ -137,6 +148,25 @@ def run_strictdoc_export(app):
         # to the final output directory.
         shutil.copytree(strictdoc_rst_output_path, abs_output_dir)
 
+        # With link directories, the export also holds their documents. Keep
+        # only the RST of the source's own .sdoc files: a copy of a linked
+        # document would define its labels a second time, here, and the
+        # links would go to that copy and not to the other Sphinx document.
+        if link_dirs:
+            keep = set()
+            for dirpath, _, filenames in os.walk(abs_source_dir):
+                for name in filenames:
+                    if name.endswith(".sdoc"):
+                        rel = os.path.relpath(os.path.join(dirpath, name), abs_source_dir)
+                        keep.add(os.path.splitext(rel)[0] + ".rst")
+            for dirpath, _, filenames in os.walk(abs_output_dir, topdown=False):
+                for name in filenames:
+                    rel = os.path.relpath(os.path.join(dirpath, name), abs_output_dir)
+                    if rel not in keep:
+                        os.remove(os.path.join(dirpath, name))
+                if dirpath != abs_output_dir and not os.listdir(dirpath):
+                    os.rmdir(dirpath)
+
         # The RST export does not carry the documents' images. StrictDoc keeps
         # them in _assets/ folders beside the .sdoc files and the generated RST
         # references them relative to that location, so mirror each folder to
@@ -168,6 +198,7 @@ def setup(app):
     app.add_config_value('strictdoc_source_dir', None, 'env', [str])
     app.add_config_value('strictdoc_output_dir', 'strictdoc_export', 'env', [str])
     app.add_config_value('strictdoc_config', None, 'env', [str])
+    app.add_config_value('strictdoc_link_dirs', [], 'env', [list])
 
     # We need to run after zephyr's copy_content extension
     app.connect('builder-inited', run_strictdoc_export, priority=600)
