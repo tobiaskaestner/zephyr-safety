@@ -15,8 +15,8 @@ Modules
 
 ``strictdoc_runner.py``
     Runs ``strictdoc export`` on Sphinx build-init to generate the requirements
-    RST from the StrictDoc sources. Used by ``requirements`` and
-    ``safety-committee``.
+    RST from the StrictDoc sources. Used by ``requirements``,
+    ``safety-committee`` and ``independent-safety-assessment``.
 
 ``skip_classes.py``
     The ``skipclasscounts`` directive: the test report's skipped results by

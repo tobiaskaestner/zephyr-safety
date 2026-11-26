@@ -19,6 +19,10 @@ Intersphinx — other Sphinx documents
 
    * Safety Committee: :external+committee:doc:`index`
 
+.. only:: isa
+
+   * Independent Safety Assessment: :external+isa:doc:`index`
+
 Doxylink — Doxygen documents
 ----------------------------
 

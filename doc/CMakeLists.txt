@@ -237,21 +237,58 @@ if(SAFETY_DOC_COMMITTEE AND NOT EXISTS ${COMMITTEE_SOURCES})
     "Run `west config manifest.group-filter -- +safety-committee` and "
     "`west update`, or configure with -DSAFETY_DOC_COMMITTEE=OFF.")
 endif()
+# The Independent Safety Assessment document needs the sources of the
+# isa_zephyr west project (same west group) and the Safety Committee document:
+# its relations go to the committee items. Set -DSAFETY_DOC_ISA=ON or OFF to
+# choose. The default is ON when the sources are there and the Safety
+# Committee document is ON.
+set(ISA_SOURCES ${WEST_TOPDIR}/doc/isa_zephyr/docs)
+if(NOT DEFINED SAFETY_DOC_ISA)
+  if(SAFETY_DOC_COMMITTEE AND EXISTS ${ISA_SOURCES})
+    set(SAFETY_DOC_ISA ON)
+  else()
+    set(SAFETY_DOC_ISA OFF)
+  endif()
+endif()
+if(SAFETY_DOC_ISA AND NOT EXISTS ${ISA_SOURCES})
+  message(FATAL_ERROR
+    "SAFETY_DOC_ISA is ON, but ${ISA_SOURCES} does not exist. "
+    "Run `west config manifest.group-filter -- +safety-committee` and "
+    "`west update`, or configure with -DSAFETY_DOC_ISA=OFF.")
+endif()
+if(SAFETY_DOC_ISA AND NOT SAFETY_DOC_COMMITTEE)
+  message(FATAL_ERROR
+    "SAFETY_DOC_ISA is ON, but SAFETY_DOC_COMMITTEE is OFF. The Independent "
+    "Safety Assessment links to the Safety Committee document.")
+endif()
+
+set(_dropped_docs)
 if(NOT SAFETY_DOC_COMMITTEE)
+  list(APPEND _dropped_docs safety-committee)
+  message(STATUS "Safety Committee document left out (SAFETY_DOC_COMMITTEE=OFF)")
+endif()
+if(NOT SAFETY_DOC_ISA)
+  list(APPEND _dropped_docs independent-safety-assessment)
+  message(STATUS "Independent Safety Assessment document left out (SAFETY_DOC_ISA=OFF)")
+endif()
+if(_dropped_docs)
   set(_registry_without ${CMAKE_CURRENT_LIST_DIR}/_scripts/registry_without.py)
   set(_filtered_registry ${CMAKE_CURRENT_BINARY_DIR}/registry/documents.yaml)
+  set(_drop_args)
+  foreach(_doc IN LISTS _dropped_docs)
+    list(APPEND _drop_args --drop ${_doc})
+  endforeach()
   execute_process(
     COMMAND ${PYTHON_EXECUTABLE} ${_registry_without}
-            --registry ${DOC_REGISTRY} --out ${_filtered_registry} --drop safety-committee
+            --registry ${DOC_REGISTRY} --out ${_filtered_registry} ${_drop_args}
     RESULT_VARIABLE _registry_result
   )
   if(NOT _registry_result EQUAL 0)
-    message(FATAL_ERROR "cannot write the registry without the Safety Committee document")
+    message(FATAL_ERROR "cannot write the registry without: ${_dropped_docs}")
   endif()
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
                ${DOC_REGISTRY} ${_registry_without})
   set(DOC_REGISTRY ${_filtered_registry})
-  message(STATUS "Safety Committee document left out (SAFETY_DOC_COMMITTEE=OFF)")
 endif()
 
 # The Safety API leaves out internal symbols (z_*, Z_*, _*), but documents an

@@ -80,6 +80,7 @@ A document's registry id is its target stem and deploy path:
 | `dox-zephyr-safety-testspec` | Doxygen | Test suite docs, parsed by `testmodule::` |
 | `dox-requirements` | Doxygen | Generated `\requirement` blocks; hidden (`internal` group). Its tag file makes `\verifies`/`\satisfies` resolve |
 | `safety-committee` | Sphinx | Governance |
+| `independent-safety-assessment` | Sphinx | Governance: the ISA findings (IEC 61508-3 Route 3S), from `../doc/isa_zephyr` |
 
 The build is two-stage. `doc-index` builds every document's stage-1 index (objects.inv,
 tag files, needs.json); every `<id>-html` depends on **all** of them, so build
@@ -316,6 +317,7 @@ rebasing against upstream Zephyr is less painful. It is not an upstream Zephyr c
   api-documentation, test-specification), `verification/` (test-report) and `governance/`
   (safety-committee). Each registry entry names its folder with `doc_dir`. The folder is not
   the navigation group: api-documentation is in `specification/` and in the `reference` group.
+  `governance/` also holds independent-safety-assessment.
 - `specification/api-documentation/queue_apis.rst` — Breathe pull for API doc
 - `specification/api-documentation/satisfied-requirements.rst` — `impl` needs (`symbolneeds::`)
 - `specification/test-specification/`, `verification/test-report/` — the sphinx-needs test spec and report
@@ -324,7 +326,12 @@ rebasing against upstream Zephyr is less painful. It is not an upstream Zephyr c
   `safety-committee` west group. Without its sources, `doc/CMakeLists.txt` builds from a copy of the
   registry without it (`SAFETY_DOC_COMMITTEE`, `_scripts/registry_without.py`), and the smoke pages
   link to it only under the Sphinx tag `committee`.
-- `_extensions/strictdoc_runner.py` — runs `strictdoc export` on Sphinx build-init (safety-committee only)
+- `governance/independent-safety-assessment/` — the ISA findings, rendered by `strictdoc_runner`
+  from `../doc/isa_zephyr/docs` (same west group, pinned to a local commit with the StrictDoc 0.27
+  grammar). Its relations go to committee items: StrictDoc reads the committee tree too
+  (`strictdoc_link_dirs`) and the `:ref:` links resolve into the committee document by
+  intersphinx. Built only with the committee document (`SAFETY_DOC_ISA`); Sphinx tag `isa`.
+- `_extensions/strictdoc_runner.py` — runs `strictdoc export` on Sphinx build-init (safety-committee, independent-safety-assessment)
 - `_extensions/skip_classes.py` — `skipclasscounts::`, the test report's skips by class and board
 - `_scripts/` — Doxygen input filters (`FILTER_PATTERNS`)
 

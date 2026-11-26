@@ -26,6 +26,9 @@ configure(
 # link to it only when the registry has it.
 if "committee" in intersphinx_mapping:
     tags.add("committee")
+# The same for the Independent Safety Assessment (SAFETY_DOC_ISA).
+if "isa" in intersphinx_mapping:
+    tags.add("isa")
 
 # The requirement pages are generated from the StrictDoc sources (doc/reqmgmt)
 # by the `requirements-gen` target — see doc/CMakeLists.txt — and copied in here

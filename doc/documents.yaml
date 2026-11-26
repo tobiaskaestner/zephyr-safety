@@ -48,7 +48,7 @@ groups:
 
   - id: governance
     title: "Governance"
-    mode: "always_keep"     # single-document group: keep it in its own navigation
+    mode: "always_keep"
     display: "disabled_collapsing"
 
   - id: internal
@@ -208,3 +208,14 @@ documents:
     doc_dir: governance/safety-committee
     builders: [html, latex]
 
+  # The findings of the independent safety assessor (IEC 61508-3 Route 3S),
+  # from the StrictDoc sources of the isa_zephyr west project. Its relations
+  # go to the Safety Committee items, so doc/CMakeLists.txt builds it only
+  # with the Safety Committee document (SAFETY_DOC_ISA).
+  independent-safety-assessment:
+    title: "Independent Safety Assessment"
+    kind: sphinx
+    group: governance
+    prefix: isa
+    doc_dir: governance/independent-safety-assessment
+    builders: [html, latex]

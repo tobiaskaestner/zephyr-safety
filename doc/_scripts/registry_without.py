@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Write a copy of the document registry without some documents.
 
-doc/CMakeLists.txt calls this when SAFETY_DOC_COMMITTEE is OFF, so a build
-without the safety-committee sources leaves that document out. zdocs derives
+doc/CMakeLists.txt calls this when SAFETY_DOC_COMMITTEE or SAFETY_DOC_ISA is OFF, so a build
+without the safety-committee or isa_zephyr sources leaves that document out. zdocs derives
 every cross-document link and the navigation from the registry, so a document
 that is not in the registry is not built and no peer links to it.
 

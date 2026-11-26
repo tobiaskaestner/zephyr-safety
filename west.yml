@@ -47,6 +47,10 @@ manifest:
     - name: isa_zephyr
       url: git@github.com:bernhard-tuvsud/isa_zephyr.git
       path: doc/isa_zephyr
+      # The StrictDoc 0.27 grammar migration of isa_assessment.sdoc, on the
+      # local branch strictdoc-0.27 (not pushed yet). Upstream main (6695a13)
+      # has the old markup, which StrictDoc 0.27 cannot parse.
+      revision: 8e26be72ee86c2d59ff5ec85f7450396416754f4
       groups: 
         - safety-committee 
 
