@@ -280,6 +280,7 @@ TAB_SIZE               = 8
 # @} or use a double escape (\\{ and \\})
 
 ALIASES                = "kconfig{1}=\c \1" \
+                         "internal_satisfies=\par Internal^^Not part of the public API. The Safety API shows this symbol because it satisfies a requirement." \
                          "kconfig_dep{1}=\attention Available only when the following Kconfig option is enabled: \kconfig{\1}." \
                          "kconfig_dep{2}=\attention Available only when the following Kconfig options are enabled: \kconfig{\1}, \kconfig{\2}." \
                          "kconfig_dep{3}=\attention Available only when the following Kconfig options are enabled: \kconfig{\1}, \kconfig{\2}, \kconfig{\3}." \
@@ -1108,10 +1109,10 @@ EXCLUDE_PATTERNS       =
 # wildcard * is used, a substring. Examples: ANamespace, AClass,
 # ANamespace::AClass, ANamespace::*Test
 
-EXCLUDE_SYMBOLS        = _* \
-                         *.__unnamed__ \
-                         z_* \
-                         Z_*
+# Every internal name (z_*, Z_*, _*) of the input headers but the ones whose doc
+# comment carries a \satisfies: _scripts/api_exclude_symbols.py, from
+# doc/CMakeLists.txt.
+EXCLUDE_SYMBOLS        = @SAFETY_API_EXCLUDE_SYMBOLS@
 
 # The EXAMPLE_PATH tag can be used to specify one or more files or directories
 # that contain example code fragments that are included (see the \include
@@ -1176,7 +1177,7 @@ INPUT_FILTER           =
 # need to set EXTENSION_MAPPING for the extension otherwise the files are not
 # properly processed by Doxygen.
 
-FILTER_PATTERNS        = *.h=@DOC_BASE@/_scripts/doxygen_filter_kconfig.py \
+FILTER_PATTERNS        = "*.h=@DOC_BASE@/_scripts/doxygen_filter_kconfig.py --api-internals" \
                          *.c=@DOC_BASE@/_scripts/doxygen_filter_kconfig.py
 
 # If the FILTER_SOURCE_FILES tag is set to YES, the input filter (if set using

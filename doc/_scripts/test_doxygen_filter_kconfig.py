@@ -823,3 +823,62 @@ def test_list_skips(tmp_path):
         f"{f}:8\ts.t\truntime\t\t!(arch_num_cpus() > 1)",
         f"{f}:13\ts.u\tstub\t\tskip stub (the whole body)",
     ]
+
+
+def test_api_internals_lifts_a_satisfying_symbol_out_of_a_hidden_section():
+    text = src("""
+        /** @cond INTERNAL_HIDDEN */
+        /**
+         * @brief Next PM state.
+         *
+         * @satisfies ZEP-SRS-13-6
+         */
+        const struct pm_state_info *pm_policy_next_state(uint8_t cpu,
+        						 int32_t ticks);
+        /** @brief Not satisfying. */
+        int hidden(void);
+        /** @endcond */
+        """)
+    lines = filter_text(text, is_header=True, api_internals=True).splitlines()
+    assert len(lines) == len(text.splitlines())
+    assert lines[1] == "/** @endcond */ /**"
+    assert lines[5] == " * @internal_satisfies */"
+    assert lines[7].endswith("int32_t ticks); /** @cond INTERNAL_HIDDEN */")
+    assert lines[9] == "int hidden(void);"
+
+
+def test_api_internals_marks_an_internal_name():
+    text = src("""
+        /**
+         * @brief Fatal error.
+         * @satisfies ZEP-SRS-16-1
+         */
+        void z_fatal_error(unsigned int reason, const struct arch_esf *esf);
+        /**
+         * @brief Handler type.
+         * @satisfies ZEP-SRS-8-10
+         */
+        typedef uintptr_t (*_k_syscall_handler_t)(uintptr_t arg1,
+        					  void *ssf);
+        """)
+    lines = filter_text(text, is_header=True, api_internals=True).splitlines()
+    assert lines[3] == " * @internal_satisfies */"
+    assert lines[8] == " * @internal_satisfies */"
+
+
+def test_api_internals_leaves_groups_and_public_symbols():
+    text = src("""
+        /**
+         * @defgroup device_model Device Model
+         * @{
+         * @satisfies ZEP-SRS-14-1
+         */
+        #define Z_DEVICE_IS_MUTABLE(node_id) 0
+        /**
+         * @brief Public.
+         * @satisfies ZEP-SRS-14-2
+         */
+        int device_init(const struct device *dev);
+        """)
+    assert filter_text(text, is_header=True, api_internals=True) == filter_text(text, is_header=True)
+

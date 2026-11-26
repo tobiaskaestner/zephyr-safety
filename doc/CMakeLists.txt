@@ -254,6 +254,34 @@ if(NOT SAFETY_DOC_COMMITTEE)
   message(STATUS "Safety Committee document left out (SAFETY_DOC_COMMITTEE=OFF)")
 endif()
 
+# The Safety API leaves out internal symbols (z_*, Z_*, _*), but documents an
+# internal symbol whose doc comment carries a \satisfies: it implements a
+# requirement. Doxygen's EXCLUDE_SYMBOLS has no exceptions, so
+# _scripts/api_exclude_symbols.py lists the internal names of the Safety API's
+# input headers one by one, less the satisfying ones, for its Doxyfile.in
+# (@SAFETY_API_EXCLUDE_SYMBOLS@). The input filter marks the satisfying ones
+# (doxygen_filter_kconfig.py --api-internals). Configure time: the list is
+# part of the Doxyfile; a change to an input header configures again.
+set(_api_doxyfile_in ${CMAKE_CURRENT_LIST_DIR}/dox/zephyr-safety-api/Doxyfile.in)
+set(_api_inputs_file ${CMAKE_CURRENT_BINARY_DIR}/api-exclude/inputs.txt)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/api-exclude)
+execute_process(
+  COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/_scripts/api_exclude_symbols.py
+          --doxyfile-in ${_api_doxyfile_in} --zephyr-base ${ZEPHYR_BASE}
+          --inputs-out ${_api_inputs_file}
+  OUTPUT_VARIABLE SAFETY_API_EXCLUDE_SYMBOLS
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  RESULT_VARIABLE _api_exclude_result
+)
+if(NOT _api_exclude_result EQUAL 0)
+  message(FATAL_ERROR "cannot list the Safety API's excluded symbols (api_exclude_symbols.py)")
+endif()
+file(STRINGS ${_api_inputs_file} _api_inputs)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+             ${_api_doxyfile_in} ${_api_inputs}
+             ${CMAKE_CURRENT_LIST_DIR}/_scripts/api_exclude_symbols.py
+             ${CMAKE_CURRENT_LIST_DIR}/_scripts/doxygen_filter_kconfig.py)
+
 add_docs_from_registry(REGISTRY ${DOC_REGISTRY})
 add_doc_check(REGISTRY ${DOC_REGISTRY})
 

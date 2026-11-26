@@ -56,6 +56,15 @@ its body, negated (``if (!IS_ENABLED(CONFIG_X)) { ztest_test_skip(); }`` ->
 -> ``CONFIG_X``). Run-time conditions are left out; ``--list-skips`` lists
 every skip call and what became of it (see "In-body skips" below).
 
+Internals with a \\satisfies (``--api-internals``, the Safety API's headers):
+the Safety API leaves out internal symbols (``z_*``, ``Z_*``, ``_*`` and what a
+hidden ``@cond`` section holds). An internal symbol whose doc comment carries a
+``\\satisfies`` implements a requirement, so it is shown anyway: its comment
+gets ``@internal_satisfies`` (an alias for an "Internal" note), and in a hidden
+``@cond`` section the section is closed before the comment and opened again
+after the declaration. api_exclude_symbols.py keeps these names out of the
+Safety API's EXCLUDE_SYMBOLS.
+
 The output has exactly as many lines as the input, so Doxygen's line numbers
 still point into the real file.
 
@@ -993,6 +1002,129 @@ def _take_unknown(lines, c, b):
     return True
 
 
+INTERNAL_NAME = re.compile(r"^(?:z_|Z_|_)\w*$")
+COND = re.compile(r"[@\\](cond|endcond)\b[ \t]*(\w*)")
+IDENT = re.compile(r"[A-Za-z_]\w*")
+
+
+def _decl_end(text, pos):
+    """(offset just after the declaration that starts after pos, its name).
+
+    The declaration ends at its ";" at depth 0, at the "}" that closes its body
+    (and a ";" right after it), or at the end of a #define (continuations
+    included). The name: the macro of a #define, the tag of a struct / union /
+    enum with a body, the identifier before the first "(" of a function (not a
+    __ attribute), else the last identifier before the end."""
+    n = len(text)
+    i = pos
+    while i < n and text[i] in " \t\r\n":
+        i += 1
+    if text.startswith("#", i):
+        m = re.match(r"#\s*define\s+(\w+)", text[i:])
+        j = i
+        while True:
+            e = text.find("\n", j)
+            e = n if e < 0 else e
+            if not text[j:e].rstrip().endswith("\\"):
+                return e, m.group(1) if m else None
+            j = e + 1
+    depth, j, first_paren_name, idents = 0, i, None, []
+    while j < n:
+        if text.startswith("/*", j):
+            k = text.find("*/", j + 2)
+            j = n if k < 0 else k + 2
+            continue
+        if text.startswith("//", j):
+            k = text.find("\n", j)
+            j = n if k < 0 else k
+            continue
+        ch = text[j]
+        m = IDENT.match(text, j) if (ch.isalpha() or ch == "_") else None
+        if m:
+            if depth == 0:
+                idents.append(m.group(0))
+            j = m.end()
+            continue
+        if ch in "([":
+            if ch == "(" and depth == 0 and first_paren_name is None and idents \
+                    and not idents[-1].startswith("__"):
+                first_paren_name = idents[-1]
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        elif ch == "{":
+            if depth == 0:
+                tag = None
+                for kw in ("struct", "union", "enum"):
+                    if kw in idents:
+                        k = idents.index(kw)
+                        tag = idents[k + 1] if k + 1 < len(idents) else None
+                close = _match_brace(text, j)
+                end = close + 1
+                m2 = re.match(r"\s*(\w+)?\s*;", text[end:])
+                if m2:  # struct ... { } name; or { };
+                    end += m2.end()
+                    tag = tag or m2.group(1)
+                return end, first_paren_name or tag or (idents[-1] if idents else None)
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+        elif ch == ";" and depth == 0:
+            if idents and idents[0] == "typedef":
+                m3 = re.search(r"\(\s*\*\s*(\w+)\s*\)", text[i:j])
+                return j + 1, m3.group(1) if m3 else idents[-1]
+            return j + 1, first_paren_name or (idents[-1] if idents else None)
+        j += 1
+    return n, None
+
+
+def _match_brace(text, j):
+    depth, n = 0, len(text)
+    while j < n:
+        if text.startswith("/*", j):
+            k = text.find("*/", j + 2)
+            j = n if k < 0 else k + 2
+            continue
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return j
+        j += 1
+    return n - 1
+
+
+def satisfying_internals(lines, comments, enabled=("API",)):
+    """[(comment, name, hidden section or None, end line)] for every doc comment
+    with a \\satisfies whose entity is internal: an internal name, or in a
+    @cond section that is not enabled."""
+    text = "".join(lines)
+    starts = [0]
+    for line in lines:
+        starts.append(starts[-1] + len(line))
+
+    def off(lc):
+        return starts[lc[0]] + lc[1]
+
+    out, stack = [], []
+    for c in comments:
+        body = text[off(c.start):off(c.end)]
+        for m in COND.finditer(body):
+            if m.group(1) == "cond":
+                stack.append(m.group(2))
+            elif stack:
+                stack.pop()
+        if not (c.doc and SATISFIES.search(body)) or STRUCTURAL.search(body):
+            continue  # a group or file block: its \\satisfies is the group's
+        end, name = _decl_end(text, off(c.end) + 2)
+        hidden = next((sec for sec in reversed(stack) if sec not in enabled), None)
+        if name and (INTERNAL_NAME.match(name) or hidden is not None):
+            end_line = text.count("\n", 0, max(end - 1, 0))
+            out.append((c, name, hidden, end_line))
+    return out
+
+
 def apply_rules(lines, conds, ztests, stubs):
     """The feature-enabled rule for Kconfig branches left to Doxygen, then the
     twin rule, for the documented, non-stub ZTESTs. testspec_check.py applies
@@ -1011,7 +1143,7 @@ def apply_rules(lines, conds, ztests, stubs):
                 c.open_up = True
 
 
-def filter_text(text, is_header, suite_groups=None):
+def filter_text(text, is_header, suite_groups=None, api_internals=False):
     # Lines as Doxygen counts them: split at "\n" only, not at every
     # separator str.splitlines() knows (form feed, ...).
     lines = re.findall(r"[^\n]*\n|[^\n]+$", text)
@@ -1079,9 +1211,31 @@ def filter_text(text, is_header, suite_groups=None):
             # A closing line of its own: keep the comment's leading "*".
             new = before + "* " + cmds + " "
         out[n] = new + line[col:]
+    if api_internals and is_header:
+        _show_internals(lines, comments, out)
     if suite_groups:
         qualify_suites(out, suite_groups)
     return "".join(out)
+
+
+def _show_internals(lines, comments, out):
+    """--api-internals: mark the satisfying internals and lift them out of a
+    hidden @cond section (the line count stays)."""
+    for c, _name, hidden, end_line in satisfying_internals(lines, comments):
+        n, col = c.end  # the "*/" of the comment, maybe moved by an annotation
+        line = out[n]
+        at = line.rfind("*/")
+        if at < 0:
+            continue
+        before = line[:at]
+        cmd = "@internal_satisfies "
+        out[n] = (before.rstrip() + " " + cmd if before.strip() else before + "* " + cmd) + line[at:]
+        if hidden is not None:
+            l0, c0 = c.start
+            out[l0] = out[l0][:c0] + "/** @endcond */ " + out[l0][c0:]
+            e = out[end_line]
+            nl = e[len(e.rstrip("\r\n")):]
+            out[end_line] = e.rstrip("\r\n") + f" /** @cond {hidden} */" + nl
 
 
 def _comment_text(lines, c):
@@ -1096,6 +1250,10 @@ def main():
     ap.add_argument("--rename-impl", action="store_true")
     ap.add_argument("--suites", type=Path, help="qualified suite groups (testspec_scope.py)")
     ap.add_argument(
+        "--api-internals", action="store_true",
+        help="show internal symbols with a \\satisfies (the Safety API's headers)",
+    )
+    ap.add_argument(
         "--list-skips", action="store_true",
         help="list the ztest_test_skip() calls in ZTEST bodies instead of filtering",
     )
@@ -1107,7 +1265,10 @@ def main():
             print(row)
         return 0
     groups = suite_groups_for(args.file, args.suites) if args.suites else None
-    text = filter_text(text, is_header=args.file.suffix != ".c", suite_groups=groups)
+    text = filter_text(
+        text, is_header=args.file.suffix != ".c", suite_groups=groups,
+        api_internals=args.api_internals,
+    )
     if args.rename_impl:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from doxygen_filter_remove_impl import rename_impl
