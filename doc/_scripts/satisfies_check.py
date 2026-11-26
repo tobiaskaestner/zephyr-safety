@@ -66,6 +66,7 @@ class Site:
     line: int
     uid: str
     comment: object = None
+    block: object = None  # ("group", name) / ("file", name): a group or file block
     entity: object = None
     verdict: str = ""
     reason: str = ""
@@ -139,15 +140,35 @@ def source_files(paths):
     return out
 
 
+GROUP_BLOCK = re.compile(r"[@\\](?:defgroup|addtogroup|weakgroup)\s+(\w+)")
+FILE_BLOCK = re.compile(r"[@\\]file\b[ \t]*([^\s*]*)")
+
+
+def block_of(text):
+    """("group", name) or ("file", name) when a doc comment is a group or file
+    block: its \\satisfies is the compound's, not the next entity's."""
+    m = GROUP_BLOCK.search(text)
+    if m:
+        return ("group", m.group(1))
+    m = FILE_BLOCK.search(text)
+    if m:
+        return ("file", Path(m.group(1)).name if m.group(1) else None)
+    return None
+
+
 def sites_of(path):
     text = path.read_text(errors="replace")
     cmts = comments(text)
+    lines = text.splitlines()
     out = []
-    for no, line in enumerate(text.splitlines(), 1):
+    for no, line in enumerate(lines, 1):
         for m in SATISFIES.finditer(line):
             cmt = next((c for c in cmts if c.start <= no <= c.end), None)
             if cmt is not None:
-                out.append(Site(path, no, m.group(1), cmt))
+                block = block_of("\n".join(lines[cmt.start - 1:cmt.end])) if cmt.doc else None
+                if block and block[0] == "file" and not block[1]:
+                    block = ("file", path.name)
+                out.append(Site(path, no, m.group(1), cmt, block))
     return out, cmts
 
 
@@ -174,7 +195,8 @@ def _positions(elem):
 
 
 def entities(xml_dir, project):
-    """Every documented member and struct-like compound of a Doxygen project."""
+    """Every documented member, struct-like compound, group and file of a
+    Doxygen project."""
     xml_dir = Path(xml_dir)
     root = ET.parse(xml_dir / "index.xml").getroot()
     out = {}
@@ -184,7 +206,7 @@ def entities(xml_dir, project):
         cdef = ET.parse(xml_dir / f"{c.get('refid')}.xml").getroot().find("compounddef")
         if cdef is None:
             continue
-        if cdef.get("kind") in ("struct", "union", "class"):
+        if cdef.get("kind") in ("struct", "union", "class", "group", "file"):
             ident = cdef.get("id")
             out.setdefault(ident, Entity(
                 cdef.findtext("compoundname", ""), cdef.get("kind"), ident, False,
@@ -231,7 +253,15 @@ def attribute(sites, cmts_by_file, all_entities):
         for p, pos in locs.items():
             if _matches(p, source):
                 by_file[source] += pos
+    by_block = collections.defaultdict(list)  # (kind, name) -> [compound entity]
+    for e in all_entities:
+        if not e.member and e.kind in ("group", "file"):
+            by_block[(e.kind, e.name)].append(e)
     for s in sites:
+        if s.block:
+            cands = by_block.get(s.block, [])
+            s.entity = next((e for e in cands if s.uid in e.uids), cands[0] if cands else None)
+            continue
         end = s.comment.end
         after = sorted(
             ((ln, e) for ln, e in by_file[s.file] if ln > end), key=lambda p: (p[0], p[1].ident)
@@ -250,33 +280,43 @@ def attribute(sites, cmts_by_file, all_entities):
             s.entity = e
 
 
+def need_id(e):
+    """The impl need of an entity: IMPL-<member>, or IMPL-<kind>-<name> for a
+    compound (zdocs' rst_builders.compound_need_id)."""
+    if e.member:
+        return f"IMPL-{e.name}"
+    return f"IMPL-{e.kind}-{re.sub(r'[^A-Za-z0-9_]', '_', e.name)}"
+
+
 def classify(sites, all_entities, needs):
-    holders = collections.defaultdict(list)  # (name, uid) -> [entity]
+    holders = collections.defaultdict(list)  # (need id, uid) -> [entity]
     for e in all_entities:
-        if e.member:
-            for uid in e.uids:
-                holders[(e.name, uid)].append(e)
+        for uid in e.uids:
+            holders[(need_id(e), uid)].append(e)
     for s in sites:
         e = s.entity
         if not s.comment.doc:
             s.verdict, s.reason = "MISSING", "in a plain comment, not a doc comment"
-        elif e is None:
-            s.verdict, s.reason = "MISSING", "its comment documents no entity Doxygen extracted"
-        elif s.uid not in e.uids:
+            continue
+        if e is None:
+            what = f"{s.block[0]} {s.block[1]}" if s.block else "no entity"
+            s.verdict, s.reason = "MISSING", f"its comment documents {what} Doxygen extracted"
+            if s.block:
+                s.reason = f"its comment is the block of {what}, which no project extracted"
+            continue
+        nid = need_id(e)
+        if s.uid not in e.uids:
             s.verdict = "MISSING"
             s.reason = f"documents {e.kind} {e.name} ({e.project}), which has no \\satisfies {s.uid}"
-        elif not e.member:
-            s.verdict = "MISSING"
-            s.reason = f"on {e.kind} {e.name} ({e.project}): symbolneeds reads members only"
-        elif not needs.get(f"IMPL-{e.name}"):
-            s.verdict, s.reason = "MISSING", f"no impl need IMPL-{e.name}"
-        elif len(needs[f"IMPL-{e.name}"]) > 1 or len(holders[(e.name, s.uid)]) > 1:
-            docs = ", ".join(needs[f"IMPL-{e.name}"])
-            projects = ", ".join(sorted({h.project for h in holders[(e.name, s.uid)]}))
+        elif not needs.get(nid):
+            s.verdict, s.reason = "MISSING", f"no impl need {nid}"
+        elif len(needs[nid]) > 1 or len(holders[(nid, s.uid)]) > 1:
+            docs = ", ".join(needs[nid])
+            projects = ", ".join(sorted({h.project for h in holders[(nid, s.uid)]}))
             s.verdict = "DUPLICATE"
-            s.reason = f"IMPL-{e.name} in {docs}; members with {s.uid} in {projects}"
+            s.reason = f"{nid} in {docs}; entities with {s.uid} in {projects}"
         else:
-            s.verdict, s.reason = "OK", f"IMPL-{e.name} ({needs[f'IMPL-{e.name}'][0]})"
+            s.verdict, s.reason = "OK", f"{nid} ({needs[nid][0]})"
 
 
 def unscanned(roots, scanned):

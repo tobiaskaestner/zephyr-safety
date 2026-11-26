@@ -144,3 +144,95 @@ def test_unscanned(tmp_path):
     (tmp_path / "c.c").write_text("/** @satisfies ZEP-SRS-1-2 */\nint c;\n")
     got = satisfies_check.unscanned([tmp_path], [tmp_path / "c.c"])
     assert got == [tmp_path / "a.h"]
+
+
+COMPOUND_SOURCE = """\
+/**
+ * @file
+ * @brief The file.
+ *
+ * @satisfies ZEP-SRS-2-1
+ */
+
+/**
+ * @defgroup trace_apis Tracing
+ * @{
+ *
+ * @satisfies ZEP-SRS-2-2
+ */
+
+/**
+ * @brief A notifier.
+ *
+ * @satisfies ZEP-SRS-2-3
+ */
+struct pm_notifier {
+	int x;
+};
+
+/** @} */
+
+/**
+ * @addtogroup lost_apis
+ * @{
+ * @satisfies ZEP-SRS-2-4
+ */
+/** @} */
+"""
+
+
+def test_group_file_and_struct_sites_land_on_compound_needs(tmp_path, capsys):
+    src = tmp_path / "include" / "zephyr" / "api.h"
+    src.parent.mkdir(parents=True)
+    src.write_text(COMPOUND_SOURCE)
+    doxyfile = tmp_path / "api.doxyfile"
+    doxyfile.write_text(f"INPUT = {src}\n")
+    xml = tmp_path / "api"
+    xml.mkdir()
+
+    def sat(uid):
+        return f'<satisfies><requirement refid="requirement_{uid}"/></satisfies>'
+
+    (xml / "index.xml").write_text(
+        "<doxygenindex>"
+        '<compound refid="api_8h" kind="file"><name>api.h</name></compound>'
+        '<compound refid="group__trace__apis" kind="group"><name>trace_apis</name></compound>'
+        '<compound refid="structpm__notifier" kind="struct"><name>pm_notifier</name></compound>'
+        "</doxygenindex>"
+    )
+    (xml / "api_8h.xml").write_text(
+        '<doxygen><compounddef id="api_8h" kind="file"><compoundname>api.h</compoundname>'
+        f'{sat("ZEP-SRS-2-1")}<location file="zephyr/api.h"/></compounddef></doxygen>'
+    )
+    (xml / "group__trace__apis.xml").write_text(
+        '<doxygen><compounddef id="group__trace__apis" kind="group">'
+        f'<compoundname>trace_apis</compoundname>{sat("ZEP-SRS-2-2")}</compounddef></doxygen>'
+    )
+    (xml / "structpm__notifier.xml").write_text(
+        '<doxygen><compounddef id="structpm__notifier" kind="struct">'
+        f'<compoundname>pm_notifier</compoundname>{sat("ZEP-SRS-2-3")}'
+        '<location file="zephyr/api.h" line="20" bodyfile="zephyr/api.h" bodystart="20"/>'
+        "</compounddef></doxygen>"
+    )
+    needs = _needs(tmp_path, "api-documentation", [
+        "IMPL-file-api_h", "IMPL-group-trace_apis", "IMPL-struct-pm_notifier",
+    ])
+    rc = satisfies_check.main([
+        "--doxygen", str(doxyfile), str(xml), "--needs", str(needs),
+        "--zephyr-base", str(tmp_path), "-v",
+    ])
+    out = capsys.readouterr().out
+    assert "4 @satisfies sites in 1 files: 3 OK on 3 impl needs, 1 MISSING" in out
+    assert "OK  include/zephyr/api.h:5  ZEP-SRS-2-1  IMPL-file-api_h" in out
+    assert "OK  include/zephyr/api.h:12  ZEP-SRS-2-2  IMPL-group-trace_apis" in out
+    assert "OK  include/zephyr/api.h:18  ZEP-SRS-2-3  IMPL-struct-pm_notifier" in out
+    assert "MISSING  include/zephyr/api.h:29  ZEP-SRS-2-4  its comment is the block of group lost_apis" in out
+    assert rc == 1
+
+
+def test_block_of():
+    assert satisfies_check.block_of("/**\n * @defgroup a_apis A\n */") == ("group", "a_apis")
+    assert satisfies_check.block_of("/**\n * @addtogroup b_apis\n */") == ("group", "b_apis")
+    assert satisfies_check.block_of("/**\n * @file x/y.h\n */") == ("file", "y.h")
+    assert satisfies_check.block_of("/**\n * @file\n */") == ("file", None)
+    assert satisfies_check.block_of("/**\n * @brief no block\n */") is None
