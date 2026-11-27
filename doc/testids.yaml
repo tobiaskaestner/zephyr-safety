@@ -1,7 +1,7 @@
 # Last test-id number issued per area code (assign_testids.py).
 # Append-only: a number here is never issued again, even if its test is gone.
-ARCHCOMMON: 66
-ARCHX86: 13
+ARCHCOMMON: 67
+ARCHX86: 15
 CLEANUP: 15
 COMMON: 78
 CONDVAR: 23
@@ -15,18 +15,18 @@ FIFO: 5
 FPU: 5
 HEAP: 20
 LIFO: 12
-LOGGING: 99
+LOGGING: 102
 MBOX: 22
-MEMPROT: 191
+MEMPROT: 192
 MP: 49
 MSGQ: 28
 MULTIHEAP: 10
-MUTEX: 39
-OBJCORE: 44
+MUTEX: 42
+OBJCORE: 47
 OBJTRACK: 1
 PENDING: 3
-PIPE: 21
-POLL: 28
+PIPE: 23
+POLL: 30
 PROFILING: 3
 QUEUE: 9
 SCHED: 36
