@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assign_testids  # noqa: E402
-from assign_testids import STUB, plan  # noqa: E402
+from assign_testids import STUB, TWIN, plan  # noqa: E402
 from testspec_scope import load_scope  # noqa: E402
 
 SOURCE = """
@@ -209,3 +209,55 @@ def test_ids_follow_doxygens_attachment(tmp_path, monkeypatch):
     assert "@testid{TSPEC-FOO-003}\n * @draft\n */\nZTEST_USER_OR_NOT" in text
     assign_testids.main()
     assert src.read_text() == text
+
+
+FEATURE_OFF = """
+#if defined(CONFIG_FOO)
+/**
+ * @brief Feature on.
+ */
+ZTEST(foo, test_feature)
+{
+	run();
+}
+#else
+ZTEST(foo, test_feature)
+{
+}
+#endif
+
+#ifdef CONFIG_BAR
+/**
+ * @brief Feature on.
+ */
+ZTEST(foo, test_logged)
+{
+	run();
+}
+#else
+ZTEST(foo, test_logged)
+{
+	TC_PRINT("Skipped: no bar\\n");
+	ztest_test_skip();
+}
+#endif
+"""
+
+
+def test_undocumented_twin_is_not_undocumented(tmp_path):
+    """The feature-off twin of a documented test needs no doc comment."""
+    zephyr = tmp_path / "zephyr"
+    mod = zephyr / "tests/kernel/foo"
+    (mod / "src").mkdir(parents=True)
+    (mod / "tests.yaml").write_text("tests:\n  kernel.foo:\n    tags: kernel\n")
+    (mod / "src/main.c").write_text(FEATURE_OFF)
+    scope = tmp_path / "test-scope.yaml"
+    scope.write_text("areas:\n  - path: tests/kernel/foo\n    code: FOO\n    title: Foo\n")
+
+    got = [(fn, tid) for _, _, fn, tid in plan(load_scope(scope, zephyr), {}, zephyr)]
+    assert got == [
+        ("test_feature", "TSPEC-FOO-001"),
+        ("test_feature", TWIN),
+        ("test_logged", "TSPEC-FOO-002"),
+        ("test_logged", TWIN),
+    ]

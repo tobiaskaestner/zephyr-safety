@@ -284,7 +284,9 @@ Test ids are added to the sources by `doc/_scripts/assign_testids.py` (by hand; 
 `doc/testids.yaml`). It gives an id to the doc comment Doxygen attaches to a ZTEST, across
 blank lines, conditional directives and plain comments, not across a `#define`
 (`doxygen_filter_kconfig.attached_doc()`). Adding a test area means an entry in `doc/test-scope.yaml`, then running
-that script.
+that script. It lists the ZTESTs it cannot give an id: undocumented ones, skip stubs, and undocumented
+twins (the feature-off copy of a documented test in the other branch of a conditional, which
+the test specification leaves out).
 
 ## `queue.h_` — Why the Unusual Name
 

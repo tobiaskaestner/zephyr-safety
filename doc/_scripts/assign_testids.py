@@ -20,7 +20,11 @@ The id goes into the test's own doc comment, with ``@draft`` unless the comment
 already carries a status, just before its first ``@see`` / ``@verifies`` /
 ``@satisfies`` / status line, or at its end. A ZTEST with no doc comment gets no
 id; it is listed, because the test specification can only give it the
-generated fallback id.
+generated fallback id. An undocumented ZTEST whose (suite, function) has a
+documented site in the same file is the feature-off twin of that test, in the
+other branch of a conditional (an empty body, or a log line and a skip): the
+test specification leaves it out like a stub, so it is listed as a twin, not
+as undocumented.
 
 Without ``--write`` nothing is changed and the assignments are printed.
 """
@@ -44,6 +48,7 @@ ZTEST = re.compile(rf"^[ \t]*{ZTEST_MACRO}\s*\(\s*(\w+)\s*,\s*(\w+)", re.M)
 TAIL = re.compile(r"^\s*\*\s*[@\\](see|verifies|satisfies|draft|active|obsolete)\b")
 STATUS = re.compile(r"[@\\](draft|active|obsolete)\b")
 STUB = "stub"
+TWIN = "twin"
 
 
 @functools.lru_cache(maxsize=4)
@@ -73,7 +78,8 @@ def doc_block(text, pos):
 
 def plan(areas, ledger, zephyr_base):
     """Yield (file, suite, fn, id) in file order for the ids not yet assigned;
-    id is None for an undocumented ZTEST, STUB for a stub."""
+    id is None for an undocumented ZTEST, STUB for a stub, TWIN for the
+    undocumented twin of a documented ZTEST."""
     for area in areas:
         issued = re.compile(rf"TSPEC-{re.escape(area.code)}-(\d+)\b")
         files = [f for m in area.modules for f in _sources(zephyr_base / m.path) if f.suffix == ".c"]
@@ -83,6 +89,11 @@ def plan(areas, ledger, zephyr_base):
         )
         for f in files:
             text = texts[f]
+            documented = {
+                (m.group(1), m.group(2))
+                for m in ZTEST.finditer(text)
+                if doc_block(text, m.start()) is not None
+            }
             for m in ZTEST.finditer(text):
                 block = doc_block(text, m.start())
                 if block is not None and "@testid" in text[block[0]:block[1]]:
@@ -91,7 +102,8 @@ def plan(areas, ledger, zephyr_base):
                     yield f, m.group(1), m.group(2), STUB
                     continue
                 if block is None:
-                    yield f, m.group(1), m.group(2), None
+                    twin = (m.group(1), m.group(2)) in documented
+                    yield f, m.group(1), m.group(2), TWIN if twin else None
                     continue
                 last += 1
                 yield f, m.group(1), m.group(2), f"TSPEC-{area.code}-{last:03d}"
@@ -137,15 +149,20 @@ def main():
 
     undocumented = [(f, s, fn) for f, s, fn, tid in assignments if tid is None]
     stubs = [(f, s, fn) for f, s, fn, tid in assignments if tid == STUB]
-    todo = [(f, s, fn, tid) for f, s, fn, tid in assignments if tid and tid != STUB]
+    twins = [(f, s, fn) for f, s, fn, tid in assignments if tid == TWIN]
+    todo = [(f, s, fn, tid) for f, s, fn, tid in assignments if tid not in (None, STUB, TWIN)]
     for f, s, fn, tid in todo:
         print(f"{tid}  {s}.{fn}  ({f.relative_to(args.zephyr_base)})")
     for f, s, fn in undocumented:
         print(f"no doc comment, no id: {s}.{fn}  ({f.relative_to(args.zephyr_base)})", file=sys.stderr)
     for f, s, fn in stubs:
         print(f"skip stub, no id: {s}.{fn}  ({f.relative_to(args.zephyr_base)})", file=sys.stderr)
+    for f, s, fn in twins:
+        print(f"undocumented twin of a documented test, no id: {s}.{fn}  "
+              f"({f.relative_to(args.zephyr_base)})", file=sys.stderr)
     print(
-        f"{len(todo)} to assign, {len(undocumented)} undocumented, {len(stubs)} skip stubs",
+        f"{len(todo)} to assign, {len(undocumented)} undocumented, {len(stubs)} skip stubs, "
+        f"{len(twins)} undocumented twins",
         file=sys.stderr,
     )
 
