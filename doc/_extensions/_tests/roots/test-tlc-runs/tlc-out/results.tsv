@@ -1,0 +1,5 @@
+module	config	expected	result	verdict	violated	distinct	depth	trace	lasso	collision_calculated	collision_actual	seconds	workers	heap
+MCA	ok	pass	pass	as expected	-	3	3	-	-	1E-19	-	0.4	1	2g
+MCA	bad	outside-aou:L!Small	fail:L!Small	as expected	L!Small	4	4	3	-	-	-	0.5	1	2g
+MCA	finding	fail:Inv_Small	pass	UNEXPECTED (pass)	-	3	3	-	-	-	-	0.4	1	2g
+MCAReach	default	probes	probes	as expected	Reach_Two	3	3	3	-	-	-	0.3	1	2g

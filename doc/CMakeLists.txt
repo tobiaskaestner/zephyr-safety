@@ -99,6 +99,13 @@ list(APPEND ZDOCS_SPHINX_EXTRA_ENV SAFETY_EXTENSIONS_DIR=${CMAKE_CURRENT_LIST_DI
 # the tla_domain extension. The conf.py reads this, because the document builds
 # from a copy of its directory.
 list(APPEND ZDOCS_SPHINX_EXTRA_ENV SAFETY_TLA_SPEC_DIR=${SAFETY_BASE}/spec/tla)
+# The output folder of a TLC run of the models (run_tlc.sh: results.tsv and one
+# log for each run), shown by the Formal Verification Report. Without it, the
+# report says that it has no results.
+set(SAFETY_TLC_OUT "" CACHE PATH "Output folder of a TLC run (results.tsv), shown by the Formal Verification Report")
+if(NOT SAFETY_TLC_OUT STREQUAL "")
+  list(APPEND ZDOCS_SPHINX_EXTRA_ENV SAFETY_TLC_OUT=${SAFETY_TLC_OUT})
+endif()
 
 find_program(STRICTDOC strictdoc REQUIRED)
 file(GLOB_RECURSE REQ_SOURCES CONFIGURE_DEPENDS ${REQMGMT_DIR}/*.sdoc ${REQMGMT_DIR}/*.sgra)

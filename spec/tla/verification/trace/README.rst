@@ -6,42 +6,42 @@ Trace checks
 
 A trace check shows that a recorded run of the real code is a behavior of a
 contract module (the relation *abstracts*). Today one object has a trace
-check: k_sem (``KSemTrace.tla`` against ``kernel/KSem.tla``).
+check: k_sem (:file:`KSemTrace.tla` against :external+formal:tla:mod:`kernel/KSem.tla <KSem>`).
 
 The parts:
 
 - The trace hook of the unit tests
-  (``tests/kernel/unit/common/include/kernel_unit_trace.h``, fake group
+  (:file:`tests/kernel/unit/common/include/kernel_unit_trace.h`, fake group
   ``trace``, ``CONFIG_KERNEL_UNIT_TRACE``). The sem app has three trace
-  scenarios (tag ``trace`` in its ``testcase.yaml``):
+  scenarios (tag ``trace`` in its :file:`testcase.yaml`):
   ``kernel.unit.sem.trace``, ``.trace_poll`` and ``.trace_no_runtime_checks``.
-  Each trace build also writes ``trace_kconfig.json`` beside the traces:
+  Each trace build also writes :file:`trace_kconfig.json` beside the traces:
   the values in its ``.config`` of the Kconfig symbols that the ``@kconfig``
-  tags of ``kernel/KSem.tla`` and of its library modules name
-  (``scripts/tla/kconfig_snapshot.py``, called by ``kernel_unit_trace_kconfig()``
-  in ``cmake/modules/kernel_unit.cmake``).
+  tags of :external+formal:tla:mod:`kernel/KSem.tla <KSem>` and of its library modules name
+  (:file:`scripts/tla/kconfig_snapshot.py`, called by ``kernel_unit_trace_kconfig()``
+  in :file:`cmake/modules/kernel_unit.cmake`).
 - The recorded traces, one NDJSON file for each test and configuration:
-  ``ksem/<config>/<test>.ndjson``, and ``ksem/<config>/kconfig.json``, the
-  ``trace_kconfig.json`` of the build. They are in the repository, so that the
+  :file:`ksem/<config>/<test>.ndjson`, and :file:`ksem/<config>/kconfig.json`, the
+  :file:`trace_kconfig.json` of the build. They are in the repository, so that the
   check runs without a build, and a change of the code or of a test shows as
   a diff of a trace.
-- ``KSemTrace.tla``: reads one trace at run time and checks it (see its
+- :file:`KSemTrace.tla`: reads one trace at run time and checks it (see its
   header).
-- ``expected.txt``: the expected verdict of each trace.
-- ``scripts/tla/check_traces.py``: ``record`` writes the traces from a twister
+- :file:`expected.txt`: the expected verdict of each trace.
+- :file:`scripts/tla/check_traces.py`: ``record`` writes the traces from a twister
   run (it takes the folder name of a configuration from the Kconfig values:
   ``default``, ``poll`` or ``no_runtime_checks``), ``check`` runs TLC on each
   trace and compares the verdicts. The constants ``Poll``, ``RuntimeChecks``
-  and ``Backend`` of the TLC configuration come from the ``kconfig.json`` of
+  and ``Backend`` of the TLC configuration come from the :file:`kconfig.json` of
   the folder, through ``../mc/kconfig.yaml``. The constants ``UseSwitch``,
-  ``CPUS`` and ``HeapCapacity`` stay explicit in ``KSemTrace.tla``: the
+  ``CPUS`` and ``HeapCapacity`` stay explicit in :file:`KSemTrace.tla`: the
   ``.config`` of the ``unit_testing`` architecture has no
-  ``CONFIG_USE_SWITCH``, the one CPU is the name ``c1`` in a trace, and the
-  heap size matters only with ``CONFIG_TIMEOUT_BACKEND_MINHEAP``. The module
+  :kconfig:option:`CONFIG_USE_SWITCH`, the one CPU is the name ``c1`` in a trace, and the
+  heap size matters only with :kconfig:option:`CONFIG_TIMEOUT_BACKEND_MINHEAP`. The module
   also checks (``ASSUME``) that the ``test`` line of each trace has the same
   ``poll`` and ``rtc`` values as the constants. ``coverage`` lists the branches of the step
   actions that the accepted traces reach.
-- ``scripts/tla/ksem_trace_mutants.py``: the code mutants of ``kernel/sem.c``
+- :file:`scripts/tla/ksem_trace_mutants.py`: the code mutants of :file:`kernel/sem.c`
   against the unit tests and the trace check.
 
 .. code-block:: console
@@ -54,12 +54,12 @@ The parts:
 (In a worktree of the safety repository, give twister also
 ``-x=ZEPHYR_MODULES=<worktree>``.)
 
-``check`` also writes ``<out>/results.tsv`` (``trace``, ``expected``,
+``check`` also writes :file:`<out>/results.tsv` (``trace``, ``expected``,
 ``result``, ``verdict``, ``events``, ``distinct``, ``depth``,
 ``seconds``; one row for each trace). The run tool of the kind
 ``tlaplus`` runs the check as the experiment ``trace-ksem`` of the study
 ``code-conformance`` in a lab space, with the pinned jar, the selftest and
-the TLC lock of the lab space (see ``scripts/tla/TOOLS.rst``, "Runs in a lab
+the TLC lock of the lab space (see :file:`scripts/tla/TOOLS.rst`, "Runs in a lab
 space"):
 
 .. code-block:: console
@@ -126,5 +126,5 @@ Each line is one JSON object. The field ``ev`` gives its kind. A thread is
      -
      - The end of a test.
 
-The ``fake`` lines are the call record ``obs.calls`` of ``kernel/Waitable.tla``:
+The ``fake`` lines are the call record ``obs.calls`` of :external+formal:tla:mod:`kernel/Waitable.tla <Waitable>`:
 the trace check compares them one by one with the calls of the model step.

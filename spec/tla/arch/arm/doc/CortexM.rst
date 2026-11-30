@@ -59,7 +59,8 @@ Invariants
 Evidence
 ~~~~~~~~
 
-The evidence is in the Formal Verification Report: model checking with TLC in ``verification/mc/arch/arm`` (the example
-test ``MCCortexMTest``, see
-:external+formalreport:doc:`verification/mc/README`) and the type check
+The evidence is in the Formal Verification Report: model checking with TLC
+(:external+formalreport:doc:`verification/mc/arch/arm/README`: the example
+tests :external+formalreport:tla:mod:`MCCortexMTest`, with their runs and
+results; the models of the scheduler check the actions) and the type check
 of Apalache (:external+formalreport:doc:`verification/apalache/README`).

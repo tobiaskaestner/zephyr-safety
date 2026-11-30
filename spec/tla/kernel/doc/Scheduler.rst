@@ -240,10 +240,12 @@ Liveness properties
 Evidence
 ~~~~~~~~
 
-The evidence is in the Formal Verification Report: model checking with TLC in ``verification/mc/kernel/scheduler`` (the
-model ``MCScheduler``, the example test ``MCSchedulerTest`` and the
-probes ``MCSchedulerReach``, see
-:external+formalreport:doc:`verification/mc/README`), the checks of
+The evidence is in the Formal Verification Report: model checking with TLC
+(:external+formalreport:doc:`verification/mc/kernel/scheduler/README`: the
+model :external+formalreport:tla:mod:`MCScheduler`, the probes
+:external+formalreport:tla:mod:`MCSchedulerReach` and the example tests
+:external+formalreport:tla:mod:`MCSchedulerTest`, with their runs and
+results), the checks of
 Apalache (:external+formalreport:doc:`verification/apalache/README`) and
 the counterexamples of the findings
 (:external+formalreport:doc:`counterexample-diagrams`).

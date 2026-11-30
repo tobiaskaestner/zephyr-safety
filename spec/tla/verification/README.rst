@@ -7,15 +7,15 @@ The checks of the spec (``spec/tla/verification``)
 
 This folder has one folder for each method of checking the spec:
 
-- ``mc/``: model checking with TLC, the models of the spec modules and their
-  runs (``mc.yaml``).
-- ``trace/``: the trace check of the code (recorded runs of the unit tests).
-- ``apalache/``: the inductive invariants with Apalache (research).
+- :doc:`mc/ <mc/README>`: model checking with TLC, the models of the spec modules and their
+  runs (:file:`mc.yaml`).
+- :doc:`trace/ <trace/README>`: the trace check of the code (recorded runs of the unit tests).
+- :doc:`apalache/ <apalache/README>`: the inductive invariants with Apalache (research).
 
-``c-functions.json`` holds the hashes of the tagged C functions at the pin
+:file:`c-functions.json` holds the hashes of the tagged C functions at the pin
 (`Drift checks`_).
 
-``scripts/tla/TOOLS.rst`` is the tool note: the identity of the pinned jar, its
+:file:`scripts/tla/TOOLS.rst` is the tool note: the identity of the pinned jar, its
 known defects and why they do not affect the evidence, the selftest, and
 the steps for a new pin.
 
@@ -29,10 +29,10 @@ the steps for a new pin.
 Tool check and parse check (CMake)
 ----------------------------------
 
-``verification/CMakeLists.txt`` is a CMake project, as a test application
+:file:`verification/CMakeLists.txt` is a CMake project, as a test application
 of Zephyr is. It needs no board. It loads the Zephyr CMake package only for
 the module discovery (``find_package(Zephyr COMPONENTS doc)``), and adds the
-``cmake/modules/`` folder of the safety module (``ZEPHYR_SAFETY_MODULE_DIR``)
+:file:`cmake/modules/` folder of the safety module (``ZEPHYR_SAFETY_MODULE_DIR``)
 to the CMake module path. The configure step checks that the tools exist,
 and the target ``sany`` parses all modules:
 
@@ -45,23 +45,23 @@ In a git worktree, west finds the checkout of the workspace, not the
 worktree. The configure step then stops with a message. Give the worktree
 as the module: ``-DZEPHYR_MODULES=<worktree>``.
 
-The configure step looks for Java (a JRE), ``tla2tools.jar``,
+The configure step looks for Java (a JRE), :file:`tla2tools.jar`,
 ``apalache-mc`` and Python 3. Each tool is required. A missing tool stops
 the configure step with a message that names the tool and says how to
 provide it. For the jar, the search order is the CMake variable
 ``TLA2TOOLS_JAR``, the environment variable ``TLA2TOOLS``, then
-``~/.cache/tla2tools.jar`` and ``~/.cache/tla2tools*/tla2tools.jar``. The
+:file:`~/.cache/tla2tools.jar` and :file:`~/.cache/tla2tools*/tla2tools.jar`. The
 jar must have TLC, SANY and the module ``Json``. In the common places, the
-search takes the pinned jar (the hash of ``scripts/tla/tla2tools.sha256``)
+search takes the pinned jar (the hash of :file:`scripts/tla/tla2tools.sha256`)
 if one place has it. Another jar gives a warning: SANY works with it, but
 the TLC runs stop. For Apalache, the search order is ``PATH``, then
 ``$APALACHE_HOME/bin/apalache-mc``.
 
-The CMake files follow the folders. ``verification/CMakeLists.txt`` checks
+The CMake files follow the folders. :file:`verification/CMakeLists.txt` checks
 the tools that all methods use and adds one folder for each method
-(``mc/``, ``trace/``, ``apalache/``), each with its own ``CMakeLists.txt``.
+(:doc:`mc/ <mc/README>`, :doc:`trace/ <trace/README>`, :doc:`apalache/ <apalache/README>`), each with its own :file:`CMakeLists.txt`.
 The shared code is the function ``tla_sany()`` in
-``cmake/modules/tla.cmake``. Each call parses the modules of some folders
+:file:`cmake/modules/tla.cmake`. Each call parses the modules of some folders
 with a module path, and makes one target:
 
 =================  ======================================  ===================
@@ -78,21 +78,21 @@ Target             Modules                                 Module path
 
 The target ``sany`` builds all of them (31 modules). SANY also searches the
 folder of the module, so a model can import the models of its folder. The
-modules of ``verification/apalache/`` import ``MCScheduler`` and
-``MCWaitQueue``, so ``verification/mc/kernel/scheduler/`` and
-``verification/mc/kernel/waitqueue/`` are on their module path. Each module
+modules of :doc:`verification/apalache/ </verification/apalache/README>` import :tla:mod:`MCScheduler` and
+:tla:mod:`MCWaitQueue`, so :doc:`verification/mc/kernel/scheduler/ </verification/mc/kernel/scheduler/README>` and
+:doc:`verification/mc/kernel/waitqueue/ </verification/mc/kernel/waitqueue/README>` are on their module path. Each module
 has a stamp file, so a second build parses only the modules that changed. A
 module is parsed again when a module of its folder or of its module path
-changes: a change in ``kernel/`` parses all modules except the selftest, and a
-change in ``verification/mc/kernel/sem/`` parses only that folder. A parse
+changes: a change in :file:`kernel/` parses all modules except the selftest, and a
+change in :doc:`verification/mc/kernel/sem/ </verification/mc/kernel/sem/README>` parses only that folder. A parse
 error fails the target.
 
 The default target ``all`` builds ``sany``. SANY finds syntax and level
 errors only. The check does not test versions. The pins are in the
-probatrix experiments (``scripts/tla/tla2tools.sha256``,
-``scripts/tla/apalache.sha256``, ``scripts/tla/TOOLS.rst``).
+probatrix experiments (:file:`scripts/tla/tla2tools.sha256`,
+:file:`scripts/tla/apalache.sha256`, :file:`scripts/tla/TOOLS.rst`).
 
-The run targets of ``mc/`` are on the page of the folder (:ref:`tla-run-targets`).
+The run targets of :doc:`mc/ <mc/README>` are on the page of the folder (:ref:`tla-run-targets`).
 
 .. _tla-lab-host:
 
@@ -100,13 +100,13 @@ Running on the lab host
 -----------------------
 
 Evidence runs use the run tool of the kind ``tlaplus`` in a lab space
-(``study.py tlaplus campaign run``, see ``scripts/tla/TOOLS.rst``, "Runs in a
-lab space"). The experiments are in ``validation/formal/kernel-spec/``. The
-tool runs ``scripts/tla/run_tlc.sh`` with the runs that the keys ``tags``
+(``study.py tlaplus campaign run``, see :file:`scripts/tla/TOOLS.rst`, "Runs in a
+lab space"). The experiments are in :file:`validation/formal/kernel-spec/`. The
+tool runs :file:`scripts/tla/run_tlc.sh` with the runs that the keys ``tags``
 and ``exclude_tags`` of the experiment select (none: all runs without the
 tag ``sensitivity``). Each job first runs the selftest of TLC
-(``scripts/tla/selftest/mc.yaml``) with one worker. If the selftest fails,
-no model runs. The old ssh runner ``scripts/tla/run_tlc_remote.py`` is
+(:file:`scripts/tla/selftest/mc.yaml`) with one worker. If the selftest fails,
+no model runs. The old ssh runner :file:`scripts/tla/run_tlc_remote.py` is
 removed. ``study.py import-lab`` still reads its old run folders.
 
 The worker rule: each TLC process has one worker. The pinned jar does not
@@ -115,7 +115,7 @@ process, TLC can miss states and violations. For speed, the job runs
 several TLC processes at the same time (the key ``resources`` of the
 experiment: ``jobs``, default 6, at most 8). Each process has its own
 ``-metadir`` and its own ``java.io.tmpdir``. The rule and its reason are in
-``scripts/tla/TOOLS.rst``. A run with more than one worker is not
+:file:`scripts/tla/TOOLS.rst`. A run with more than one worker is not
 evidence. On 2026-10-29, 4 and 8 workers in one process gave the
 reference counts for each pass run, but this does not show that no state
 was missed.
@@ -137,7 +137,7 @@ Drift checks
 ------------
 
 The library follows the code of one Zephyr commit, the pin
-(Zephyr v4.5.0, ``41d10b59730``, also in the prose of ``arch/arm/CortexM.tla``;
+(Zephyr v4.5.0, ``41d10b59730``, also in the prose of :external+formal:tla:mod:`arch/arm/CortexM.tla <CortexM>`;
 it was ``770fdef1567`` until 2026-11-01). Two scripts
 compare the pin with another commit. They read the Zephyr tree only with
 ``git grep``, ``git show`` and ``git archive`` of a commit. Nothing runs
@@ -146,20 +146,20 @@ them automatically yet.
 Body hashes
 ~~~~~~~~~~~
 
-``scripts/tla/c_function_hashes.py`` finds the definition of each name of an
+:file:`scripts/tla/c_function_hashes.py` finds the definition of each name of an
 ``@c-function`` tag. It removes the comments and the whitespace, and it
 hashes the C tokens of the signature and the body. The record
-``c-functions.json`` holds, for each name, each definition with its file,
+:file:`c-functions.json` holds, for each name, each definition with its file,
 line and hash, and the full hash of the pin.
 
 The script finds functions, static inline functions of headers, aliases
 (``FUNC_ALIAS``, ``ALIAS_OF``), macros (``#define``) and assembly routines
 (``SECTION_FUNC`` in a ``.S`` file). A name can have more than one
 definition: one for each timeout backend (``z_timeout_q_insert``), one for
-each ``#if`` branch (``irq_lock``), or an inline function and an alias
+each ``#if`` branch (:dox_api:`irq_lock`), or an inline function and an alias
 (``z_arm_int_exit``). The record holds all of them. The search scope is
-the code of the safety case on Cortex-M: ``kernel/``, ``include/zephyr/``
-without other architectures, ``arch/arm/`` without Cortex-A/R, and the
+the code of the safety case on Cortex-M: :file:`kernel/`, :file:`include/zephyr/`
+without other architectures, :file:`arch/arm/` without Cortex-A/R, and the
 SysTick driver files. If a name has no definition, the script looks for
 ``z_impl_<name>`` (a system call).
 
@@ -176,7 +176,7 @@ The modes:
 - ``tags`` finds a tag without a definition at the pin (the stale tag
   ``z_abort_timeout`` of 2026-10-29 is this case). It also finds a tag that
   is not in the record, a record entry without a tag, and a pin in
-  ``arch/arm/CortexM.tla`` that is not the pin of the record. It lists each
+  :external+formal:tla:mod:`arch/arm/CortexM.tla <CortexM>` that is not the pin of the record. It lists each
   wrapper (a body of one statement) whose callee has no tag.
 - ``check`` gives one result for each definition: ``unchanged``,
   ``shifted`` (other line), ``moved`` (other file, same hash), ``changed``,
@@ -195,17 +195,17 @@ Uses graph
 ~~~~~~~~~~
 
 ``scripts/tla/uses_graph_diff.py --other <rev>`` runs the generator scripts of
-the unit map (copies in ``scripts/tla/unitmap/``) on the pin and on ``<rev>``.
+the unit map (copies in :file:`scripts/tla/unitmap/`) on the pin and on ``<rev>``.
 It extracts the necessary directories with ``git archive`` into
-``build/drift/unitmap/``. It reports:
+:file:`build/drift/unitmap/`. It reports:
 
 - the new and the removed edges between the components after the cuts
-  (``meta.layers.edges`` of ``units.yaml``);
+  (``meta.layers.edges`` of :file:`units.yaml`);
 - the new and the removed cut edges (hooks);
 - each edge from a component to a component of a higher layer (world,
   foundation, scheduler, kernel API, client);
 - the new, the removed and the unknown unit files. A file that is not in
-  the table of ``gen.py`` gets the group ``New``.
+  the table of :file:`gen.py` gets the group ``New``.
 
 ``--reference <units.yaml>`` compares the output for the pin with the unit
 map of the original scripts. At the pin, the copies give the same edges,
@@ -226,7 +226,7 @@ The checks do not detect:
   tagged function only. ``sys_clock_announce()`` is a wrapper of
   ``sys_clock_announce_locked()``, so its hash does not see a change of
   the announce algorithm. The mode ``tags`` lists such wrappers.
-- A change of a macro that a body uses (``K_SPINLOCK``,
+- A change of a macro that a body uses (:dox_api:`K_SPINLOCK`,
   ``Z_SCHED_SPINLOCK``), and of an inline function of a library header.
   Only a tagged macro has a hash.
 - A call through a function pointer: timeout handlers, walk callbacks,
@@ -241,7 +241,7 @@ The checks do not detect:
 - The file and line locations of the ``@assumption`` tags.
 - The uses graph is lexical: it has no preprocessor, and it does not see
   calls through function pointers or inside most macros (see the limits in
-  ``units.yaml``).
+  :file:`units.yaml`).
 
 A drift job
 ~~~~~~~~~~~
@@ -265,7 +265,7 @@ these steps for a new upstream commit ``<rev>``:
 5. Review each change against the operator that has the tag. Change the
    spec, or record a finding.
 6. Move the pin: run ``record --commit <rev>``, change the pin in
-   ``arch/arm/CortexM.tla``, and commit both together.
+   :external+formal:tla:mod:`arch/arm/CortexM.tla <CortexM>`, and commit both together.
 
 Run ``record`` again after each change of a tag. Else ``tags`` reports the
 difference.

@@ -1,0 +1,13 @@
+TLC2 Version 2026.10.20.183001 (rev: d2e1472)
+Error: Invariant Reach_Two is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+x = 0
+
+State 2: <Next line 13, col 1 to line 13, col 20 of module MCA>
+x = 1
+
+State 3: <Next line 13, col 1 to line 13, col 20 of module MCA>
+x = 2
+
+5 states generated, 3 distinct states found, 0 states left on queue.

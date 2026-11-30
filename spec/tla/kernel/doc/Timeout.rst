@@ -104,8 +104,10 @@ Invariants
 Evidence
 ~~~~~~~~
 
-The evidence is in the Formal Verification Report: model checking with TLC in ``verification/mc/kernel/timeout`` (the
-model ``MCTimeout``, the example test ``MCTimeoutTest`` and the probes
-``MCTimeoutReach``, see :external+formalreport:doc:`verification/mc/README`)
+The evidence is in the Formal Verification Report: model checking with TLC
+(:external+formalreport:doc:`verification/mc/kernel/timeout/README`: the model
+:external+formalreport:tla:mod:`MCTimeout`, the probes
+:external+formalreport:tla:mod:`MCTimeoutReach` and the example tests
+:external+formalreport:tla:mod:`MCTimeoutTest`, with their runs and results)
 and the type check of Apalache
 (:external+formalreport:doc:`verification/apalache/README`).

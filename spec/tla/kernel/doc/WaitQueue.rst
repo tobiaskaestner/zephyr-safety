@@ -113,7 +113,9 @@ Evidence
 ~~~~~~~~
 
 The evidence is in the Formal Verification Report: model checking with TLC
-in ``verification/mc/kernel/waitqueue`` (the model ``MCWaitQueue``, the
-example test ``MCWaitQueueTest`` and the probes ``MCWaitQueueReach``, see
-:external+formalreport:doc:`verification/mc/README`) and the type check of
-Apalache (:external+formalreport:doc:`verification/apalache/README`).
+(:external+formalreport:doc:`verification/mc/kernel/waitqueue/README`: the
+model :external+formalreport:tla:mod:`MCWaitQueue`, the probes
+:external+formalreport:tla:mod:`MCWaitQueueReach` and the example tests
+:external+formalreport:tla:mod:`MCWaitQueueTest`, with their runs and
+results) and the type check of Apalache
+(:external+formalreport:doc:`verification/apalache/README`).

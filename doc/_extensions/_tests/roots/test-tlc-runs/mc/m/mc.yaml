@@ -1,0 +1,21 @@
+runs:
+  MCA:ok:
+    expect: pass
+    states: 3
+    depth: 3
+  MCA:bad:
+    expect: outside-aou
+    violates: L!Small
+    tags: [slow]
+  MCA:mutant:
+    expect: detected
+    violates: Inv_TypeOK
+  MCA:finding:
+    expect: fail
+    violates: Inv_Small
+  MCA:ok_sens:
+    expect: pass
+    tags: [sensitivity]
+    base: ok
+  MCAReach:default:
+    expect: probes

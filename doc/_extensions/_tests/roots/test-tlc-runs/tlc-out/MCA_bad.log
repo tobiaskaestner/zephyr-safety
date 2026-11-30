@@ -1,0 +1,21 @@
+TLC2 Version 2026.10.20.183001 (rev: d2e1472)
+Running breadth-first search Model-Checking with fp 0.
+Error: Invariant L!Small is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ x = 0
+/\ y = [ a |-> 1,
+  b |-> 2 ]
+
+State 2: <Next line 13, col 1 to line 13, col 20 of module MCA>
+/\ x = 1
+/\ y = [ a |-> "inc",
+  b |-> <<>> ]
+
+State 3: <Next line 13, col 1 to line 13, col 20 of module MCA>
+/\ x = 1
+/\ y = [ a |-> "inc",
+  b |-> <<>> ]
+
+12 states generated, 4 distinct states found, 0 states left on queue.
+Finished in 00s at (2026-11-30 23:44:50)

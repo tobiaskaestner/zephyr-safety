@@ -27,8 +27,9 @@ Modules
     The ``tla`` domain: it shows the TLA+ specs (``spec/tla/*.tla``) in a
     document. The ASCII ``.tla`` files stay the source for TLC and Apalache.
     Used by ``formal-design`` (``formal-model.rst`` and the page
-    ``README.rst`` of each folder of ``spec/tla``). The tests are in
-    ``_tests/``.
+    ``README.rst`` of each folder of ``spec/tla``) and by
+    ``formal-verification-report`` (the models of ``spec/tla/verification/mc``).
+    The tests are in ``_tests/``.
 
     - ``tla_lexer.py``: a Pygments lexer for TLA+ (ASCII and Unicode), names
       ``tla`` and ``tlaplus``. ``tla-unicode`` shows ASCII as Unicode.
@@ -39,6 +40,14 @@ Modules
     - ``tla_domain.py``: the directives ``tla:module``, ``tla:definition``,
       ``tla:module-body`` and ``tla:property``, the roles ``:tla:mod:`` and
       ``:tla:def:``.
+
+``tlc_runs.py``
+    The ``tlc-runs`` directive: the TLC runs of a folder of
+    ``spec/tla/verification/mc``, from its file ``mc.yaml``; the
+    ``tlc-results`` directive: their results, from the output of a TLC run.
+    Used by ``formal-verification-report`` (the page ``README.rst`` of each
+    folder of the models). It needs ``tla_domain``, and ``sphinx_design``
+    for the traces. See "The TLC runs" below.
 
 
 The TLA+ domain
@@ -211,6 +220,87 @@ the extension.
 The Sphinx test project must build with ``-W``::
 
     PYTHONPATH=doc/_extensions ../.venv/bin/sphinx-build -W -b html doc/_extensions/_tests/roots/test-tla <out dir>
+
+The TLC runs
+------------
+
+::
+
+   .. tlc-runs:: kernel/sem
+      :module: MCKSem
+
+The argument is a folder of ``tlc_runs_suite`` (the folder
+``spec/tla/verification/mc``); ``:module:`` keeps the runs of one model. The
+directive reads the file ``mc.yaml`` of the folder with
+``scripts/tla/mc_runs.py`` (``tlc_runs_scripts``), so a page and the runner
+``run_tlc.sh`` read the runs with the same schema and the same checks. An
+error of the file is a warning, and the directive shows nothing.
+
+It shows two tables:
+
+- The runs: one row per run, in the order of the file. The configuration,
+  the first comment of its file ``.cfg`` (plain text: the characters of RST
+  markup are escaped, so a wildcard ``p7_*`` stays as it is; then the links
+  of ``tla_prose_links``), and the expected result with the states, the depth
+  and the tags. An expected violation reads by its reason: "the fault
+  detected" (``expect: detected``, a mutant), "outside the assumption of
+  use" (``expect: outside-aou``), or plain (``expect: fail``, a design
+  finding that is still recorded as expected).
+- The checks: one row per invariant or property of the configuration files
+  (``INVARIANT(S)``, ``PROPERTY(IES)``), one column per run. "✗": the run
+  expects TLC to report a violation of it (the property of ``violates``,
+  each probe of a run with ``expect: probes``); "✓": the run checks it. A
+  run that expects a violation stops at it, so a "✓" of such a run does not
+  say that the property holds.
+
+The sensitivity runs (tag ``sensitivity``) have a table of their own below,
+with their base run; their comment ends before the copy of the comment of
+the base ("The comment of the base:"). The matrix leaves a sensitivity run
+out unless it checks other names than its base. A matrix with more runs
+than ``tlc_matrix_columns`` (default 12) is split into blocks of equal
+width, each with the names that its runs check. The results of the
+sensitivity runs are a table of their own too.
+
+``violates`` names the property as TLC reports it: the definition behind an
+alias (``K!X`` for ``Prop_X == K!X``). The matrix marks the alias. Each name
+links (``:tla:def:``) to the model of the folder that defines it (a probe
+module ``EXTENDS`` the model, so its runs check names of the model), so the
+page renders each model of the folder with ``tla:module-body``.
+
+::
+
+   .. tlc-results:: kernel/sem
+
+The results of the same runs, from the output folder of a TLC run
+(``tlc_results_dir``; the formal verification report sets it from
+``SAFETY_TLC_OUT``, a CMake option of ``doc/``): ``results.tsv`` and the log
+of each run, as ``run_tlc.sh`` writes them. One row per run with the
+verdict (an unexpected one in bold), the result, the states, the depth, the
+time and links to its traces; a run that is not in ``results.tsv`` is "not
+run" (the selection of the run left it out). Below the table, a dropdown for
+each trace of the logs: the trace of a violation, and for a run with probes
+the trace that reaches each probe. The first state shows all variables, each
+later state the variables that change; a lasso ends with the state that the
+behavior goes back to, or with stuttering. Without ``tlc_results_dir`` the
+directive says that the build has no results. ``results.tsv`` decides which
+runs have results: an old log of a run that is not in it is not read.
+
+With ``:summary:`` the directive shows only the run (its date, the TLC
+version, the output folder) and the counts of the verdicts of the runs of
+the folder; a page puts it at the top of its results and then one table for
+each model (``:module:``). A run must have its table once on a page: the
+links of its traces are labels of the page.
+
+The title of a step of a trace is the label of TLC (the action and its place
+in the module), unless the step changes a variable of ``tlc_trace_step``
+(``{variable: [field, ...]}``): then it is these fields of the record value
+of the variable, without an empty value (``<<>>``, ``{}``, ``""``,
+``"none"``) and a string without its quotes. The report uses the variable
+``obs`` of the object modules, which records the call of each step
+(``op: take, actor: t1, obj: s1, timeout: FOREVER, ret: 1``).
+
+The tests are ``_tests/test_tlc_runs.py``, on the test project
+``roots/test-tlc-runs`` (``tlc-out/`` is a small output of a TLC run).
 
 Adding this directory to ``sys.path``
 -------------------------------------

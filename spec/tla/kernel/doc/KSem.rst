@@ -12,22 +12,22 @@ KSem: the semaphore
 Scope
 -----
 
-- Role: an object module, the contract module of ``k_sem``. It
+- Role: an object module, the contract module of :dox_api:`k_sem`. It
   instantiates the template :tla:mod:`Waitable` (``W == INSTANCE Waitable``) on the
   scheduler contract (``S == INSTANCE Scheduler``).
-- C code: ``kernel/sem.c``, the functions ``z_impl_k_sem_init()``,
+- C code: :file:`kernel/sem.c`, the functions ``z_impl_k_sem_init()``,
   ``z_impl_k_sem_give()``, ``z_impl_k_sem_take()`` and
   ``z_impl_k_sem_reset()``.
 
 Design
 ------
 
-:tla:mod:`KSem` is the contract module of ``kernel/sem.c``, the first object of the
-library. It instantiates the template module :tla:mod:`Waitable` (``spec/tla/kernel``)
+:tla:mod:`KSem` is the contract module of :file:`kernel/sem.c`, the first object of the
+library. It instantiates the template module :tla:mod:`Waitable` (:file:`spec/tla/kernel`)
 on the scheduler contract, at coarse grain. Its property part expresses
 requirements ``ZEP-SRS-5-*``. The guards ``IsrWaits`` and ``ReInit`` are
 assumptions of use. By decision D27 they move into a client module
-(``clients/KSemClient.tla``), which does not exist yet.
+(:file:`clients/KSemClient.tla`), which does not exist yet.
 
 Module Specification
 --------------------
@@ -79,8 +79,10 @@ Evidence
 ~~~~~~~~
 
 The evidence is in the Formal Verification Report: model checking with TLC
-in ``verification/mc/kernel/sem`` (the model ``MCKSem``, the example test
-``MCKSemTest``, the probes ``MCKSemReach`` and the mutants
-``MCKSemMutants``, see :external+formalreport:doc:`verification/mc/README`)
-and the trace check of the sem unit tests against the model
+(:external+formalreport:doc:`verification/mc/kernel/sem/README`: the model
+:external+formalreport:tla:mod:`MCKSem`, the probes
+:external+formalreport:tla:mod:`MCKSemReach`, the mutants
+:external+formalreport:tla:mod:`MCKSemMutants` and the example tests
+:external+formalreport:tla:mod:`MCKSemTest`, with their runs and results) and the trace check of the
+sem unit tests against the model
 (:external+formalreport:doc:`verification/trace/README`).

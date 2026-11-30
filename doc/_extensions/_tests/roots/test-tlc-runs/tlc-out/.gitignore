@@ -1,0 +1,3 @@
+# The logs of this folder are test data (a small output of run_tlc.sh), not
+# build output: the *.log rule of the top-level .gitignore does not apply.
+!*.log
