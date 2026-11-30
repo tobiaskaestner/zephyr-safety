@@ -66,6 +66,8 @@ set(ZDOCS_DOXYGEN_INC_ROOTS ${ZEPHYR_BASE}/include)
 set(ZDOCS_NEEDS_CONFIG ${CMAKE_CURRENT_LIST_DIR}/needs_config.toml)
 
 set(ZDOCS_PROJECT_LOGO ${ZEPHYR_BASE}/doc/_static/images/logo.svg)
+# The style of the roles, the same in each Sphinx document of the docset.
+set(ZDOCS_SPHINX_EXTRA_CSS ${CMAKE_CURRENT_LIST_DIR}/_static/safety-roles.css)
 
 list(APPEND CMAKE_MODULE_PATH ${ZEPHYR_ZDOCS_MODULE_DIR}/cmake)
 include(zdocs)
