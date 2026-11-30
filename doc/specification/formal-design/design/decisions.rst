@@ -38,7 +38,7 @@ module boundaries against eight kernel objects).
        timeout insertion is a step counter.
    * - Tools
      - TLC from ``tla2tools.jar`` v1.8.0 (pre-release, rev ``d2e1472``),
-       pinned by hash (see :ref:`tla-running-tlc`).
+       pinned by hash (see :external+formalreport:ref:`tla-running-tlc`).
        The style stays readable for Apalache (see :doc:`/design/apalache`).
    * - Method
      - Two parts in each spec (2026-10-28, see :doc:`/design/parts`): the operators follow the code, the properties come from

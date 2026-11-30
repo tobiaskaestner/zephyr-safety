@@ -23,8 +23,10 @@ The document has these parts:
 - The formal design model: the modules of the TLA+ library and one need for
   each model property. Its pages are the files ``README.rst`` of the folders
   of ``spec/tla``.
-- The counterexample diagrams: the findings of the model as timing
-  diagrams.
+
+The evidence of the checks of the model (TLC, the trace check, Apalache, the
+counterexample diagrams of the findings) is in the Formal Verification
+Report (:external+formalreport:doc:`index`).
 
 .. toctree::
    :maxdepth: 2
@@ -35,7 +37,6 @@ The document has these parts:
    glossary
    design/index
    formal-model
-   counterexample-diagrams
 
 .. toctree::
    :caption: Cross-reference test

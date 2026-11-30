@@ -8,3 +8,5 @@ method and its glossary.
 
 Each model property is a need of the type "Model Property" in that document.
 A requirement that a property expresses lists the property as "Expressed by".
+The evidence of the checks of the model is in the Formal Verification
+Report: :external+formalreport:doc:`index`.

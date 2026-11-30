@@ -8,7 +8,7 @@ Model checking with TLC (``spec/tla/verification/mc``)
 The folders below this folder are the folders of the spec, as ``tests/`` of
 Zephyr follows the source tree: ``kernel/sem/``, ``kernel/scheduler/``,
 ``kernel/timeout/``, ``kernel/waitqueue/``, ``arch/arm/``. Each folder has the
-model of one module and its variants (:doc:`/design/conventions`),
+model of one module and its variants (:external+formal:doc:`design/conventions`),
 ``configs/`` (the ``.cfg`` files) and ``mc.yaml`` (the runs and their expected
 results, as ``testcase.yaml`` in Zephyr). ``kconfig.yaml`` in this folder
 gives the Kconfig values of the model configurations.
@@ -204,7 +204,7 @@ argument for each bound is in the workspace notes
 The Kconfig coverage
 --------------------
 
-The rule is in :doc:`/design/kconfig`.
+The rule is in :external+formal:doc:`design/kconfig`.
 ``kconfig.yaml`` gives the relevant values of each symbol
 (format: ``scripts/schemas/tla/kconfig-schema.yaml``, reader:
 ``scripts/tla/kconfig_map.py``): for each value the TLA+ values of the

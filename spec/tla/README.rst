@@ -14,9 +14,12 @@ The design of the library (its purpose, decisions, entities, module
 structure and conventions) and the glossary are chapters of the Zephyr
 Kernel Formal Design Specification (``doc/specification/formal-design``:
 :doc:`/design/index`, :doc:`/glossary`). The pages below show the modules
-of each folder and the checks. The document collects each ``README.rst`` of
-``kernel/``, ``arch/``, ``lib/`` and ``verification/`` from this tree, as
-Zephyr collects the documentation of its boards and samples.
+of each folder. The document collects each ``README.rst`` of ``kernel/``,
+``arch/`` and ``lib/`` from this tree, as Zephyr collects the documentation
+of its boards and samples. The pages of ``verification/`` (the checks) are
+in the Formal Verification Report
+(``doc/verification/formal-verification-report``:
+:external+formalreport:doc:`index`).
 
 .. toctree::
    :maxdepth: 2
@@ -24,7 +27,6 @@ Zephyr collects the documentation of its boards and samples.
    kernel/README
    arch/README
    lib/README
-   verification/README
 
 Layout
 ------
@@ -78,6 +80,9 @@ Layout
    doc/specification/formal-design/
                        the formal design document: the design of the
                        library (design/), the glossary, the methodology
+   doc/verification/formal-verification-report/
+                       the formal verification report: the pages of
+                       verification/, the counterexample diagrams
 
    tests/kernel/unit/sem/gen/
                        the recorded TLC behaviors of the generated sem tests

@@ -150,7 +150,7 @@ items that are not in the register yet: the k_sem design observations 1 to 14 (k
 workspace notes, 4.4), the unit-test findings (workspace notes), and O1, O2 (see D7).
 
 Changed by D36 (2026-10-31): before the triage of a finding, this document states no verdict on
-a requirement. The chapter :doc:`counterexample-diagrams` names each counterexample a candidate
+a requirement. The chapter :external+formalreport:doc:`counterexample-diagrams` names each counterexample a candidate
 finding, with its class.
 
 D7. Fields and source kinds of the register (recommendation 9, review question 8)
@@ -683,7 +683,7 @@ D36. The text of this document (review 2, sections 3.5 and 3.8)
 **Decision:** draft 4 of the methodology applies the decisions to the text directly, without the
 marker "(changed by Dn)". Also:
 
-- D6: the chapter :doc:`counterexample-diagrams` writes "candidate finding" and the class. It does
+- D6: the chapter :external+formalreport:doc:`counterexample-diagrams` writes "candidate finding" and the class. It does
   not write that a requirement "is violated".
 - The chapter :doc:`formal-model` shows the object modules (``spec/tla/objects``, today ``KSem``).
 - D11: the header of ``sched_ref.c`` states the decision now. The version pin waits (D37).

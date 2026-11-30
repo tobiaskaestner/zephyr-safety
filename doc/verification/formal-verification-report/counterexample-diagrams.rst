@@ -3,7 +3,7 @@ Counterexample diagrams
 
 Each figure in this chapter shows one counterexample of TLC as a timing
 diagram. Each counterexample is a candidate finding of the chapter
-:doc:`formal-model`. The configuration of each figure is a run in a
+:external+formal:doc:`formal-model`. The configuration of each figure is a run in a
 file ``mc.yaml`` below ``spec/tla/verification/mc/`` with an expected
 violation.
 

@@ -34,7 +34,7 @@ needs), ``kernel/KSem`` with its own ``Init``, ``Next`` and ``Spec`` (the
 environment is ``Scheduler!EnvNext``), the models
 ``verification/mc/kernel/sem/MCKSem`` and the mutants
 ``verification/mc/kernel/sem/MCKSemMutants``, and the trace check of the sem
-unit tests (``verification/trace/``, see :doc:`/verification/trace/README`).
+unit tests (``verification/trace/``, see :external+formalreport:doc:`verification/trace/README`).
 The k_sem proof of concept of the workspace notes
 (``claude/kernel-unit/tla/``) is replaced.
 

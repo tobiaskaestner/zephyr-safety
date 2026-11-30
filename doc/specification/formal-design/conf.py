@@ -42,11 +42,13 @@ tla_source_root = str(tla_spec_dir.parents[1])
 
 # The page of each folder of the library is its README.rst, in the tree of
 # the spec (as Zephyr collects the documentation of its boards and samples).
-# external_content copies spec/tla/README.rst and each README.rst below it to
-# the same path in the source tree of the document. formal-model.rst lists
-# spec/tla/README.rst, and each page lists the pages of its folders.
+# external_content copies spec/tla/README.rst and each README.rst of the
+# folders of the model to the same path in the source tree of the document.
+# formal-model.rst lists spec/tla/README.rst, and each page lists the pages of
+# its folders. The pages of verification/ are in the Formal Verification
+# Report.
 external_content_contents += [(tla_spec_dir, "README.rst")] + [
-    (tla_spec_dir, f"{folder}/**/README.rst") for folder in ("kernel", "arch", "lib", "verification")
+    (tla_spec_dir, f"{folder}/**/README.rst") for folder in ("kernel", "arch", "lib")
 ]
 
 # The zdocs card for the model properties: the needtable of formal-model.rst

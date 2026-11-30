@@ -63,7 +63,7 @@ The rules:
 - The coverage check: each option that a spec names in a ``@kconfig`` tag
   has a ``.cfg`` for each relevant value, or a stated reason. The
   values are in ``verification/mc/kconfig.yaml``, and
-  ``scripts/tla/kconfig_coverage.py`` reports the gaps (:ref:`tla-kconfig-coverage`).
+  ``scripts/tla/kconfig_coverage.py`` reports the gaps (:external+formalreport:ref:`tla-kconfig-coverage`).
 - An option that the architecture always selects is not a constant: the
   spec states it as an ``@assumption`` (``CONFIG_SWAP_NONATOMIC`` is ``y``
   on each Cortex-M).

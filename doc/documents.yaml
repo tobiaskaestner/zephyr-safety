@@ -145,6 +145,20 @@ documents:
       # report waits for both Doxygen documents.
       coverage_source_docs: [dox-zephyr-safety-detailed-design, dox-zephyr-safety-api]
 
+  # The evidence of the checks of the formal design: the pages of
+  # spec/tla/verification (TLC, the trace check, Apalache, the drift checks)
+  # and the counterexample diagrams of the findings. It is to the formal
+  # design what the test report is to the test specification.
+  formal-verification-report:
+    title: "Formal Verification Report"
+    kind: sphinx
+    group: verification
+    prefix: formalreport
+    doc_dir: verification/formal-verification-report
+    needs:
+      source: json
+    builders: [html, latex]
+
   # -- Reference --------------------------------------------------------------
 
   api-documentation:

@@ -6,13 +6,15 @@ is in ``spec/tla`` of the safety repository. The TLC model checker examines
 it: ``scripts/tla/run_tlc.sh`` runs each model and compares the result
 with the expected result in the files ``mc.yaml`` below
 ``spec/tla/verification/mc/``. The chapter :doc:`design/index` gives the
-decisions, the entities and the conventions of the model.
+decisions, the entities and the conventions of the model. The checks and
+their evidence are in the Formal Verification Report
+(:external+formalreport:doc:`index`).
 
 The model is work in progress. Each folder of the library has a page with
 its modules: the kernel (``spec/tla/kernel``: the scheduler, the wait queue,
 the timeouts, the template ``Waitable`` and the contract modules of the
 kernel objects), the architectures (``spec/tla/arch``) and the helper
-modules (``spec/tla/lib``), and the checks (``spec/tla/verification``). Today
+modules (``spec/tla/lib``). Today
 the only object module is ``KSem``. The page of a folder is its file
 ``README.rst``. The document collects these files from the tree, as Zephyr
 collects the documentation of its boards and samples. The page of
