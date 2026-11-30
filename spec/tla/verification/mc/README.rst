@@ -233,7 +233,7 @@ and reports each value with the model runs that check it, and each tagged
 property with its runs. A gap (a value without a run and without a reason, a
 symbol without an entry, a property that no run checks) gives the exit
 status 1. A tag on a definition that is not a property (no ``@kind`` of a
-property, for example ``CortexM!ClockCanFire`` with the SysTick assumption
+property, for example :external+formal:tla:def:`CortexM!ClockCanFire` with the SysTick assumption
 of use) is a scope statement: the script lists it, but it is not a gap. The
 script finds a library constant by its name in the ``INSTANCE ... WITH``
 substitutions of the model. It needs the Python of the doc build

@@ -22,16 +22,16 @@ and ``kernel/Scheduler`` exist and are checked alone
 (``verification/mc/kernel/waitqueue/MCWaitQueueTest``,
 ``verification/mc/kernel/timeout/MCTimeoutTest``,
 ``verification/mc/arch/arm/MCCortexMTest``,
-``verification/mc/kernel/scheduler/MCSchedulerTest``). ``CortexM`` is at
+``verification/mc/kernel/scheduler/MCSchedulerTest``). :tla:mod:`CortexM` is at
 coarse grain since 2026-10-29: the interrupt lock and the two variants of the
 context switch. Fine grain adds the IPIs and the lock owners (roadmap step 5).
 Round B (2026-10-29) added the swap data in both directions, the wait queue
 head, ``z_unpend_all()``, the ordered walk with a stop, the wake of one thread
-with its precondition, the join queue, the fault-model step ``WaitqInit``, the
+with its precondition, the join queue, the fault-model step :tla:def:`WaitqInit <Scheduler!WaitqInit>`, the
 ``@kconfig`` tags and the coverage check (see :doc:`kconfig`). The k_sem slice
-(roadmap step 2, 2026-10-30) added ``kernel/Waitable`` (minimal: what ``KSem``
-needs), ``kernel/KSem`` with its own ``Init``, ``Next`` and ``Spec`` (the
-environment is ``Scheduler!EnvNext``), the models
+(roadmap step 2, 2026-10-30) added ``kernel/Waitable`` (minimal: what :tla:mod:`KSem`
+needs), ``kernel/KSem`` with its own :tla:def:`Init <KSem!Init>`, :tla:def:`Next <KSem!Next>` and :tla:def:`Spec <KSem!Spec>` (the
+environment is :tla:def:`Scheduler!EnvNext`), the models
 ``verification/mc/kernel/sem/MCKSem`` and the mutants
 ``verification/mc/kernel/sem/MCKSemMutants``, and the trace check of the sem
 unit tests (``verification/trace/``, see :external+formalreport:doc:`verification/trace/README`).

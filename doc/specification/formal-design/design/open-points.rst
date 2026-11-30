@@ -7,7 +7,7 @@ Open points
 
 1. Done (2026-10-21): Apalache accepts operators as arguments for the
    template (see :ref:`tla-composition-pattern`).
-2. Abort: ``Scheduler!Abort`` models ``k_thread_abort()`` of a waiter
+2. Abort: :tla:def:`Scheduler!Abort` models ``k_thread_abort()`` of a waiter
    (2026-10-27). Open: state the documented limits (``kernel.h``) as
    expected violations in the object models. The mutex has
    no reaction to the abort of a waiter (the owner stays boosted), and

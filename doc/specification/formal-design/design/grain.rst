@@ -60,7 +60,7 @@ Marking the grain:
 - The header of each module states its grain with the tag ``@grain``
   (``@grain coarse`` or ``@grain fine``, decision D24). An action has the
   tag only where its grain differs from the grain of its module, for
-  example the two-step form of the expiry in ``Timeout``. Today no module
+  example the two-step form of the expiry in :tla:mod:`Timeout`. Today no module
   has the tag.
 - Each fine module has a refinement model
   ``verification/mc/<folder>/MC<Object>Refinement.tla``. It defines the

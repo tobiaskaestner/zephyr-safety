@@ -20,9 +20,9 @@ properties.
 
 The model is work in progress. The folders are the kernel
 (``spec/tla/kernel``: the scheduler, the wait queue, the timeouts, the
-template ``Waitable`` and the contract modules of the kernel objects), the
+template :tla:mod:`Waitable` and the contract modules of the kernel objects), the
 architectures (``spec/tla/arch``) and the helper modules (``spec/tla/lib``).
-Today the only object module is ``KSem``. The page of a folder is its file
+Today the only object module is :tla:mod:`KSem`. The page of a folder is its file
 ``README.rst``. The document collects these files from the tree, as Zephyr
 collects the documentation of its boards and samples. The page of
 ``spec/tla`` lists the others.

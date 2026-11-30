@@ -24,6 +24,9 @@ configure(
     copyright_holder="Zephyr Project Contributors",
     extensions=[
         "tla_domain",
+        # The role :kconfig:option: (no Kconfig database here): it resolves
+        # through intersphinx against the Kconfig Reference.
+        "zephyr.kconfig",
     ],
 )
 
@@ -39,6 +42,18 @@ if "committee" in intersphinx_mapping:
 tla_spec_dir = Path(os.environ["SAFETY_TLA_SPEC_DIR"])
 tla_spec_paths = [str(tla_spec_dir / "lib"), str(tla_spec_dir / "arch" / "arm"), str(tla_spec_dir / "kernel")]
 tla_source_root = str(tla_spec_dir.parents[1])
+
+# Links. @c-api-function: the Safety API (Doxygen). @kconfig and CONFIG_X in the
+# doc comments: the Kconfig Reference (intersphinx). A requirement UID in a doc
+# comment: its need. @c-function stays a literal: the modelled functions are
+# the implementations (z_impl_*) and the static functions of the kernel, which
+# no document of the docset has.
+tla_c_api_function_role = "dox_api"
+tla_kconfig_role = "kconfig:option"
+tla_prose_links = [
+    (r"\bCONFIG_[A-Z0-9_]+\b", "kconfig:option"),
+    (r"\bZEP-S(?:Y)?RS-\d+(?:-\d+)?(?![\w-])", "need"),
+]
 
 # The page of each folder of the library is its README.rst, in the tree of
 # the spec (as Zephyr collects the documentation of its boards and samples).

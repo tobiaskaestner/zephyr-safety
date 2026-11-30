@@ -53,9 +53,9 @@ The rules:
   0, so that the doc extension and the coverage check read the tag. Round A
   (2026-10-29) tagged ``CortexM!UseSwitch``, round B the other constants
   (``CPUS``, ``Backend``, ``HeapCapacity``) and the guarded properties
-  (``RqStampsNormal``, ``HeapWithinCapacity``, ``NoPendSVWithSwitch``).
-  An option of kind 1 has no tag, only a comment (``WaitQueue``: the wait
-  queue backends; ``Scheduler!RqBefore``: the run queue backends).
+  (:tla:def:`RqStampsNormal <Scheduler!RqStampsNormal>`, :tla:def:`HeapWithinCapacity <Timeout!HeapWithinCapacity>`, :tla:def:`NoPendSVWithSwitch <CortexM!NoPendSVWithSwitch>`).
+  An option of kind 1 has no tag, only a comment (:tla:mod:`WaitQueue`: the wait
+  queue backends; :tla:def:`Scheduler!RqBefore`: the run queue backends).
 - TLC checks product by product: one run for each twister scenario. SANY
   accepts only a constant expression for a ``CONSTANT`` of a module with
   variables, so a ``.cfg`` cannot give a family. Apalache can check a

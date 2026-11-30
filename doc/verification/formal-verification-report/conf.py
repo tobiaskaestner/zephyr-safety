@@ -12,12 +12,22 @@ sys.path.insert(0, os.environ["ZDOCS_CONF_DIR"])
 
 from zdocs_conf import configure
 
+# tla_domain is a downstream extension (see _extensions/README.rst): appended
+# after zdocs_conf, never before, so it cannot shadow an engine module. This
+# document has no TLA+ directives: it loads the domain for its roles, which
+# link into the formal design through intersphinx
+# (:external+formal:tla:def:`KSem!Give`).
+sys.path.append(os.environ["SAFETY_EXTENSIONS_DIR"])
+
 configure(
     globals(),
     doc_dir=Path(__file__).resolve().parent,
     project="Formal Verification Report",
     author="Zephyr Project Contributors",
     copyright_holder="Zephyr Project Contributors",
+    extensions=[
+        "tla_domain",
+    ],
 )
 
 # The Safety Committee document is left out of a build without its sources

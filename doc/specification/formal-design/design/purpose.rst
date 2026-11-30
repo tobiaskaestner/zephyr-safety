@@ -20,7 +20,7 @@ jobs:
   the unit test board and on the real kernel.
 - **The contract of the scheduler fakes.** The unit tests replace the
   scheduler with fakes. The scheduler contract of this model (the module
-  ``Scheduler`` below) is the contract that a reference fake implements and that contract tests
+  :tla:mod:`Scheduler` below) is the contract that a reference fake implements and that contract tests
   check against the real ``kernel/sched.c``.
 
 The model does not prove the C code. It proves properties of the model.

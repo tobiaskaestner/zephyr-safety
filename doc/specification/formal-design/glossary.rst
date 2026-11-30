@@ -105,7 +105,7 @@ Refinement tree
 Fine module
    A module at fine grain in a refinement tree. Name ``<Module>_<Reason>``,
    for example ``Scheduler_SmpLocks`` (D14). Its fairness conditions are
-   weak fairness on its own exit steps and on ``PendSV``, with its own
+   weak fairness on its own exit steps and on :tla:def:`PendSV <Scheduler!PendSV>`, with its own
    variables as the subscript (D30).
 
 Abstracts
@@ -146,7 +146,7 @@ Assumption of use (AoU)
    safety manual. Id ``AoU-<n>`` (D26). A rule of the client is a guard in
    a client module, a rule of the product is an ``ASSUME`` or a constant.
    In a kernel module it is never a guard: the module keeps the most
-   general ``Next``, and a detector shows the misuse (D9). An assumption
+   general :tla:def:`Next <KSem!Next>`, and a detector shows the misuse (D9). An assumption
    of use can have a parameter, for example ``H`` in ``AoU-H``, the
    longest time in ticks for which a client holds the interrupt lock
    (D29, D33).
@@ -179,7 +179,7 @@ Model-check module and configuration
    bounds, and its properties.
 
 Selector
-   A constant of the model-check module in a guard of its ``Next`` that
+   A constant of the model-check module in a guard of its :tla:def:`Next <KSem!Next>` that
    removes one environment action, for example ``MCJoin``. It defines a
    smaller but complete specification, so liveness properties are
    allowed. A liveness result under a selector is evidence only for a
@@ -206,7 +206,7 @@ Vacuity probe
    and it is not evidence (D1, D21).
 
 Model mutant
-   The ``Next`` of a module with one action replaced. It shows that a
+   The :tla:def:`Next <KSem!Next>` of a module with one action replaced. It shows that a
    property can fail.
 
 Sensitivity run
@@ -254,7 +254,7 @@ Fake, shadow header
 
 Reference fake
    A C implementation of a contract module, step action by step action:
-   ``sched_ref.c`` implements ``Scheduler``. A contract test that passes on
+   ``sched_ref.c`` implements :tla:mod:`Scheduler`. A contract test that passes on
    it and fails on the real code is a candidate finding (D11).
 
 Contract test
@@ -263,7 +263,7 @@ Contract test
 
 Trace check
    A check that a recorded run of the real code is a behavior of a module
-   (``verification/trace/``). For ``KSem``, its evidence scope is the counts below 2^31.
+   (``verification/trace/``). For :tla:mod:`KSem`, its evidence scope is the counts below 2^31.
    CBMC covers the larger values (D23).
 
 Board app

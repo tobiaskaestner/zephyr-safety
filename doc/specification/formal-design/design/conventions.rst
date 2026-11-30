@@ -9,7 +9,7 @@ Names
    An action that models a C function has the name of the function
    without the prefix (``Give`` for ``z_impl_k_sem_give()``) and the tag
    ``@c-function``. Properties have a name that states the rule
-   (``NoWaitWhileAvailable``).
+   (:tla:def:`NoWaitWhileAvailable <KSem!NoWaitWhileAvailable>`).
 
 Comments
    The comment block directly before a top-level definition is its
@@ -34,7 +34,7 @@ Comments
    ``@kind`` is one of:
 
    - ``action``: a step of the system, usually the model of a C function
-     (with ``@c-function``). It is part of ``Next``.
+     (with ``@c-function``). It is part of :tla:def:`Next <KSem!Next>`.
    - ``action-property``: a rule for each step (``[][A]_v``). TLC checks
      it as a ``PROPERTY`` and reports "Action property ... is violated".
    - ``invariant``, ``liveness``, ``probe``: the other properties.
@@ -59,12 +59,12 @@ Comments
    :doc:`/design/kconfig`). The doc extension shows it and sets the need field
    ``tla_kconfig``. A tag line can name more than one option.
 
-   ``@assumption`` marks an item of an assumption module (``CortexM``):
+   ``@assumption`` marks an item of an assumption module (:tla:mod:`CortexM`):
    the code location or the document that the item rests on, and a short
    reason in parentheses. One location on each line.
 
 TLC and nested instances
-   ``UNCHANGED PF!platVars``, where ``platVars`` is a tuple of the
+   ``UNCHANGED PF!platVars``, where :tla:def:`platVars <CortexM!platVars>` is a tuple of the
    variables of an instance of an instance, fails in TLC with "the
    identifier ... is either undefined or not an operator". Name the
    variables (``UNCHANGED <<irqNest, pendsv>>``). An operator of the
@@ -113,10 +113,10 @@ Example tests (decided on 2026-10-26)
 
    The models and the tests check different things. An invariant checks a
    rule in each reachable state. A test fixes single values that a rule
-   alone does not fix. Example: ``Before`` with the wrong direction of the
+   alone does not fix. Example: :tla:def:`Before <WaitQueue!Before>` with the wrong direction of the
    priority is still a total order. ``MCWaitQueue`` passes with this
    defect, and ``MCWaitQueueTest`` fails ("prio: Best", got ``t1``, want
-   ``t2``). ``Scheduler!Choices`` with a reversed tie rule passes
+   ``t2``). :tla:def:`Scheduler!Choices` with a reversed tie rule passes
    ``MCScheduler`` and fails ``MCSchedulerTest`` ("up: current wins a tie").
 
    The tests are invariants of a spec with one state (``Init == unused =

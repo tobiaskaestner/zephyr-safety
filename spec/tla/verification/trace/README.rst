@@ -116,7 +116,7 @@ Each line is one JSON object. The field ``ev`` gives its kind. A thread is
        ``count``, ``limit`` if the object has a value
      - The end of an API call.
    * - ``env``
-     - ``op`` (``ThreadTimeout``, ``Abort``), ``thread``
+     - ``op`` (:external+formal:tla:def:`ThreadTimeout <Scheduler!ThreadTimeout>`, :external+formal:tla:def:`Abort <Scheduler!Abort>`), ``thread``
      - A step of the environment that the reference fake runs.
    * - ``panic``
      - ``cause``

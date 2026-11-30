@@ -31,12 +31,12 @@ Each finding gets a class: defect, intended but undocumented, accepted
 deviation, or open.
 
 The pilot is ``kernel/Scheduler`` (finding P7, 2026-10-28). The properties of
-its property part are ``PreemptibleRunsHighest`` (ZEP-SRS-2-9, 2-12),
-``SwitchSelectsHighest`` (2-12), ``TieGoesToLongestReady`` (2-13) and
-``CoopKeepsCpu`` (2-14). The configurations ``p7_*`` and ``coop_rule`` of
+its property part are :tla:def:`PreemptibleRunsHighest <Scheduler!PreemptibleRunsHighest>` (ZEP-SRS-2-9, 2-12),
+:tla:def:`SwitchSelectsHighest <Scheduler!SwitchSelectsHighest>` (2-12), :tla:def:`TieGoesToLongestReady <Scheduler!TieGoesToLongestReady>` (2-13) and
+:tla:def:`CoopKeepsCpu <Scheduler!CoopKeepsCpu>` (2-14). The configurations ``p7_*`` and ``coop_rule`` of
 ``verification/mc/kernel/scheduler/MCScheduler`` check them. The last two
-properties fail as expected. Round A of ``CortexM`` (2026-10-29) added
-``UnlockPreempts`` (2-9, finding P2-w, configurations ``p2_window*``),
-``BlockedLosesCpu`` (2-12, 2-14, candidate finding SW-1, configuration
-``gap_coop_pendsv``) and the assumption of use ``NoSwitchWhileLocked``. The
+properties fail as expected. Round A of :tla:mod:`CortexM` (2026-10-29) added
+:tla:def:`UnlockPreempts <Scheduler!UnlockPreempts>` (2-9, finding P2-w, configurations ``p2_window*``),
+:tla:def:`BlockedLosesCpu <Scheduler!BlockedLosesCpu>` (2-12, 2-14, candidate finding SW-1, configuration
+``gap_coop_pendsv``) and the assumption of use :tla:def:`NoSwitchWhileLocked <Scheduler!NoSwitchWhileLocked>`. The
 configurations with the suffix ``_pendsv`` check the variant ``arch_swap()``.

@@ -22,12 +22,12 @@ application code.
        ``irq_lock()`` calls of the thread that runs) and a pending PendSV
        (``pendsv[c]``, ``arch_swap()`` only). At coarse grain an ISR is one
        step, so "in an ISR" is the kind of the actor, not a variable
-       (``CortexM``).
+       (:tla:mod:`CortexM`).
      - Registers, caches, the memory model, the in-ISR state as a
        variable and the ISR nesting (fine grain).
    * - Interrupt and ISR
      - An ISR is an actor that runs on a CPU while that CPU has interrupts
-       unlocked (``CortexM!IrqCanRun``). It is not preempted by a thread.
+       unlocked (:tla:def:`CortexM!IrqCanRun`). It is not preempted by a thread.
        It calls only non-blocking operations. A pend from an ISR sets
        ``panic``, as ``z_pend_curr()`` does (``kernel/sched.c``). At first,
        at most one ISR runs on each CPU (no nesting). The exit of an ISR is
@@ -38,7 +38,7 @@ application code.
      - Two variants (``CortexM!UseSwitch``, ``CONFIG_USE_SWITCH``). With
        ``CONFIG_USE_SWITCH`` the selection is in the step of the
        reschedule point. With ``arch_swap()`` the step sets PendSV pending,
-       and the step ``PendSV`` selects later. ISRs can run in the gap. On
+       and the step :tla:def:`PendSV <Scheduler!PendSV>` selects later. ISRs can run in the gap. On
        one CPU both variants switch to the cache ``_kernel.ready_q.cache``.
      - The register save and restore, the FPU, the stack switch.
    * - Thread
