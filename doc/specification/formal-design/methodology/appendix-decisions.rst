@@ -1,5 +1,5 @@
-Appendix: decisions on the questions of the method review
-#########################################################
+Appendix: decisions
+###################
 
 .. note::
 
@@ -8,15 +8,133 @@ Appendix: decisions on the questions of the method review
    of the methodology lists the changes of the specs, the tools and the
    tests that are still to do.
 
-Source of rounds 1 to 4: the method review (workspace notes), section 6 and recommendations 3 to
-10, and its patch notes (workspace notes). Source of round 5: the second method review and the
-reading of it by the user (both workspace notes). This chapter records the decisions of the user
-and what each one changes. Draft 4 of the chapter :doc:`/methodology/index` applies the text
-changes. A decision of round 5 that changes an earlier decision has a note in that earlier
-decision.
+This appendix records the decisions of the user on the formal specification, oldest first:
 
-In this chapter, "the architecture" and "architecture section" refer to the chapter
+- The library (2026-10-21): the design decisions of the TLA+ library.
+- The reading of 2026-10-29: the reading of draft 3 of the methodology (until draft 4 its
+  section 14).
+- Rounds 1 to 5 (2026-10-30 to 2026-11-01): the decisions D1 to D38 on the method reviews. Source
+  of rounds 1 to 4: the method review (workspace notes), section 6 and recommendations 3 to 10,
+  and its patch notes (workspace notes). Source of round 5: the second method review and the
+  reading of it by the user (both workspace notes). Draft 4 of the chapter
+  :doc:`/methodology/index` applies the text changes. A decision of round 5 that changes an
+  earlier decision has a note in that earlier decision.
+
+In this appendix, "the architecture" and "architecture section" refer to the chapter
 :doc:`/methodology/index`, not to the Architecture document.
+
+The library (2026-10-21)
+------------------------
+
+All decisions are of 2026-10-21. The background is in the workspace notes
+``claude/kernel-unit/roadmap.md`` and
+``claude/kernel-unit/tla/waitable-boundaries.md`` (the paper check of the
+module boundaries against eight kernel objects).
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Topic
+     - Decision
+   * - Language
+     - Plain TLA+ for all library and object modules. PlusCal only as an
+       option for scenario models (one process for each test thread).
+   * - Location
+     - ``spec/tla`` of the safety repository. The specs are a deliverable under review, like the
+       code.
+   * - CPUs
+     - Explicit. The constant ``CPUS`` is a set. One CPU is the default
+       (uniprocessor). The same modules serve SMP.
+   * - Contract and template
+     - ``Scheduler`` is the contract module of the scheduler API that the
+       objects call. ``Waitable`` is the template module that the objects
+       instantiate. Both are review items.
+   * - Wait queue
+     - A set with stamps, not a sequence. The order is a definition
+       (``Before``). Stamps are normalized after each step. A derived
+       ordered view serves traces and tests.
+   * - Time
+     - No clock. A finite timeout is an environment event. The cost of a
+       timeout insertion is a step counter.
+   * - Tools
+     - TLC from ``tla2tools.jar`` v1.8.0 (pre-release, rev ``d2e1472``),
+       pinned by hash (see :external+formalreport:ref:`tla-running-tlc`).
+       The style stays readable for Apalache (see :doc:`/design/apalache`).
+   * - Method
+     - Two parts in each spec (2026-10-28, see :doc:`/design/parts`): the operators follow the code, the properties come from
+       the requirements and the documentation (``@source``).
+
+The reading of 2026-10-29
+-------------------------
+
+The reading of draft 3 of the methodology on 2026-10-29. A section number in this part
+is a section of the methodology. Where a later decision changes an item, the item names
+it.
+
+Accepted during the reading of 2026-10-29:
+
+- The guiding principle with "kernel function in scope", the list of functions without a
+  definition, and the rule query / step action (sections 6, 9.3).
+- Candidate finding and triage (section 8). One description for each kind of test (9.2).
+- Refinement trees with leaves, "more abstract / more concrete" only inside a tree, "higher /
+  lower" only for components. "Representation" for the data axis. Each leaf shows one aspect of
+  the code. The exception "fine uses fine" (5.2).
+- One table for each kind of piece. The organization words leave the method (section 11).
+- "Module" means one ``.tla`` file (section 3).
+- No rank number. Five ordered layers with the client layer on top. "Client" only for applications
+  (section 2). The fourth layer is the "kernel API" layer.
+- "Uses" at two levels with the matching rule, at most one contract module for each component.
+  "Provides / requires" leave the method (5.1, for now).
+- Parts in each module, world and grain assumptions, condition of use for the client or the
+  product, detector, probes in the model-check module (section 6, 9.1). "Condition of use" is now
+  "assumption of use" (D26). A guard of the client is only in a client module (D9, D27).
+- The role names parameter, variable, query, helper, step action, sub-action and environment
+  action. The defining module gives the role (section 6, for now).
+- Each module defines ``Init``, ``Next`` and ``Spec`` with the most general environment. The model-check
+  module only sets constants and bounds, and adds probes. Model mutants go into a mutant module
+  (sections 3, 6, 9.1). The model-check module also has selectors, and it instantiates the client
+  module (D10, D27).
+- Tests on the real code: test double, fake, shadow header and reference fake defined in 9.2. A
+  fake contains world assumptions and cannot check them. Only four kinds of module define a
+  next-state relation (9.2).
+- The guiding principle in the defined words, "satisfies", the evidence scope of a result, the
+  test for the grain assumption, and the dependency of evidence on the used components (3, 9.3).
+- Identifiers: the prefix table of section 10, with ``WA-`` and ``CU-``. Findings keep their old names
+  after ``F-``. Readings get letters. Changed: each finding keeps its id without ``F-``, and
+  ``AoU-`` replaces ``CU-`` (D13, D26).
+- Kconfig categories with names, "fault model" in place of "check". Configuration only for TLC,
+  scenario only for twister, product for one set of Kconfig values (section 7).
+- Findings: a divergence between the code and a requirement, or between two requirements. A
+  candidate finding comes from a counterexample of a property or of a refinement. Four classes,
+  and "open" for a finding without a class (section 8).
+- Model checking: one record of expected results (``verification/mc/expected.txt``, since 2026-11-06 the files
+  ``mc.yaml`` below ``verification/mc/``), refinement checks
+  named by the more concrete module, mutant modules, example test modules are not model-check
+  modules (section 9.1).
+
+Open:
+
+1. The property part stays in the contract module (section 6). A separate file is necessary only if
+   a module more abstract than the contract module ever exists. Decided: D17, D25 (folder
+   ``abstract/``).
+2. Grain: name ``<Module>_<Reason>``, tag ``@grain fine``, and each edge of a tree with a reason.
+   Decided: D14, D24 (the tag in the module header).
+3. The behavior invariants in the behavior part, and the ``@source`` rule (section 6).
+4. Component (for "contract group"), unit, caller.
+5. Template module for ``Waitable``. "Layer A" and "layer B" leave the method. Submodule for a part
+   of a contract module.
+6. Where it goes: a page "Architecture of the formal specification" in the architecture document
+   (next to ``formal-model.rst``), and the glossary in ``spec/tla/README.rst``. The roadmap refers to
+   it and uses only these words. Done differently: the methodology is a chapter of this document,
+   and the glossary is ``spec/tla/GLOSSARY.rst`` (since 2026-11-06 the chapter :doc:`/glossary`).
+
+Held back (2026-10-30):
+
+- Where the list of kernel functions without a definition is kept. Proposal: a tag
+  ``@c-none <function>: <reason>`` in the contract module.
+- How a property names its reading. Proposal: a tag ``@reading RD-...`` next to ``@source``.
+  Decided: D8 (section 4).
 
 Round 1 (2026-10-30): scope of the safety case
 ----------------------------------------------
@@ -179,7 +297,7 @@ from D6.
 
 Effects:
 
-- The ``@reading`` tag, held back in the reading of the architecture (section 14), is now necessary.
+- The ``@reading`` tag, held back in the reading of 2026-10-29 (above), is now necessary.
   It goes into the next draft and into the doc extension, with the generated page.
 - The page is the place where an assessor sees what a UID means for the model (review 3.1).
 

@@ -107,8 +107,8 @@ The roles of the property part:
      - see above, for example ``NoUndefined``
 
 A kernel function in scope that becomes no definition (for example bookkeeping that no property can
-see) is listed with its reason. Drift detection then also sees it. Section 14 holds
-back the decision where the list is kept.
+see) is listed with its reason. Drift detection then also sees it. The reading of 2026-10-29
+(appendix :doc:`appendix-decisions`) holds back the decision where the list is kept.
 
 Tag rule (proposal): each property and each behavior invariant has exactly one ``@source``. Its value
 gives the role: ``@source ZEP-SRS-...`` or ``@source doc:...`` (requirement property), ``@source code`` (behavior invariant). An assumption of use carries its id ``AoU-<n>``. The form of that tag is not decided yet. A script generates the predicate of the open form from these ids (section 9.5). The doc extension shows the role.

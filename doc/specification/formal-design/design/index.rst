@@ -6,12 +6,12 @@ The design of the library
 #########################
 
 The design note of the TLA+ library in ``spec/tla`` of the safety
-repository: the purpose of the model, the decisions of 2026-10-21, the
-entities, the module structure, the grain, the style for Apalache, the two
+repository: the purpose of the model, the entities, the module structure, the grain, the style for Apalache, the two
 parts of a spec, the conventions, the Kconfig rules and the open points. The
 design of the modules of one folder is on the page of that folder, next to
 the modules (:doc:`/README`). Until 2026-11-06 this text was the file
-``spec/tla/README.rst``.
+``spec/tla/README.rst``. The decisions of 2026-10-21 on the library are in the appendix
+:doc:`/methodology/appendix-decisions`.
 
 Status: design note of 2026-10-21 (roadmap step 2.0). ``kernel/WaitQueue``,
 ``kernel/Timeout``, ``arch/arm/CortexM`` (until 2026-11-06 ``lib/Platform``)
@@ -42,7 +42,6 @@ The k_sem proof of concept of the workspace notes
    :maxdepth: 2
 
    purpose
-   decisions
    entities
    module-structure
    grain
