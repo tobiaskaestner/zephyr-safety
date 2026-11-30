@@ -1,5 +1,5 @@
-Decisions on the questions of the method review
-###############################################
+Appendix: decisions on the questions of the method review
+#########################################################
 
 .. note::
 
@@ -685,7 +685,7 @@ marker "(changed by Dn)". Also:
 
 - D6: the chapter :external+formalreport:doc:`counterexample-diagrams` writes "candidate finding" and the class. It does
   not write that a requirement "is violated".
-- The chapter :doc:`formal-model` shows the object modules (``spec/tla/objects``, today ``KSem``).
+- The chapter :doc:`/formal-model` shows the object modules (``spec/tla/objects``, today ``KSem``).
 - D11: the header of ``sched_ref.c`` states the decision now. The version pin waits (D37).
 - D13: section 10 of draft 4 has the new ``F-`` row. The rename ``OC-1`` and the unit prefixes in
   the tests are still to do.

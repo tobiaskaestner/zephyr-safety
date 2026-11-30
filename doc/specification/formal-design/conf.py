@@ -51,7 +51,7 @@ external_content_contents += [(tla_spec_dir, "README.rst")] + [
     (tla_spec_dir, f"{folder}/**/README.rst") for folder in ("kernel", "arch", "lib")
 ]
 
-# The zdocs card for the model properties: the needtable of formal-model.rst
+# The zdocs card for the model properties: the needtable of properties.rst
 # shows their fields, so the card shows only the text and the links.
 needs_layouts = {"zdocs_prop": need_layout(fields=[])}
 needs_default_layout = "zdocs_prop"

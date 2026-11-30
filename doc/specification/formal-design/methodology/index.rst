@@ -4,7 +4,7 @@ Methodology
 .. note::
 
    This is draft 4 of the methodology (2026-10-31). It applies the
-   decisions D1 to D37 of the chapter :doc:`/decisions` to the text.
+   decisions D1 to D37 (appendix :doc:`appendix-decisions`) to the text.
    Section 15 lists the changes of the specs, the tools and the tests that
    are still to do.
 
@@ -13,8 +13,8 @@ This chapter is the architecture of the formal specification, draft 4 of
 specification, their relations and the evidence. Its sections keep their
 numbers, because the text refers to them by number.
 
-Status: the user decided the questions of draft 3 and of two method reviews (chapter
-:doc:`/decisions`). The specs do not follow all of this text yet. Inputs: the term inventory
+Status: the user decided the questions of draft 3 and of two method reviews (appendix
+:doc:`appendix-decisions`). The specs do not follow all of this text yet. Inputs: the term inventory
 (workspace notes, references such as TR:481 point into it), the unit map and the module map (both
 in the workspace notes).
 
@@ -40,3 +40,4 @@ that place. Section 11 collects the dimensions of the method in a summary. It de
    14-decisions
    15-work-after-the-decisions
    appendix-history
+   appendix-decisions
