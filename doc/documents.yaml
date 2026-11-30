@@ -178,6 +178,19 @@ documents:
     symbol_needs:
       doxygen_source: dox-zephyr-safety-api
 
+  # The Kconfig options of Zephyr and of the modules of the workspace: one
+  # search page with each option (zephyr.kconfig with the Kconfig database), as
+  # the bridle project builds its Kconfig document. The other documents load
+  # zephyr.kconfig without the database and resolve :kconfig:option: through
+  # intersphinx against this document.
+  kconfig:
+    title: "Kconfig Reference"
+    kind: sphinx
+    group: reference
+    prefix: kconfig
+    doc_dir: specification/kconfig
+    builders: [html]
+
   # A doxygen document's id is taken verbatim as its target name and deploy
   # path — the `dox-` prefix is ours, not the engine's. The sources live under
   # dox/, hence the doc_dir on each.
