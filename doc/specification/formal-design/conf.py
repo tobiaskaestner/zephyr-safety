@@ -42,14 +42,23 @@ tla_source_root = str(tla_spec_dir.parents[1])
 
 # The page of each folder of the library is its README.rst, in the tree of
 # the spec (as Zephyr collects the documentation of its boards and samples).
-# external_content copies spec/tla/README.rst and each README.rst of the
-# folders of the model to the same path in the source tree of the document.
-# formal-model.rst lists spec/tla/README.rst, and each page lists the pages of
-# its folders. The pages of verification/ are in the Formal Verification
+# external_content copies spec/tla/README.rst, each README.rst of the
+# folders of the model and the pages of the modules (<folder>/doc/<Module>.rst)
+# to the same path in the source tree of the document. formal-model.rst lists
+# spec/tla/README.rst, and each page lists the pages of its folders and
+# modules. The pages of verification/ are in the Formal Verification
 # Report.
 external_content_contents += [(tla_spec_dir, "README.rst")] + [
-    (tla_spec_dir, f"{folder}/**/README.rst") for folder in ("kernel", "arch", "lib")
+    (tla_spec_dir, f"{folder}/**/*.rst") for folder in ("kernel", "arch", "lib")
 ]
+
+# The pages of the modules are four levels below the start page, and their
+# sections (also the sections of the .tla files) below that: the sidebar
+# shows all levels of the current page (zdocs default: 3).
+html_theme_options = {**html_theme_options, "navigation_depth": -1}
+# The table of contents (sidebar, "On this page") lists the sections, not
+# each TLA+ definition: a module has up to 90 of them.
+toc_object_entries = False
 
 # The zdocs card for the model properties: the needtable of properties.rst
 # shows their fields, so the card shows only the text and the links.
