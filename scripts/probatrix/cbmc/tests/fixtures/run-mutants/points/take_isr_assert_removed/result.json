@@ -1,0 +1,12 @@
+{
+  "configs": 8,
+  "differences": {},
+  "exit": 0,
+  "expected": "survived",
+  "fn": "take",
+  "killed_in": 0,
+  "mutant": "take_isr_assert_removed",
+  "point": "take_isr_assert_removed",
+  "seconds": 1.7,
+  "verdict": "survived"
+}

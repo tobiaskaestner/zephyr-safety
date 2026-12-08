@@ -67,6 +67,7 @@ def test_the_groups_have_one_run_for_each_root():
 
 def test_the_unit_list_has_each_scenario_of_the_testcase_yaml_once():
     tests = yaml.safe_load((REPO / "tests/kernel/unit/sem/testcase.yaml").read_text())["tests"]
+    # the CBMC scenarios are build only: the cbmc kind runs them (validation/formal/kernel-cbmc)
     scenarios = [n for n, t in tests.items() if not t.get("build_only")]
     got = lists.read_tests(LISTS / "ex-sem-unit" / "tests.txt")
     assert [t.scenario for t in got] == scenarios

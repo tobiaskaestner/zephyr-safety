@@ -1,0 +1,63 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The keys and types of experiment.yaml of the kind cbmc (JSON Schema 2020-12, in YAML).
+# One experiment is one list file: each line of the list is a point, a CBMC run of the harness or of a
+# mutant. The rules between the keys (the list and the probes inside a subject path, probes only for
+# the mode reach) are in cbmc/kind.py (the design lint).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: cbmc/experiment.schema.yaml
+title: experiment.yaml
+type: object
+additionalProperties: false
+required: [name, mode, list, subject, tools, trees]
+properties:
+  name: {$ref: "common.schema.yaml#/$defs/name"}
+  kind:
+    description: the name of the kind of study (core/kinds.py); the nearest design file that names one wins
+    type: string
+  renamed_from:
+    description: the earlier names of the experiment (runs and refs with these names stay valid)
+    oneOf:
+      - {$ref: "common.schema.yaml#/$defs/name"}
+      - {type: array, items: {$ref: "common.schema.yaml#/$defs/name"}, minItems: 1}
+  mode:
+    description: >
+      step: CBMC on the harness in each configuration of the list; the set of the failed properties must
+      be the expected set. reach: the same with the vacuity probes (-DKSEM_REACH); the probes of the
+      configuration must fail (be reached) and no other one. mutants: each line of the list is a code
+      mutant; its verdict is killed, survived or not-applicable.
+    enum: [step, reach, mutants]
+  list:
+    description: >
+      the list file, a path below the root of the repository; one line is one point
+      (configs.txt for step and reach, mutants.txt for mutants)
+    type: string
+    minLength: 1
+  probes:
+    description: the list file of the probes of each configuration (reach.txt); the mode reach only
+    type: string
+    minLength: 1
+  trees:
+    description: >
+      the pinned trees (validation/trees/<name>.yml) that the experiment can run on. A run is for one
+      of them (run.py --tree). The first one is the tree of the design.
+    type: array
+    items: {$ref: "common.schema.yaml#/$defs/tree"}
+    minItems: 1
+    uniqueItems: true
+  subject:
+    description: >
+      the paths (files or folders) whose content the results depend on: the harness, the predicate,
+      the CMake files of the build that runs CBMC and the lists. A run counts for the experiment only if their git trees are the trees of
+      the run. The tree of the Zephyr source is not here: the run records its commit and the blob of
+      kernel/sem.c.
+    $ref: "common.schema.yaml#/$defs/paths"
+    minItems: 1
+  tools:
+    description: the paths of the tools that make the result (the run tool, the mutant tool)
+    $ref: "common.schema.yaml#/$defs/paths"
+    minItems: 1
+  acceptance:
+    type: array
+    items: {$ref: "common.schema.yaml#/$defs/check"}

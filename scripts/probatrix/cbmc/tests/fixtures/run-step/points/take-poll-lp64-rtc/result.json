@@ -1,0 +1,7 @@
+{
+  "exit": 0,
+  "expected_failed": [],
+  "expected_probes": [],
+  "point": "take-poll-lp64-rtc",
+  "seconds": 0.2
+}

@@ -1,0 +1,50 @@
+{
+  "experiment": "sem-step",
+  "finished": "2026-11-01T11:19:03.017235+00:00",
+  "format": "cbmc-job/1",
+  "mode": "step",
+  "only": true,
+  "points": [
+    {
+      "axes": {
+        "fn": "give",
+        "model": "lp64",
+        "poll": "poll",
+        "rtc": "rtc"
+      },
+      "id": "give-poll-lp64-rtc"
+    },
+    {
+      "axes": {
+        "fn": "give",
+        "model": "lp64",
+        "poll": "poll",
+        "rtc": "nortc"
+      },
+      "id": "give-poll-lp64-nortc"
+    },
+    {
+      "axes": {
+        "fn": "take",
+        "model": "lp64",
+        "poll": "poll",
+        "rtc": "rtc"
+      },
+      "id": "take-poll-lp64-rtc"
+    }
+  ],
+  "repo": {
+    "dirty": false,
+    "rev": "2be8126a5d6366244a19c8b3660998665a506ae2"
+  },
+  "started": "2026-11-01T11:18:54.601624+00:00",
+  "status": "complete",
+  "tree": {
+    "dirty": false,
+    "local": false,
+    "name": "ws-safety-770fdef",
+    "path": "/tmp/claude-1000/-wrk-z-ws-safety/f7ea1e7a-a55d-4ddd-856c-138f9fbfca22/scratchpad/lab/trees/ws-safety-770fdef/zephyr",
+    "pin": "770fdef15673c1f2d04a27ca0b750f75a6bec3da",
+    "rev": "770fdef15673c1f2d04a27ca0b750f75a6bec3da"
+  }
+}

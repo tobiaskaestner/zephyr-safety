@@ -1,0 +1,38 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The code mutants of kernel/sem.c against the harness. One point for each line of mutants.txt. The edits of the
+# mutants are text patterns of kernel/sem.c. They match the sem.c of Zephyr v4.5.0 (the first tree, the tree of
+# the design), of ws-up (equal to v4.5.0) and of the older 770fdef1567 (the lock expression is a token, see
+# mutants.py). On another sem.c a mutant is not-applicable. See ex-sem-step for the keys.
+
+name: sem-mutants
+mode: mutants
+list: tests/kernel/unit/sem/cbmc/mutants.txt
+trees:
+  - zephyr-v4.5.0
+  - ws-safety-770fdef
+  - ws-up
+subject:
+  - tests/kernel/unit/sem/cbmc/ksem_harness.c
+  - tests/kernel/unit/sem/cbmc/review.yaml
+  - spec/tla/kernel/KSem.tla
+  - spec/tla/kernel/Waitable.tla
+  - spec/tla/kernel/Scheduler.tla
+  - cmake/modules/kernel_unit.cmake
+  - cmake/util/kernel_unit_cbmc_run.cmake
+  - tests/kernel/unit/common/cbmc_goto_cc.sh
+  - tests/kernel/unit/common/check_cbmc_flags.py
+  - tests/kernel/unit/sem/cbmc/configs.txt
+  - tests/kernel/unit/common/include
+  - tests/kernel/unit/common/Kconfig
+  - tests/kernel/unit/sem/CMakeLists.txt
+  - tests/kernel/unit/sem/Kconfig
+  - tests/kernel/unit/sem/prj.conf
+  - tests/kernel/unit/sem/testcase.yaml
+  - tests/kernel/unit/sem/cbmc/mutants.txt
+  - tests/kernel/unit/sem/cbmc/mutants.py
+tools:
+  - scripts/probatrix/cbmc/run.py
+  - scripts/probatrix/cbmc/adapter.py
+  - scripts/probatrix/cbmc/review.py

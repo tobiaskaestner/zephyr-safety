@@ -16,13 +16,13 @@ and keeps the results.
    validation/
      trees/       the pinned Zephyr trees (one west manifest for each tree)
      testing/     kind twister: the unit tests and the Zephyr tests
-     formal/      kind tlaplus (kernel-spec)
+     formal/      kind tlaplus (kernel-spec) and kind cbmc (kernel-cbmc)
      empirical/   kind latbench: the latency benchmarks
 
 The consistency check of k_sem
 ******************************
 
-The relations of k_sem (requirements, model, code, tests) have three studies.
+The relations of k_sem (requirements, model, code, tests) have four studies.
 Together they give a pass or a fail for each relation:
 
 .. list-table::
@@ -47,6 +47,11 @@ Together they give a pass or a fail for each relation:
      - ``ex-trace-ksem``
      - the code is a behavior of the model (trace check of the recorded
        unit test traces)
+   * - ``formal/kernel-cbmc/st-sem``
+     - cbmc
+     - ``ex-sem-step``, ``ex-sem-reach``, ``ex-sem-mutants``
+     - each call of give and take is one step of the model, for all inputs
+       (CBMC)
 
 The findings and their decisions are in the consistency record of k_sem
 (today in the notes of the workspace, later a page of the formal design
@@ -68,6 +73,11 @@ folder ``safety/``. ``TREE`` is the design tree (today ``zephyr-v4.5.0``).
    - Kconfig coverage of the model configurations:
      ``python3 scripts/tla/kconfig_coverage.py`` (needs the Python of the
      doc build). Exit 0: no gap.
+   - The CBMC review rule (decision D38):
+     ``python3 scripts/probatrix/study.py cbmc review-hashes --check``.
+     If it says "not reviewed", a person must review the predicate first
+     (``tests/kernel/unit/sem/cbmc/review.yaml``, how to add an entry). Without
+     a review, the CBMC runs of step 7 run, but they are not evidence.
 
 3. **Record the traces again if the code or the harness changed.** The
    traces in ``spec/tla/verification/trace/ksem/`` are recorded from the trace scenarios of
@@ -98,18 +108,25 @@ folder ``safety/``. ``TREE`` is the design tree (today ``zephyr-v4.5.0``).
       python3 safety/scripts/probatrix/study.py tlaplus campaign run \
           safety/validation/formal/kernel-spec/st-code-conformance/ex-trace-ksem
 
-7. **Read the verdicts.**
+7. **Run CBMC.**
+
+   .. code-block:: console
+
+      python3 safety/scripts/probatrix/study.py cbmc campaign run \
+          safety/validation/formal/kernel-cbmc/st-sem --tree TREE
+
+8. **Read the verdicts.**
 
    .. code-block:: console
 
       python3 safety/scripts/probatrix/study.py analysis show results
 
    Each study gives its hypotheses as *confirmed*, *wrong* or *open*. The
-   check passes when all three k_sem studies have only confirmed hypotheses.
+   check passes when all four k_sem studies have only confirmed hypotheses.
    ``--details`` gives each check, ``--explain ID`` the reason of one result.
 
-8. **Run the same campaigns on a second tree for the drift (optional).**
-   Step 5 with ``--tree ws-up`` (upstream main). A result that differs
+9. **Run the same campaigns on a second tree for the drift (optional).**
+   Steps 5 and 7 with ``--tree ws-up`` (upstream main). A result that differs
    from the design tree is a drift, not a failed check: write it into the
    consistency record, with the commits that cause it.
 
@@ -122,7 +139,8 @@ How to read a result that is not confirmed
   tool files (the lists ``subject`` and ``tools`` of ``experiment.yaml``) are
   equal to the files at the current commit. A change of one of these files
   (also of a comment) makes the older runs historical. Run the campaign
-  again (steps 5 and 6).
+  again (steps 5 to 7).
+- **open, CBMC.** No reviewed predicate for the content of the run (step 2).
 - **wrong.** A real failure. Do not change the expectation to make it pass.
   Find the cause (the code, the model, the test or the tool) and record it
   as a finding in the consistency record, with a decision.

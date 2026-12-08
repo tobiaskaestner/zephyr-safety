@@ -1,0 +1,67 @@
+[
+ {
+  "program": "CBMC 6.8.0 (fixture)"
+ },
+ {
+  "result": [
+   {
+    "description": "dereference failure: pointer NULL in pre->waitq_len",
+    "property": "ksem_give_step.pointer_dereference.1",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "dereference failure: pointer invalid in pre->waitq_len",
+    "property": "ksem_give_step.pointer_dereference.2",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "dereference failure: deallocated dynamic object in pre->waitq_len",
+    "property": "ksem_give_step.pointer_dereference.3",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "dereference failure: dead object in pre->waitq_len",
+    "property": "ksem_give_step.pointer_dereference.4",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "dereference failure: pointer outside object bounds in pre->waitq_len",
+    "property": "ksem_give_step.pointer_dereference.5",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "dereference failure: invalid integer address in pre->waitq_len",
+    "property": "ksem_give_step.pointer_dereference.6",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "Give/wake: waitq' = Tail(waitq)",
+    "property": "ksem_give_step.assertion.1",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "Give/wake: UNCHANGED count",
+    "property": "ksem_give_step.assertion.2",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "dereference failure: pointer NULL in post->count",
+    "property": "ksem_give_step.pointer_dereference.7",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "dereference failure: pointer invalid in post->count",
+    "property": "ksem_give_step.pointer_dereference.8",
+    "status": "SUCCESS"
+   },
+   {
+    "description": "arithmetic overflow on unsigned + in sem->count + (sem->count != sem->limit ? 1u : 0u)",
+    "property": "z_impl_k_sem_give.overflow.1",
+    "status": "FAILURE"
+   }
+  ]
+ },
+ {
+  "cProverStatus": "failure"
+ }
+]

@@ -45,6 +45,8 @@ packages = [
     "probatrix.core.tests",
     "probatrix.twister",
     "probatrix.twister.tests",
+    "probatrix.cbmc",
+    "probatrix.cbmc.tests",
     "probatrix.benchmarks",
     "probatrix.benchmarks.studylib",
     "probatrix.benchmarks.tests",
@@ -56,3 +58,5 @@ packages = [
 "probatrix.benchmarks.tests" = ["fixtures/*"]
 "probatrix.twister" = ["schemas/*.schema.yaml"]
 "probatrix.twister.tests" = ["fixtures/*/*", "fixtures/*/*/*", "fixtures/*/*/*/*"]
+"probatrix.cbmc" = ["schemas/*.schema.yaml"]
+"probatrix.cbmc.tests" = ["fixtures/*/*", "fixtures/*/*/*"]

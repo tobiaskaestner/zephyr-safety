@@ -1,0 +1,11 @@
+[ksem_give_step.pointer_dereference.1] line 214 dereference failure: pointer NULL in pre->waitq_len: SUCCESS
+[ksem_give_step.pointer_dereference.2] line 214 dereference failure: pointer invalid in pre->waitq_len: SUCCESS
+[ksem_give_step.pointer_dereference.3] line 214 dereference failure: deallocated dynamic object in pre->waitq_len: SUCCESS
+[ksem_give_step.pointer_dereference.4] line 214 dereference failure: dead object in pre->waitq_len: SUCCESS
+[ksem_give_step.pointer_dereference.5] line 214 dereference failure: pointer outside object bounds in pre->waitq_len: SUCCESS
+[ksem_give_step.pointer_dereference.6] line 214 dereference failure: invalid integer address in pre->waitq_len: SUCCESS
+[ksem_give_step.assertion.1] line 216 Give/wake: waitq' = Tail(waitq): SUCCESS
+[ksem_give_step.assertion.2] line 217 Give/wake: UNCHANGED count: SUCCESS
+[ksem_give_step.pointer_dereference.7] line 217 dereference failure: pointer NULL in post->count: SUCCESS
+[ksem_give_step.pointer_dereference.8] line 217 dereference failure: pointer invalid in post->count: SUCCESS
+VERIFICATION SUCCESSFUL

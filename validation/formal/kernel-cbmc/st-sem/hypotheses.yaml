@@ -1,0 +1,96 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Hypotheses of the study sem. The result of each line of each list is a check that the kind generates
+# (hypotheses sem-step-generated, sem-reach-generated, sem-mutants-generated). The hypotheses below
+# are the claims of the study. A run counts only if it is an evidence run (adapter.py, evidence_reasons):
+# the safety repo is clean at its commit, the tree is at its pin and clean, and the run completed.
+#
+# Keys: see validation/empirical/latencies/st-measurement-validity/st-reproducibility/hypotheses.yaml.
+
+hypotheses:
+  - id: H1
+    type: model
+    statement: >
+      In each of the 16 configurations, the set of properties that CBMC finds false for the original
+      kernel/sem.c is the expected set: none, except the unsigned overflow of sem->count += in the
+      give configurations without the runtime checks.
+    basis: >
+      The predicate abstracts Give and Take of KSem. The overflow is finding 1 of the sem findings:
+      count can be above the limit when the runtime checks are off, and the model wraps too.
+    wrong_if: >
+      A configuration has another failed property. The code does not abstract the model there, or the
+      predicate or the harness is wrong.
+    checks:
+      - id: a
+        experiment: sem-step
+        metric: exit
+        expect: {equals: 0}
+        basis: the adapter sets exit to 0 if exactly the expected properties fail (adapter.py)
+      - id: b
+        experiment: sem-step
+        metric: evidence
+        expect: {equals: true}
+        basis: the evidence rule of the adapter (adapter.py)
+
+  - id: H2
+    type: method
+    statement: >
+      The check is not vacuous: in each configuration, each vacuity probe of the configuration is
+      reached, and no probe that the configuration excludes is reached.
+    basis: >
+      A probe is a property that must fail. If it holds, CBMC never reaches the code path, and a
+      pass of the check on that path means nothing.
+    wrong_if: >
+      A probe holds. The assumptions on the start state or the harness exclude a path that the check
+      claims to cover.
+    checks:
+      - id: a
+        experiment: sem-reach
+        metric: probes_missing
+        expect: {equals: 0}
+        basis: each probe of the configuration fails
+      - id: b
+        experiment: sem-reach
+        metric: probes_extra
+        expect: {equals: 0}
+        basis: no probe that the configuration excludes fails
+      - id: c
+        experiment: sem-reach
+        metric: evidence
+        expect: {equals: true}
+        basis: the evidence rule of the adapter (adapter.py)
+
+  - id: H3
+    type: method
+    statement: >
+      The check finds faults of the code: 25 of the 26 mutants of kernel/sem.c are killed. The
+      mutant that survives, take_isr_assert_removed, is equal to the original in the harness,
+      because the harness has no CONFIG_ASSERT.
+    basis: >
+      A check that no fault can break shows nothing. The mutants are faults of the kind that the
+      unit tests and the trace check of the semaphore also see (lock, key, limit, timeout, result,
+      order of calls).
+    wrong_if: >
+      A mutant other than take_isr_assert_removed survives. The harness or the predicate does not
+      see that fault.
+    checks:
+      - id: a
+        experiment: sem-mutants
+        select: {fn: give}
+        metric: verdict
+        expect: {equals: killed}
+        basis: all give mutants are killed
+      - id: b
+        experiment: sem-mutants
+        select:
+          point: [take_busy_no_unlock, take_ebusy_eagain, take_pend_forever, take_unlock_then_pend,
+                  take_count_dec_outside_lock, take_other_lock, take_pend_other_ticks]
+        metric: verdict
+        expect: {equals: killed}
+        basis: all take mutants are killed, except the one that is equal to the original
+      - id: c
+        experiment: sem-mutants
+        metric: evidence
+        expect: {equals: true}
+        basis: the evidence rule of the adapter (adapter.py)

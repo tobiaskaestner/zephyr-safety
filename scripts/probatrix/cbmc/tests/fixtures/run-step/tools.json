@@ -1,0 +1,15 @@
+{
+  "cbmc": "6.8.0 (ad933aa-dirty)",
+  "goto-cc": "gcc (goto-cc 6.8.0 (ad933aa-dirty)) 16.2.1",
+  "host": {
+    "arch": "aarch64",
+    "node": "Fedora",
+    "system": "Linux-7.2.13-200.fc44.aarch64-aarch64-with-glibc2.43"
+  },
+  "python": "3.12.9",
+  "sdk": {
+    "arm_gcc": "arm-zephyr-eabi-gcc (Zephyr SDK 1.0.1) 14.3.0",
+    "path": "/home/tobi/zephyr-sdk-1.0.1",
+    "version": "1.0.1"
+  }
+}

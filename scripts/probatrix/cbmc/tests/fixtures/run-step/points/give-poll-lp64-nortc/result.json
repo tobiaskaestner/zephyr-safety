@@ -1,0 +1,9 @@
+{
+  "exit": 0,
+  "expected_failed": [
+    "z_impl_k_sem_give.overflow.1"
+  ],
+  "expected_probes": [],
+  "point": "give-poll-lp64-nortc",
+  "seconds": 0.4
+}

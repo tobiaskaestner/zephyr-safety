@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "expected_failed": [],
+  "expected_probes": [
+    "Reach: take available",
+    "Reach: take busy",
+    "Reach: wait forever",
+    "Reach: wait with ticks",
+    "Reach: take at UMax"
+  ],
+  "point": "take-poll-lp64-rtc",
+  "seconds": 0.2
+}

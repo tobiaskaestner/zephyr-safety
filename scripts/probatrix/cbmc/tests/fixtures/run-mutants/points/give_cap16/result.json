@@ -1,0 +1,73 @@
+{
+  "configs": 8,
+  "differences": {
+    "nopoll-ilp32-nortc": {
+      "added": [
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    },
+    "nopoll-ilp32-rtc": {
+      "added": [
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    },
+    "nopoll-lp64-nortc": {
+      "added": [
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    },
+    "nopoll-lp64-rtc": {
+      "added": [
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    },
+    "poll-ilp32-nortc": {
+      "added": [
+        "Give/count: calls[3] = PollCall(o, 2, ready, newCount): res",
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    },
+    "poll-ilp32-rtc": {
+      "added": [
+        "Give/count: calls[3] = PollCall(o, 2, ready, newCount): res",
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    },
+    "poll-lp64-nortc": {
+      "added": [
+        "Give/count: calls[3] = PollCall(o, 2, ready, newCount): res",
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    },
+    "poll-lp64-rtc": {
+      "added": [
+        "Give/count: calls[3] = PollCall(o, 2, ready, newCount): res",
+        "Give/count: count' = newCount",
+        "Give/count: last call = ReleaseCall(IF ready THEN resched ELSE unlock): res"
+      ],
+      "removed": []
+    }
+  },
+  "exit": 0,
+  "expected": "killed",
+  "fn": "give",
+  "killed_in": 8,
+  "mutant": "give_cap16",
+  "point": "give_cap16",
+  "seconds": 2.4,
+  "verdict": "killed"
+}

@@ -1,0 +1,44 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# CBMC on the harness of kernel/sem.c in each of the 16 configurations (a point is one CBMC run of the Zephyr build). One point for each line of configs.txt.
+#
+# trees: the pinned trees that the experiment can run on (run.py --tree). The first tree is the tree of the
+#   design: the lists are made against it. Since 2026-11-01 it is the release v4.5.0, the target of the
+#   consistency work. ws-safety-770fdef (the old base) stays for the history. On ws-up the result can
+#   differ (drift of the code).
+# subject: the files that the result depends on: the harness, the predicate (in common/include), the list, and
+#   the files of the Zephyr build that runs CBMC (cmake/modules/kernel_unit.cmake and its helpers, the Kconfig files, the
+#   application CMakeLists.txt and testcase.yaml). The Zephyr source is not here: the run records its commit and
+#   the blob of kernel/sem.c.
+# tools: the run tool and the adapter. The run is one twister build (build only) of the scenarios
+#   kernel.unit.sem.cbmc.<poll>.<model>; the points are read from the build folders.
+
+name: sem-step
+mode: step
+list: tests/kernel/unit/sem/cbmc/configs.txt
+trees:
+  - zephyr-v4.5.0
+  - ws-safety-770fdef
+  - ws-up
+subject:
+  - tests/kernel/unit/sem/cbmc/ksem_harness.c
+  - tests/kernel/unit/sem/cbmc/review.yaml
+  - spec/tla/kernel/KSem.tla
+  - spec/tla/kernel/Waitable.tla
+  - spec/tla/kernel/Scheduler.tla
+  - cmake/modules/kernel_unit.cmake
+  - cmake/util/kernel_unit_cbmc_run.cmake
+  - tests/kernel/unit/common/cbmc_goto_cc.sh
+  - tests/kernel/unit/common/check_cbmc_flags.py
+  - tests/kernel/unit/sem/cbmc/configs.txt
+  - tests/kernel/unit/common/include
+  - tests/kernel/unit/common/Kconfig
+  - tests/kernel/unit/sem/CMakeLists.txt
+  - tests/kernel/unit/sem/Kconfig
+  - tests/kernel/unit/sem/prj.conf
+  - tests/kernel/unit/sem/testcase.yaml
+tools:
+  - scripts/probatrix/cbmc/run.py
+  - scripts/probatrix/cbmc/adapter.py
+  - scripts/probatrix/cbmc/review.py

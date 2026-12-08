@@ -1,0 +1,14 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Study design (top level) of the CBMC checks of kernel code. The folders below with a study.yaml
+# are its sub-studies. Only the first one exists: the semaphore (kernel/sem.c).
+
+name: kernel-cbmc
+kind: cbmc
+question: >
+  Does the code of the kernel conform to the formal model of its objects, for all inputs of the
+  function, in each configuration?
+
+substudies:
+  - sem

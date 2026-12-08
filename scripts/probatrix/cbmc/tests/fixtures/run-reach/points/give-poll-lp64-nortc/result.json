@@ -1,0 +1,19 @@
+{
+  "exit": 0,
+  "expected_failed": [
+    "z_impl_k_sem_give.overflow.1"
+  ],
+  "expected_probes": [
+    "Reach: wake with a full queue",
+    "Reach: increment, unlock",
+    "Reach: increment, resched (poll ready)",
+    "Reach: no waiter, count = limit = UMax",
+    "Reach: no waiter, count = limit < UMax",
+    "Reach: no waiter, count = UMax # limit (wrap)",
+    "Reach: no waiter, count > limit",
+    "Reach: limit 0",
+    "Reach: waiter and count > 0"
+  ],
+  "point": "give-poll-lp64-nortc",
+  "seconds": 0.4
+}

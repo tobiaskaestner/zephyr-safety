@@ -1,0 +1,13 @@
+{
+  "configs": 0,
+  "differences": {},
+  "exit": 0,
+  "expected": "killed",
+  "fn": "give",
+  "killed_in": 0,
+  "mutant": "give_unlock_wrong_key",
+  "point": "give_unlock_wrong_key",
+  "reason": "a pattern of the mutant does not match sem.c exactly once",
+  "seconds": 0.0,
+  "verdict": "not-applicable"
+}

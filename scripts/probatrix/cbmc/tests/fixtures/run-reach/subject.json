@@ -1,0 +1,56 @@
+{
+  "revision": "2be8126a5d6366244a19c8b3660998665a506ae2",
+  "subject": {
+    "tests/kernel/unit/common/Kconfig": "62ce517c3906cee73f93634d45379c95ddd3780e",
+    "tests/kernel/unit/common/include": "46dac6bc65bb0a75337b07540d71ebc1466c7015",
+    "tests/kernel/unit/sem/CMakeLists.txt": "0527a17f8cb7a8662a9b3a0ce4964be2be80453b",
+    "tests/kernel/unit/sem/Kconfig": "ca75498a86786f37fcc7f980f1908a7b92473645",
+    "tests/kernel/unit/sem/cbmc/configs.txt": "5e0e0df44e17acff9fef24a9b5d9ebd47fb6c0ae",
+    "tests/kernel/unit/sem/cbmc/ilp32-gcc.sh": "7aeb821489e9cb5b6dc22358382998fd3810c1d6",
+    "tests/kernel/unit/sem/cbmc/ksem_harness.c": "a1ff0809fa2467c4a1ab9fb10958f501c2de0932",
+    "tests/kernel/unit/sem/cbmc/reach.txt": "18beba215a3b902971512b1b770a0e9b0bdb0a0a",
+    "tests/kernel/unit/sem/cbmc/run.sh": "e012c53796c7c199209aff5dd24067acc49e8256",
+    "tests/kernel/unit/sem/prj.conf": "9467c2926896dd75f3c695b47b4e48b9efeaa68a",
+    "tests/kernel/unit/sem/testcase.yaml": "c79d3281689193c6827386aa6f5a24dca3673373"
+  },
+  "subject_exclude": [],
+  "subject_tree": "sha256:8b07dc591530b659fad4661282a43ce102fcc3e184986967abba820556917fa9",
+  "tool_tree": "sha256:0ec4f9711eeed7b13440adbeab0e5bab37db630634fae1ba8f33175d94f7db3c",
+  "tools": {
+    "scripts/probatrix/cbmc/adapter.py": "b2aac8b7aa9007475534a1a45961185af00f0113",
+    "scripts/probatrix/cbmc/run.py": "c129eb40a6b8105430f3c1e28516dbaab28e5f0b"
+  },
+  "zephyr": {
+    "commit": "770fdef15673c1f2d04a27ca0b750f75a6bec3da",
+    "sem_c_blob": "832de2fb358b0da20351bbcd70566e992b238cc1"
+  },
+  "review": {
+    "file": "tests/kernel/unit/sem/cbmc/review.yaml",
+    "blobs": {
+      "tests/kernel/unit/common/include/ksem_step_pred.h": "0000000000000000000000000000000000000000",
+      "tests/kernel/unit/sem/cbmc/ksem_harness.c": "0000000000000000000000000000000000000001",
+      "spec/tla/objects/KSem.tla": "0000000000000000000000000000000000000002",
+      "spec/tla/lib/Waitable.tla": "0000000000000000000000000000000000000003",
+      "spec/tla/lib/Scheduler.tla": "0000000000000000000000000000000000000004",
+      "spec/tla/lib/WaitQueue.tla": "0000000000000000000000000000000000000005"
+    },
+    "entries": [
+      {
+        "reviewer": "Jane Doe",
+        "date": "2026-11-02",
+        "actions": [
+          "KSem!Give",
+          "KSem!Take"
+        ],
+        "files": {
+          "tests/kernel/unit/common/include/ksem_step_pred.h": "0000000000000000000000000000000000000000",
+          "tests/kernel/unit/sem/cbmc/ksem_harness.c": "0000000000000000000000000000000000000001",
+          "spec/tla/objects/KSem.tla": "0000000000000000000000000000000000000002",
+          "spec/tla/lib/Waitable.tla": "0000000000000000000000000000000000000003",
+          "spec/tla/lib/Scheduler.tla": "0000000000000000000000000000000000000004",
+          "spec/tla/lib/WaitQueue.tla": "0000000000000000000000000000000000000005"
+        }
+      }
+    ]
+  }
+}
