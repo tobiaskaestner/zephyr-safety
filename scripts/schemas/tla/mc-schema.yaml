@@ -1,0 +1,145 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The schema of the file mc.yaml: the TLC runs of the models of one folder.
+#
+# Each folder below spec/tla/verification/mc/ that has models has one
+# mc.yaml (and scripts/tla/selftest/ has one for the selftest of TLC). The
+# full list of runs is the set of all mc.yaml files below the folder.
+# scripts/tla/mc_runs.py reads them and checks them against this schema.
+#
+# An editor with the YAML language server validates and completes a file
+# with the first comment line of the file:
+#
+#   # yaml-language-server: $schema=<relative path of this file>
+
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: mc-schema.yaml
+title: TLC runs of one folder (mc.yaml)
+description: >-
+  The TLC runs of the models of one folder, with the expected result of
+  each run. scripts/tla/run_tlc.sh runs them and compares each result with
+  the expected result.
+type: object
+additionalProperties: false
+required: [runs]
+properties:
+  runs:
+    description: >-
+      One entry for each run. The key is <module>:<config>: the model
+      <module>.tla of this folder with the configuration
+      configs/<module>_<config>.cfg (in the selftest folder:
+      <module>_<config>.cfg). The key is the id of the run, and it is
+      unique below verification/mc/.
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: "^[A-Za-z][A-Za-z0-9_]*:[A-Za-z0-9_]+$"
+    additionalProperties:
+      $ref: "#/$defs/run"
+$defs:
+  run:
+    type: object
+    additionalProperties: false
+    required: [expect]
+    properties:
+      expect:
+        description: >-
+          The expected result. pass: TLC finds no error, and the model has
+          at least one state. detected: the model has a planted fault (a
+          mutant, or a known answer of the selftest), and TLC detects it as
+          a violation of the property that violates gives. outside-aou: the
+          configuration breaks an assumption of use, and TLC reports the
+          violation of the property that violates gives (the evidence that
+          the assumption is needed). fail: a violation of the property that
+          violates gives, on the model of the code: a design finding, still
+          recorded as expected (Scheduler; these runs become plain runs, and
+          the report shows their counterexamples). probes: TLC finds a
+          violation of each invariant of the configuration (one run for
+          each probe). no-states: the model has no initial state.
+        enum: [pass, detected, outside-aou, fail, probes, no-states]
+      violates:
+        description: >-
+          With expect detected, outside-aou or fail: the property that TLC
+          reports as violated (for an alias Prop_X == WQ!X, TLC names WQ!X;
+          Assert for a failed assertion, Assume for a false assumption).
+        type: string
+        pattern: "^\\S+$"
+      states:
+        description: >-
+          The distinct states of a run with one worker and -fp 0. A
+          different count fails the run: the state space changed. Record
+          the new count in the commit of the change, with the reason.
+        type: integer
+        minimum: 0
+      depth:
+        description: The depth of the state graph. A different depth fails the run.
+        type: integer
+        minimum: 0
+      trace:
+        description: The number of states in the error trace (the last "State <n>:").
+        type: integer
+        minimum: 0
+      lasso:
+        description: >-
+          The state of "Back to state <n>" of a liveness trace, or stutter
+          for a trace that ends in stuttering.
+        oneOf:
+          - type: integer
+            minimum: 0
+          - const: stutter
+      heap:
+        description: The Java heap of this run (-Xmx), for example 4g.
+        type: string
+        pattern: "^[0-9]+[gGmM]$"
+      repeat:
+        description: >-
+          Run n times. Each run must give the same distinct states and
+          depth, or the result is "irreproducible".
+        type: integer
+        minimum: 1
+      base:
+        description: >-
+          With the tag sensitivity: the config of the base run of the same
+          module, in this file.
+        type: string
+        pattern: "^[A-Za-z0-9_]+$"
+      tags:
+        description: >-
+          Names that select or leave out runs (TLC_TAGS and
+          TLC_EXCLUDE_TAGS of run_tlc.sh, --tag and --exclude-tag of the
+          runner tlc). slow: the run takes more than about one minute
+          with one worker (exclude it with TLC_EXCLUDE_TAGS=slow).
+          sensitivity: a run that changes only bounds of its base run
+          (threads, objects, priorities, entries) or adds a symmetry set.
+          sensitivity is an opt-in tag: a run with it runs only if the
+          selection names the tag (TLC_TAGS=sensitivity, --tag
+          sensitivity) or the run.
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          pattern: "^[a-z0-9][a-z0-9_-]*$"
+    allOf:
+      - if:
+          properties:
+            expect:
+              enum: [detected, outside-aou, fail]
+        then:
+          required: [violates]
+        else:
+          not:
+            required: [violates]
+      - if:
+          properties:
+            tags:
+              type: array
+              contains:
+                const: sensitivity
+          required: [tags]
+        then:
+          required: [base]
+        else:
+          not:
+            required: [base]

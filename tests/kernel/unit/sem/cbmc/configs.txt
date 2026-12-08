@@ -1,0 +1,33 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# The 16 configurations of the CBMC check of kernel/sem.c and, for each, the
+# properties of the original sem.c that fail on purpose. mutants.py and the kind
+# cbmc of probatrix read this file (one source). The build reads no list.
+#
+# Columns: <fn> <poll|nopoll> <lp64|ilp32> <rtc|nortc> <failed>
+#   fn:     give (z_impl_k_sem_give) or take (z_impl_k_sem_take)
+#   poll:   CONFIG_POLL on or off
+#   model:  the data model of goto-cc
+#   rtc:    with or without the runtime checks (the assumption on the start state)
+#   failed: the ids of the properties that fail, comma separated, or - for none
+#
+# The failure of give without the runtime checks is the unsigned overflow of
+# sem->count += when count is above the limit (finding 1 of the sem findings:
+# the predicate holds, the model also wraps).
+give poll lp64 rtc -
+give poll lp64 nortc z_impl_k_sem_give.overflow.1
+give nopoll lp64 rtc -
+give nopoll lp64 nortc z_impl_k_sem_give.overflow.1
+give poll ilp32 rtc -
+give poll ilp32 nortc z_impl_k_sem_give.overflow.1
+give nopoll ilp32 rtc -
+give nopoll ilp32 nortc z_impl_k_sem_give.overflow.1
+take poll lp64 rtc -
+take poll lp64 nortc -
+take nopoll lp64 rtc -
+take nopoll lp64 nortc -
+take poll ilp32 rtc -
+take poll ilp32 nortc -
+take nopoll ilp32 rtc -
+take nopoll ilp32 nortc -

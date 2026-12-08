@@ -1,0 +1,48 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# The code mutants of kernel/sem.c for the CBMC check. mutants.py has the
+# edit of each mutant (a text pattern of sem.c); the kind cbmc of probatrix
+# reads this file for the points of the experiment ex-sem-mutants.
+#
+# Columns: <name> <fn> <zephyr commit> <expected verdict>
+#   fn:      the harness that must kill the mutant (give or take)
+#   commit:  the Zephyr commit whose kernel/sem.c the pattern matches (v4.5.0;
+#            the patterns match 770fdef1567 too, see mutants.py)
+#   verdict: killed, survived or not-applicable
+#
+# A mutant is killed if, in at least one of the 8 configurations of its fn,
+# the set of failed properties is not the set of the original sem.c. A
+# mutant whose pattern does not match the sem.c gets the verdict
+# not-applicable. take_isr_assert_removed survives: the harness has no
+# CONFIG_ASSERT, so the mutant is equal to the original.
+give_unlock_wrong_key        give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_lt_instead_of_ne        give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_no_limit                give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_poll_after_wake         give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_wake_retval             give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_always_unlock           give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+poll_wrong_state             give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_cap16                   give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_trunc16                 give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_int_cmp                 give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_long_cmp_ilp32          give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_limit0_increments       give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_read_before_lock        give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_count_after_unlock      give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_poll_before_inc         give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_wake_data               give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_resched_count1          give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_other_lock              give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_wake_also_counts        give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+give_resched_wrong_key       give 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_busy_no_unlock          take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_ebusy_eagain            take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_pend_forever            take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_unlock_then_pend        take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_count_dec_outside_lock  take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_other_lock              take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_pend_other_ticks        take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_read_before_lock        take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_pend_ret_ignored        take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 killed
+take_isr_assert_removed      take 41d10b59730406bbab4ca9f1fbbe9e96aafb4966 survived

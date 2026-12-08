@@ -1,0 +1,11 @@
+# Expected test inventory of the twister scenario kernel.unit.sem.real_sched.
+# Each line is "<state> <suite>.<test>". The state is "run" or "skip".
+# To regenerate, see "Test inventory" in tests/kernel/unit/README.rst.
+run sem_unit.test_ref_give_ends_timed_wait
+run sem_unit.test_ref_give_wakes_equal_priority_in_wait_order
+run sem_unit.test_ref_give_wakes_highest_priority_waiter
+run sem_unit.test_ref_reset_wakes_all_waiters_with_eagain
+run sem_unit.test_ref_take_timeout_returns_eagain
+run sem_unit.test_ref_take_wait_ended_by_reset
+run sem_unit.test_ref_take_waits_for_give_of_isr
+run sem_unit.test_ref_take_waits_for_give_of_other_thread

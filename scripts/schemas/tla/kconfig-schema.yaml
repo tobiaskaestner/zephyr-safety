@@ -1,0 +1,101 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The schema of the file kconfig.yaml: the Kconfig values of the model
+# configurations.
+#
+# spec/tla/verification/mc/kconfig.yaml is the only file of this format.
+# scripts/tla/kconfig_map.py reads it and checks it against this schema.
+# An editor with the YAML language server validates and completes the file
+# with its comment line:
+#
+#   # yaml-language-server: $schema=<relative path of this file>
+
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: kconfig-schema.yaml
+title: Kconfig values of the model configurations (kconfig.yaml)
+description: >-
+  For each Kconfig symbol of a @kconfig tag of the TLA+ library, its
+  relevant values and the values of the library constants that give each
+  one, or the reason why no configuration checks a value.
+  scripts/tla/kconfig_coverage.py reports the model runs of each value.
+type: object
+additionalProperties: false
+required: [symbols]
+properties:
+  symbols:
+    description: One entry for each Kconfig symbol, by its name.
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: "^CONFIG_[A-Z0-9_]+$"
+    additionalProperties:
+      $ref: "#/$defs/symbol"
+$defs:
+  symbol:
+    type: object
+    additionalProperties: false
+    required: [kind, values]
+    properties:
+      modules:
+        description: >-
+          The modules of the library (spec/tla/lib, arch/arm, kernel) that
+          model the symbol.
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          pattern: "^[A-Za-z][A-Za-z0-9_]*$"
+      kind:
+        description: >-
+          The kind of the option (doc/specification/formal-design/design/
+          kconfig.rst).
+          no-effect: no effect at the level of the model (an implementation
+          choice). behavior: it changes the behavior. condition-of-use: a
+          condition that a safe system must meet. initial-value: an initial
+          value that the API can change at run time. checks-only: it adds
+          only checks (the fault model).
+        enum:
+          - no-effect
+          - behavior
+          - condition-of-use
+          - initial-value
+          - checks-only
+      note:
+        description: What the symbol means for the models.
+        type: string
+      values:
+        description: >-
+          One entry for each relevant value of the symbol. The key is a
+          label: y, n, a number (in quotes) or a short name.
+        type: object
+        minProperties: 1
+        propertyNames:
+          pattern: "^[A-Za-z0-9_]+$"
+        additionalProperties:
+          $ref: "#/$defs/value"
+  value:
+    description: >-
+      The library constants and their TLA+ values: a configuration in which
+      each of these constants has its value checks the symbol with this
+      value. Or not-checked with the reason why no configuration checks it.
+    oneOf:
+      - type: object
+        additionalProperties: false
+        required: [not-checked]
+        properties:
+          not-checked:
+            description: The reason why no configuration checks this value.
+            type: string
+            minLength: 1
+      - type: object
+        minProperties: 1
+        propertyNames:
+          pattern: "^[A-Z][A-Za-z0-9_]*$"
+        additionalProperties:
+          description: >-
+            The TLA+ value of the constant, as text: "TRUE", "{c1, c2}",
+            '"DLIST"', "3".
+          type: string
+          minLength: 1

@@ -12,6 +12,8 @@ Intersphinx — other Sphinx documents
 
 * Requirements: :external+req:doc:`index`
 * Architecture: :external+arch:doc:`index`
+* Formal Design Specification: :external+formal:doc:`index`
+* Formal Verification Report: :external+formalreport:doc:`index`
 * Test Specification: :external+testspec:doc:`index`
 * API Documentation: :external+api:doc:`index`
 
@@ -30,5 +32,6 @@ External needs — sphinx-needs imports
 -------------------------------------
 
 * Requirements: :need:`ZEP-SRS-20-6`
+* Formal Design Specification: :need:`PROP-Scheduler-PreemptibleRunsHighest`
 * Test Specification: :need:`TSPEC-FIFO-1CPU-001`
 * API Documentation: :need:`IMPL-k_queue_get`

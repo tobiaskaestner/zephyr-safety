@@ -12,6 +12,8 @@ Intersphinx — other Sphinx documents
 
 * Requirements: :external+req:doc:`index`
 * Architecture: :external+arch:doc:`index`
+* Formal Design Specification: :external+formal:doc:`index`
+* Formal Verification Report: :external+formalreport:doc:`index`
 * Test Report: :external+testreport:doc:`index`
 * API Documentation: :external+api:doc:`index`
 

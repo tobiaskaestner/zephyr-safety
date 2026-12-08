@@ -1,0 +1,76 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# The review record of the CBMC step predicate (decision D38, formal-design methodology 9.3.1).
+#
+# A CBMC run is evidence only if a person reviewed the step predicate against the action, at the content of
+# the run. The kind cbmc of probatrix compares this file with the run: the run is evidence if one entry has a
+# `files` map that equals the git blob ids of the bound files at the revision of the run. A review by an agent
+# does not count. A change of one bound file needs a new review (a review of the diff is enough).
+#
+# How to add an entry:
+#   1. Read the step predicate (ksem_step_pred.h) and the harness (ksem_harness.c) against the actions of
+#      spec/tla/kernel/KSem.tla (and Waitable.tla, Scheduler.tla, WaitQueue.tla). Check each condition of the action against
+#      its conjunct in C.
+#   2. Commit the files that you reviewed, so that the blob ids are final.
+#   3. Print the blob ids:   scripts/probatrix/study.py cbmc review-hashes
+#      (with --rev worktree for the files on disk).
+#   4. Append an entry at the end of `entries`, and paste the `files:` lines. The newest entry is the last one.
+#   5. Check it:   scripts/probatrix/study.py cbmc review-hashes --rev worktree --check
+#      After the commit that adds the entry, a run on that revision is evidence. Older runs stay not evidence.
+#
+# An entry has:
+#   reviewer  the name of the person
+#   date      the date of the review (YYYY-MM-DD, as a text)
+#   actions   the actions of KSem that the review covers, for example KSem!Give, KSem!Take
+#   files     repo path -> git blob id, for each bound file (the list is BOUND in
+#             scripts/probatrix/cbmc/review.py; all six must be there)
+#   notes     optional
+#
+# Example (not a real entry):
+#   - reviewer: Jane Doe
+#     date: "2026-01-01"
+#     actions: [KSem!Give, KSem!Take]
+#     files:
+#       tests/kernel/unit/common/include/ksem_step_pred.h: <blob id>
+#       tests/kernel/unit/sem/cbmc/ksem_harness.c: <blob id>
+#       spec/tla/kernel/KSem.tla: <blob id>
+#       spec/tla/kernel/Waitable.tla: <blob id>
+#       spec/tla/kernel/Scheduler.tla: <blob id>
+#       spec/tla/kernel/WaitQueue.tla: <blob id>
+#     notes: optional text
+#
+entries:
+  - reviewer: Tobias Kaestner
+    date: "2026-11-04"
+    actions: [KSem!Give, KSem!Take, KSem!TakeReturn]
+    files:
+      tests/kernel/unit/common/include/ksem_step_pred.h: cdab12957fa7cf43e4b9e3660932e5e79c2e191a
+      tests/kernel/unit/sem/cbmc/ksem_harness.c: 13ca6ed609b08050015b7f953587e1c306281c11
+      spec/tla/objects/KSem.tla: 519cd37542cf619c3112cd6c9bbe4da7f71f7370
+      spec/tla/lib/Waitable.tla: 40e97f7b6b9a914b1f989005aa310155e0c81d0e
+      spec/tla/lib/Scheduler.tla: 19624c31ec70abd2b19d18f083721ece6025a423
+      spec/tla/lib/WaitQueue.tla: a41aede77cff4d3dae53dd2da578f282dc9ce54c
+    notes: >-
+      Review row by row on 2026-11-02 and 2026-11-04 (G1-G12, T1-T12, Q1-Q4).
+      Guards left out of the predicate (init, CanCall, panic, the ISR guard)
+      make the check stronger. Not checked by CBMC, the scheduler contract
+      (evidence: sched_contract on the real sched.c and on sched_ref): the
+      selection of the woken thread (WQ!Best, GiveWakesHighest), timeout
+      cancel and ready, the effect of the release (ReschedOk, Select, the ISR
+      case), and the effects of PendCurr (WQ!Add, timeout, pending, swapRet =
+      EAGAIN, the two panic cases). n_calls == 3 means all calls only because
+      goto-instrument gives each body-less callee assert(false). The lock
+      check is valid for CONFIG_SEM_LOCK_STRIPES=1. CBMC checks the
+      descriptive SemSettle (!=, wrap at UINT_MAX); above the limit (nortc)
+      sem finding 1 and AoU-SEM-NRC apply, and the nortc give runs fail
+      overflow.1 on purpose. A direct write outside struct k_sem is not
+      checked (sem.c v4.5.0 has none). The __ASSERT() of k_sem_take() is out
+      of scope (no CONFIG_ASSERT): the survivor take_isr_assert_removed is
+      accepted, the evidence is the unit tests in assert_on_errors and TLC
+      isr_waits. req and tokens are ghost state: TokenConservation carries
+      over in two steps (CBMC: sem.c = the actions; TLC: the actions keep it).
+      Reset and SemInit have no CBMC harness (evidence: unit tests and the
+      trace check); Env is the scheduler environment. Follow-ups: F1 write
+      set, F2 assert mutant on assert_on_errors, F3 test of
+      timeout_heap_full.

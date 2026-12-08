@@ -92,6 +92,20 @@ documents:
       doxygen_source: dox-zephyr-safety-detailed-design
     builders: [html, latex]
 
+  # The formal design of the kernel: the TLA+ spec library (spec/tla), shown
+  # by the tla_domain extension, with the method and its glossary. One `prop`
+  # need per model property; published so a requirement lists the properties
+  # that express it ("Expressed by").
+  formal-design:
+    title: "Zephyr Kernel Formal Design Specification"
+    kind: sphinx
+    group: specification
+    prefix: formal
+    doc_dir: specification/formal-design
+    needs:
+      source: json
+    builders: [html, latex]
+
   # -- Verification -----------------------------------------------------------
 
   # The test specification is in the specification group (and in
@@ -144,6 +158,20 @@ documents:
       # report waits for both Doxygen documents.
       coverage_source_docs: [dox-zephyr-safety-detailed-design, dox-zephyr-safety-api]
 
+  # The evidence of the checks of the formal design: the pages of
+  # spec/tla/verification (TLC, the trace check, Apalache, the drift checks)
+  # and the counterexample diagrams of the findings. It is to the formal
+  # design what the test report is to the test specification.
+  formal-verification-report:
+    title: "Formal Verification Report"
+    kind: sphinx
+    group: verification
+    prefix: formalreport
+    doc_dir: verification/formal-verification-report
+    needs:
+      source: json
+    builders: [html, latex]
+
   # -- Reference --------------------------------------------------------------
 
   api-documentation:
@@ -162,6 +190,19 @@ documents:
       source: json
     symbol_needs:
       doxygen_source: dox-zephyr-safety-api
+
+  # The Kconfig options of Zephyr and of the modules of the workspace: one
+  # search page with each option (zephyr.kconfig with the Kconfig database), as
+  # the bridle project builds its Kconfig document. The other documents load
+  # zephyr.kconfig without the database and resolve :kconfig:option: through
+  # intersphinx against this document.
+  kconfig:
+    title: "Kconfig Reference"
+    kind: sphinx
+    group: reference
+    prefix: kconfig
+    doc_dir: specification/kconfig
+    builders: [html]
 
   # A doxygen document's id is taken verbatim as its target name and deploy
   # path — the `dox-` prefix is ours, not the engine's. The sources live under
@@ -199,6 +240,20 @@ documents:
     group: internal
     prefix: dox_testspec
     doc_dir: dox/zephyr-safety-testspec
+
+  # The specification of the kernel unit tests (safety/tests/kernel/unit),
+  # with one group for each kernel source file and, below it, one group for
+  # each function of the file. Not a link peer (crossref: false): the test
+  # functions and helpers of the unit tests have names like the ones of the
+  # Zephyr tests, and Doxygen projects that import each other's tag files
+  # leave shared symbols to the other project (see dox-zephyr).
+  dox-kernel-unit-testspec:
+    title: "Kernel Unit Test Specification"
+    kind: doxygen
+    group: specification
+    prefix: dox_unit
+    doc_dir: dox/kernel-unit-testspec
+    crossref: false
 
   # The requirements as Doxygen `\requirement` blocks. Its tag file is what
   # makes `\verifies` / `\satisfies` resolve in the other Doxygen documents —

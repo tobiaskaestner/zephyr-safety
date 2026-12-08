@@ -1,0 +1,89 @@
+/* Copyright (c) 2026 inovex GmbH
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The style of the roles, the same in each Sphinx document of the safety
+ * docset (ZDOCS_SPHINX_EXTRA_CSS in doc/CMakeLists.txt). One style for each
+ * kind of inline text, so a reader sees what a name is and where a link
+ * goes:
+ *
+ *   code        ``x``                     the theme: red, in a box
+ *   path        :file:                    amber, in a box, no link
+ *   code link   :tla:*, :kconfig:option:, the C and the Doxygen roles
+ *                                         blue, in a box
+ *   need link   :need:                    blue, semi-bold (in running
+ *                                         text; not in generated tables)
+ *   page link   :doc:, :ref:              blue, with a page mark
+ *
+ * The selectors follow the markup of the producers: a code link is a link
+ * that holds a code element (Sphinx domains, intersphinx), or a link into a
+ * Doxygen document of the docset (doxylink writes a plain link; the folders
+ * of the Doxygen documents start with "dox-"). A need link has the class of
+ * sphinx-needs (external_link) or of zdocs (zd-need-ref), or holds the inline
+ * of the need role.
+ */
+
+:root {
+    --safety-path: #7a5200;
+    --safety-path-bg: #fff8e5;
+    --safety-path-border: #ecd9a6;
+    --safety-link: #2470b3;
+    --safety-link-bg: #eef5fc;
+    --safety-link-border: #c7dbef;
+}
+
+/* path */
+.rst-content code.file {
+    color: var(--safety-path);
+    background: var(--safety-path-bg);
+    border-color: var(--safety-path-border);
+}
+
+/* code link */
+.rst-content a code.literal,
+.rst-content a code.xref,
+.rst-content a.reference.external[href*="/dox-"]:not(.reference-group-link) {
+    color: var(--safety-link);
+    background: var(--safety-link-bg);
+    border: 1px solid var(--safety-link-border);
+    font-weight: normal;
+}
+.rst-content a.reference.external[href*="/dox-"]:not(.reference-group-link) {
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", Courier, monospace;
+    font-size: 75%;
+    padding: 2px 5px;
+    white-space: nowrap;
+}
+.rst-content a:hover code.literal,
+.rst-content a:hover code.xref,
+.rst-content a.reference.external[href*="/dox-"]:not(.reference-group-link):hover {
+    text-decoration: underline;
+}
+
+/* need link: in running text. The generated tables (needtables, need cards)
+ * keep their own design: their links to needs in the same document have no
+ * class, so a style there would mark only some of them. */
+.rst-content a.external_link:not(table *),
+.rst-content a.zd-need-ref:not(table *),
+.rst-content a .xref.need:not(table *) {
+    color: var(--safety-link);
+    font-weight: 600;
+}
+
+/* page link: a mark in the color of the link before the text */
+.rst-content a > span.doc::before,
+.rst-content a > span.std-ref::before {
+    content: "";
+    display: inline-block;
+    width: 0.75em;
+    height: 0.9em;
+    margin-right: 0.25em;
+    vertical-align: -0.05em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 15'%3E%3Cpath d='M1 0h7l4 4v11H1zM2 1v13h9V5H7V1zm6 0v3h3' fill-rule='evenodd'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 15'%3E%3Cpath d='M1 0h7l4 4v11H1zM2 1v13h9V5H7V1zm6 0v3h3' fill-rule='evenodd'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+/* Not in the navigation and the tables of contents. */
+.rst-content .toctree-wrapper a > span.doc::before,
+.rst-content .contents a > span.std-ref::before {
+    content: none;
+}

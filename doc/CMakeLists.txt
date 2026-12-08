@@ -66,6 +66,8 @@ set(ZDOCS_DOXYGEN_INC_ROOTS ${ZEPHYR_BASE}/include)
 set(ZDOCS_NEEDS_CONFIG ${CMAKE_CURRENT_LIST_DIR}/needs_config.toml)
 
 set(ZDOCS_PROJECT_LOGO ${ZEPHYR_BASE}/doc/_static/images/logo.svg)
+# The style of the roles, the same in each Sphinx document of the docset.
+set(ZDOCS_SPHINX_EXTRA_CSS ${CMAKE_CURRENT_LIST_DIR}/_static/safety-roles.css)
 
 list(APPEND CMAKE_MODULE_PATH ${ZEPHYR_ZDOCS_MODULE_DIR}/cmake)
 include(zdocs)
@@ -95,6 +97,17 @@ list(APPEND ZDOCS_SPHINX_EXTRA_ENV SAFETY_REQ_GEN_RST_DIR=${REQ_GEN_RST_DIR})
 # files read this, not the registry's directory: without the Safety Committee
 # sources, the registry is a copy in the build directory.
 list(APPEND ZDOCS_SPHINX_EXTRA_ENV SAFETY_EXTENSIONS_DIR=${CMAKE_CURRENT_LIST_DIR}/_extensions)
+# The TLA+ spec library (spec/tla), shown by the formal design document with
+# the tla_domain extension. The conf.py reads this, because the document builds
+# from a copy of its directory.
+list(APPEND ZDOCS_SPHINX_EXTRA_ENV SAFETY_TLA_SPEC_DIR=${SAFETY_BASE}/spec/tla)
+# The output folder of a TLC run of the models (run_tlc.sh: results.tsv and one
+# log for each run), shown by the Formal Verification Report. Without it, the
+# report says that it has no results.
+set(SAFETY_TLC_OUT "" CACHE PATH "Output folder of a TLC run (results.tsv), shown by the Formal Verification Report")
+if(NOT SAFETY_TLC_OUT STREQUAL "")
+  list(APPEND ZDOCS_SPHINX_EXTRA_ENV SAFETY_TLC_OUT=${SAFETY_TLC_OUT})
+endif()
 
 find_program(STRICTDOC strictdoc REQUIRED)
 file(GLOB_RECURSE REQ_SOURCES CONFIGURE_DEPENDS ${REQMGMT_DIR}/*.sdoc ${REQMGMT_DIR}/*.sgra)
@@ -360,6 +373,38 @@ add_custom_command(
   POST_BUILD
   COMMAND ${satisfies_check_cmd}
   COMMENT "Checking that every @satisfies lands on one impl need..."
+  USES_TERMINAL
+)
+
+# The test doubles of the kernel unit tests (Kernel Unit Test Specification).
+# The filter of dox-kernel-unit-testspec generates them at each build, so they
+# cannot drift. This check finds the drift of what is written by hand. Errors
+# fail the build: a bad id or a stale selector of a known limit
+# (tests/kernel/unit/common/fake_limits.yaml), or a TLA+ link of the reference
+# fake without its anchor on the page of its module in the formal design
+# document (the README.rst of the folder of the module in spec/tla). The check
+# reads the anchors from the built page in deploy/html if it exists, else from
+# the tla directives of that README.rst. Warnings do not fail the build:
+# a unit test source in the INPUT without a unit marker, a local custom fake
+# without a comment, and a doc comment that does not name a fake that its
+# test configures. A standalone target, and a POST_BUILD step of `all-docs`
+# (after the architecture HTML). The check is not part of the test build
+# (cmake/modules/kernel_unit.cmake).
+set(kernel_unit_doubles_check_cmd
+  ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/_scripts/kernel_unit_doubles.py check
+    --deploy ${CMAKE_CURRENT_BINARY_DIR}/deploy/html
+)
+add_custom_target(
+  kernel-unit-doubles-check
+  COMMAND ${kernel_unit_doubles_check_cmd}
+  COMMENT "Checking the test doubles of the kernel unit tests..."
+  USES_TERMINAL
+)
+add_custom_command(
+  TARGET all-docs
+  POST_BUILD
+  COMMAND ${kernel_unit_doubles_check_cmd}
+  COMMENT "Checking the test doubles of the kernel unit tests..."
   USES_TERMINAL
 )
 

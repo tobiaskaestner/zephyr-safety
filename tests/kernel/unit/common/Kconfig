@@ -1,0 +1,53 @@
+# Copyright (c) 2026 inovex GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Kconfig options of the kernel unit tests. A test application sources
+# this file from its own Kconfig file, before Kconfig.zephyr.
+
+config KERNEL_UNIT_USERSPACE
+	bool "Build the unit with user mode support"
+	select ARCH_HAS_USERSPACE
+	select CPU_HAS_MPU
+	help
+	  The unit_testing architecture has no user mode support, so
+	  CONFIG_USERSPACE cannot be enabled. This option tells Kconfig that
+	  the architecture has user mode support and an MPU. Then a test
+	  scenario can enable CONFIG_MPU and CONFIG_USERSPACE, and the unit
+	  under test compiles with its user mode code (the z_vrfy_*
+	  functions). No user thread runs.
+
+# Second definition of the ztest option. The first one depends on
+# COVERAGE_GCOV (target builds). On the unit_testing board,
+# common/src/gcov_native.c is the gcov backend of the ztest rule. Thus
+# twister --coverage-per-test works for the unit tests.
+config ZTEST_COVERAGE_PER_TEST
+	bool "Dump code coverage data per individual test"
+	depends on COVERAGE_NATIVE_GCOV
+	help
+	  Reset the gcov counters before each test and write a separate,
+	  test-tagged set of .gcda files after each test (named
+	  "<gcda-path>@@<suite>.<test>").
+
+config KERNEL_UNIT_TRACE
+	bool "Write a trace of each test for the trace check"
+	help
+	  The fake group trace writes one line of JSON for each call of the
+	  object API and for each call of the unit into the scheduler, the
+	  lock and the poll events (common/include/kernel_unit_trace.h). The
+	  lines start with "KTRACE ". The trace module of the object in
+	  spec/tla/verification/trace/ checks each trace against the contract module.
+
+config KERNEL_UNIT_CBMC
+	bool "Run the CBMC check of the unit in the build"
+	help
+	  The build runs goto-cc, goto-instrument and cbmc on the CBMC harness
+	  of the application (kernel_unit_cbmc() in cmake/modules/kernel_unit.cmake).
+	  The harness gets the compile flags of the unit test binary. The
+	  results are in <build>/cbmc. The tools are in the CBMC package.
+
+config KERNEL_UNIT_ILP32
+	bool "Build the unit with 32-bit int, long and pointer (-m32)"
+	help
+	  Adds -m32 to the compile and the link of the build, and to the CBMC
+	  compile. The build needs an x86 host with gcc -m32. On another host
+	  it stops: leave out the scenarios with the tag ilp32.
