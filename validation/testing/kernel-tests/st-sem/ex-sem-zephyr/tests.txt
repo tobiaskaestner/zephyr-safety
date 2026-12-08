@@ -1,0 +1,8 @@
+# The semaphore tests of the Zephyr tree: scenarios of tests/kernel/semaphore on host platforms. Format:
+# scripts/probatrix/twister/lists.py. Each test case must pass.
+zephyr tests/kernel/semaphore/semaphore kernel.semaphore native_sim
+# Not in the list: tests/kernel/semaphore/sys_sem (scenario kernel.semaphore.usage). Its tests.yaml excludes
+# the arch posix and needs CONFIG_ARCH_HAS_USERSPACE, so twister does not select it on native_sim (it is
+# not even in twister.json). It runs on qemu_x86, but the SDK of the lab has no x86 toolchain (twister:
+# "CMake build failure ... C compiler"). Add the line when a toolchain for a platform of that scenario exists:
+# zephyr tests/kernel/semaphore/sys_sem kernel.semaphore.usage qemu_x86
