@@ -23,6 +23,17 @@ dependencies = [
     "packaging>=23",
 ]
 
+[project.optional-dependencies]
+benchmarks = [
+    "pyserial>=3.5",
+    "matplotlib>=3.8",
+    "west>=1.4",
+]
+notebooks = [
+    "pandas>=2.0",
+    "plotly>=5.0",
+]
+
 [project.scripts]
 probatrix = "probatrix.core.cli:main"
 
@@ -32,7 +43,12 @@ packages = [
     "probatrix",
     "probatrix.core",
     "probatrix.core.tests",
+    "probatrix.benchmarks",
+    "probatrix.benchmarks.studylib",
+    "probatrix.benchmarks.tests",
 ]
 
 [tool.setuptools.package-data]
+"probatrix.benchmarks" = ["schemas/*.schema.yaml", "requirements*.txt", "requirements*.lock"]
 "probatrix.core.tests" = ["fixtures/*/*"]
+"probatrix.benchmarks.tests" = ["fixtures/*"]
