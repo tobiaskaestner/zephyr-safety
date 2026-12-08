@@ -42,6 +42,27 @@ def test_get_loads_a_plugin_module_by_name(empty, monkeypatch, tmp_path):
         assert kinds.dirt_paths()[-1] == "x"
 
 
+
+def test_a_plugin_whose_package_is_not_in_the_tree_is_an_unknown_kind(empty, monkeypatch, tmp_path):
+    """A branch without the package of a kind: names() leaves the kind out and get() says it is unknown."""
+    (tmp_path / "presentkindmod.py").write_text(
+        "from probatrix.core import kinds\nfrom types import SimpleNamespace\n"
+        "kinds.register(SimpleNamespace(name='p', dirt_paths=()))\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(kinds, "PLUGINS", {"p": "presentkindmod", "gone": "nopackage_xyz.kind"})
+    assert kinds.names() == ["p"]
+    with pytest.raises(kinds.KindError, match="unknown kind 'gone'"):
+        kinds.get("gone")
+
+
+def test_an_import_error_inside_a_plugin_is_raised(empty, monkeypatch, tmp_path):
+    """Only a missing package of the kind itself is left out: a missing module that the kind imports is an error."""
+    (tmp_path / "brokenkindmod.py").write_text("import nomodule_xyz\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(kinds, "PLUGINS", {"b": "brokenkindmod"})
+    with pytest.raises(ModuleNotFoundError, match="nomodule_xyz"):
+        kinds.names()
+
 def test_kind_of_order(empty):
     for n in ("a", "b", "c", "dflt"):
         kinds.register(fake(n))
@@ -104,8 +125,10 @@ def test_dirt_paths_are_those_of_one_kind(empty, tmp_path):
 def test_the_default_project_has_a_root_for_each_kind(tmp_path):
     p = config.Project.at(tmp_path)
     assert [(r.path.relative_to(tmp_path).as_posix(), r.kind) for r in p.roots] == [
-        ("validation/empirical/latencies", None)]
+        ("validation/empirical/latencies", None), ("validation/formal/kernel-spec", "tlaplus"),
+        ("validation/formal/kernel-cbmc", "cbmc"), ("validation/testing/kernel-tests", "twister")]
     assert p.design_root == tmp_path / "validation" / "empirical" / "latencies"      # the first root stays the default
+    assert p.root_of(tmp_path / "validation" / "formal" / "kernel-spec" / "st-x").kind == "tlaplus"
     assert len(config.Project.at(tmp_path, design_root=tmp_path / "d").roots) == 1   # an explicit design root: one root
 
 

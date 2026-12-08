@@ -37,7 +37,8 @@ from probatrix.core import config
 from probatrix.core.errors import NoValue
 
 # name of a kind -> the module that registers it (loaded on the first get() of an unknown name)
-PLUGINS = {"latbench": "probatrix.benchmarks.kind"}
+PLUGINS = {"latbench": "probatrix.benchmarks.kind", "tlaplus": "probatrix.tlaplus.kind", "cbmc": "probatrix.cbmc.kind",
+           "twister": "probatrix.twister.kind"}
 
 
 class KindError(Exception):
@@ -212,7 +213,7 @@ class BaseKind:
     def current_role(self, tree, folder, entry):
         """(role, reason or None) of a run of the run list at analysis time (core/build.py Tree.role_of). The
         default keeps the role of the run list. A kind with a subject record compares it with the design at the
-        analysed commit (tlaplus/subject.py role_now)."""
+        analysed commit (core/subject.py role_now)."""
         return entry["role"], entry.get("reason")
 
     def lint_experiment(self, e):
@@ -271,19 +272,32 @@ def register(kind):
     return kind
 
 
+def _load(name):
+    """Import the module of a kind of PLUGINS. A module whose package is not in this tree (a branch without
+    the kind) is no error: the kind stays unknown. Any other import error is raised."""
+    module = PLUGINS[name]
+    try:
+        importlib.import_module(module)
+    except ModuleNotFoundError as e:
+        if not e.name or not (module == e.name or module.startswith(e.name + ".")):
+            raise
+
+
 def get(name):
     """The kind with this name. A kind that PLUGINS lists is imported on the first call."""
     if name not in _KINDS and name in PLUGINS:
-        importlib.import_module(PLUGINS[name])
+        _load(name)
     if name not in _KINDS:
         raise KindError(f"unknown kind {name!r} (known: {', '.join(names()) or 'none'})")
     return _KINDS[name]
 
 
 def names():
-    """The names of all kinds (the kinds of PLUGINS are loaded first)."""
+    """The names of all kinds (the kinds of PLUGINS are loaded first; a kind whose package is not in the tree
+    is left out)."""
     for name in PLUGINS:
-        get(name)
+        if name not in _KINDS:
+            _load(name)
     return list(_KINDS)
 
 

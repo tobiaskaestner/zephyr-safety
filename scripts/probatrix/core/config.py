@@ -16,7 +16,9 @@ of one top study; its kind (a name, or None for the default kind of the Project)
 design below it has when no design file names a kind. So the kind is found from the design
 file first, then its parents, then the root, then Project.default_kind (kinds.kind_of).
 design_root is the first root: the one that the tools use when the user gives no other. The default Project
-has one root: the latency design (kind latbench by default). A Project made with an explicit design_root has that one
+has four roots: the latency design (kind latbench by default, the first root), the design of the kernel
+spec (kind tlaplus), the design of the CBMC checks (kind cbmc)
+and the design of the twister runs (kind twister). A Project made with an explicit design_root has that one
 root only.
 
 The default Project is made from the place of this package: the repo is the folder above
@@ -75,6 +77,10 @@ class Project:
         (design_root: the path of the one root)."""
         repo = Path(repo)
         roots = (Root(design_root or repo / "validation" / "empirical" / "latencies"),)
+        if design_root is None:
+            roots += (Root(repo / "validation" / "formal" / "kernel-spec", "tlaplus"),
+                      Root(repo / "validation" / "formal" / "kernel-cbmc", "cbmc"),
+                      Root(repo / "validation" / "testing" / "kernel-tests", "twister"))
         values = dict(repo=repo, roots=roots)
         values.update(override)
         return cls(**values)
