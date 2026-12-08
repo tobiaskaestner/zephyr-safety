@@ -36,6 +36,19 @@ repository that has only the older launcher
    * - ``analysis``
      - ``build``, ``check``, ``show``, ``missing``, ``notebooks``,
        ``html``: the aggregates, the verdicts and the pages.
+   * - ``import-lab``
+     - Copies a TLC run of a lab folder into a results tree (kind
+       ``tlaplus``).
+   * - ``cbmc``
+     - ``campaign check``, ``campaign run``, ``campaign resume``: runs of
+       the CBMC experiments on a pinned tree (kind ``cbmc``).
+   * - ``twister``
+     - ``campaign check``, ``campaign run``, ``campaign resume``: twister
+       runs of existing tests on a pinned tree (kind ``twister``).
+   * - ``tlaplus``
+     - ``campaign check``, ``campaign run``, ``campaign resume``: runs of
+       the TLC experiments (model checks and the trace check) in a lab
+       space (kind ``tlaplus``).
 
 The exit code is 0 for success and 1 for a failure or a refusal. It is 2
 for a ``lab hwcheck`` that cannot run, and for a command line that
@@ -457,6 +470,145 @@ a campaign makes the instances and ``run.py`` adds each run.
 :doc:`../../howto/run-without-a-campaign` gives the steps to use these
 commands without a campaign.
 
+TLC runs
+--------
+
+.. code-block:: console
+
+   study.py import-lab LAB-RUN-FOLDER --results DIR [--experiment E]
+                       [--study PATH] [--rev REV] [--copied-from TEXT]
+                       [--no-pin]
+
+``import-lab`` copies a finished TLC run of a lab host into the results
+tree ``DIR``. It does not change the lab folder. It copies ``job.json``,
+``meta.env``, ``results.txt``, ``job.log``, ``job.sh``, ``rss.txt``,
+``out/`` and ``selftest/``. It leaves out ``pid``, ``state`` and the
+folders ``states`` and ``tmp``. The run name is the start time of the run
+in UTC. The lab name stays in ``run.json`` as ``lab_id``.
+
+The command writes ``subject.json`` into the copy, then it writes the
+:term:`seal`. The role is ``evidence`` if the subject tree and the tool
+tree of the run are the trees of the design at ``--rev`` (default
+``HEAD``), the conditions of an evidence run hold and the lines of the
+run are the lines of the list. Any other run gets the role
+``historical`` and a reason. The command prints each difference between
+the lines of the run and the list. A second import of the same lab folder
+changes nothing. ``--no-pin`` does not make the git ref
+``refs/tlaplus/run/<experiment>/<UTC>`` for the commit of the run.
+``analysis build`` then makes the aggregates.
+
+CBMC campaigns
+--------------
+
+.. code-block:: console
+
+   study.py cbmc campaign check FOLDER --tree TREE [--only EXP ...]
+                                [--skip EXP ...] [--warn-as-error]
+   study.py cbmc campaign run FOLDER --tree TREE [--only EXP ...]
+                                [--skip EXP ...] [--role ROLE]
+                                [--reason TEXT] [--warn-as-error]
+   study.py cbmc campaign resume ID [--warn-as-error]
+   study.py cbmc review-hashes [--rev REV] [--check]
+
+``FOLDER`` is a study or experiment folder of
+``validation/formal/kernel-cbmc``. ``--tree`` names the pinned
+:term:`tree <Tree>` (``validation/trees/TREE.yml``, made by
+``trees setup``). The commands work like the commands of ``campaign``, with
+these differences. A campaign of this kind takes no lock, because CBMC does
+not use a board. An experiment whose ``trees`` list does not have ``TREE`` is
+skipped with a note. The pre-flight check tests the repository, the lint,
+``cbmc`` and ``goto-cc``, the SDK and the tree. Each experiment runs
+``scripts/probatrix/cbmc/run.py``, which checks that the repository is clean
+and that the tree is at its pin, and runs twister in build-only mode in the
+tree for the scenarios ``kernel.unit.sem.cbmc.<poll>.<model>``. The Zephyr
+build of these scenarios runs goto-cc and CBMC (``CONFIG_KERNEL_UNIT_CBMC``,
+``kernel_unit_cbmc()`` in ``cmake/modules/kernel_unit.cmake``) with the
+compile flags of the unit test binary. The run reads the results of each point
+from the build folders, keeps the twister command and the result files, and
+seals the run. The ILP32 scenarios need an x86 host: on another host, use
+``--only`` with the LP64 points. ``campaign status`` shows the record of such
+a campaign too.
+
+A CBMC run is evidence only if a person reviewed the step predicate at the
+content of the run (decision D38). The review record is
+``tests/kernel/unit/sem/cbmc/review.yaml``. ``cbmc review-hashes`` prints the
+git blob ids of the files that a review covers (``--rev worktree``: the files
+on disk), for a new entry. With ``--check`` it tells which of these files
+differs from the newest entry, and exits with 1 if one does.
+
+Twister campaigns
+-----------------
+
+.. code-block:: console
+
+   study.py twister campaign check FOLDER --tree TREE [--only EXP ...]
+                                   [--skip EXP ...] [--warn-as-error]
+   study.py twister campaign run FOLDER --tree TREE [--only EXP ...]
+                                   [--skip EXP ...] [--role ROLE]
+                                   [--reason TEXT] [--warn-as-error]
+   study.py twister campaign resume ID [--warn-as-error]
+
+``FOLDER`` is a study or experiment folder of
+``validation/testing/kernel-tests``. ``--tree`` names the pinned
+:term:`tree <Tree>` (``validation/trees/TREE.yml``, made by
+``trees setup``). The commands work like the commands of
+``cbmc campaign``: no lock, because the tests use host platforms only,
+and an experiment whose ``trees`` list does not have ``TREE`` is skipped
+with a note. The pre-flight check tests the repository, the lint,
+``cmake``, ``ninja`` and ``gcc``, the SDK and the tree. Each experiment
+runs ``scripts/probatrix/twister/run.py``. It checks that the repository
+is clean and that the tree is at its pin, runs twister once for each root
+of the list (the safety repo and the tree), and seals the run. The
+expectation is that each test case passes. A failed test is a result, not
+an error of the run.
+
+TLC campaigns
+-------------
+
+.. code-block:: console
+
+   study.py tlaplus campaign check FOLDER [--only EXP ...] [--skip EXP ...]
+                                  [--warn-as-error]
+   study.py tlaplus campaign run FOLDER [--only EXP ...] [--skip EXP ...]
+                                  [--role ROLE] [--reason TEXT]
+                                  [--warn-as-error]
+   study.py tlaplus campaign resume ID [--warn-as-error]
+
+``FOLDER`` is a study or experiment folder of
+``validation/formal/kernel-spec``. These campaigns are for the
+experiments with the tool ``tlc`` (the model checks of ``spec/tla/verification/mc``)
+and the tool ``traces`` (the trace check of the code). An experiment with
+another tool is skipped with a note. The commands work like the commands
+of ``campaign``, with these differences.
+
+A campaign of this kind takes the lock ``tlc-host`` in
+``.lab/locks``, so two TLC campaigns never overlap (TLC uses much
+memory). CBMC and benchmark campaigns do not take it. The pre-flight
+check tests the repository, the lint, the jar archive, the JDK, the disk
+and the lock. The lab space has two keys for the tools (a relative path
+is relative to the lab folder):
+
+.. code-block:: ini
+
+   [tlaplus]
+   archive = /wrk/z/lab-tla/archive
+   java_home = /wrk/z/lab-tla/jdk/current
+
+``archive`` holds the jars by hash
+(``<archive>/tla2tools/sha256-<hash>/tla2tools.jar``). The run takes the
+jar of the pin of its commit (``scripts/tla/tla2tools.sha256``) and
+checks its hash. A missing key is a pre-flight error.
+
+Each experiment runs ``scripts/probatrix/tlaplus/run.py``. It checks that
+the repository is clean and stays at its commit, runs the selftest of TLC
+with one worker, then the lines with one worker in each process (jobs,
+heap and memory budget from the key ``resources`` of the experiment, else
+6 jobs, 2g and 20g), and seals the run. The raw run folder is the folder
+of the old ssh runner, so the adapter and the evidence rule are the
+same. The role is ``evidence`` or ``historical`` by the rules of
+``import-lab``. ``run.py`` outside a campaign takes the same lock.
+``campaign status`` shows the record of such a campaign too.
+
 Analysis
 --------
 
@@ -482,6 +634,17 @@ again in memory and compares the JSON files: ``run.json``, the app data,
 the pages or the notebooks. Each aggregate records the safety revision
 of the tools (``made_by``). ``dirty: true`` means that the tools had
 changes that were not committed.
+
+For the kinds ``tlaplus``, ``cbmc`` and ``twister``, ``analysis build``
+computes the role of each run again, against the design at the analysed
+commit (the ``HEAD`` of the safety repo). A run is ``historical`` now if its
+subject tree or its tool tree differs from the design. An ``excluded`` run
+stays ``excluded``. The role of the run list (the role at import) is not
+changed: ``experiment.json`` has it as ``role_at_import``, with the reason
+of the role now as ``role_reason``. ``study.json`` lists the runs whose role
+changed in ``run_roles_changed``. A run is not promoted: a run that was
+``historical`` at import stays so. The checks and the verdicts read only the
+runs that are evidence now.
 
 ``analysis show`` and ``analysis missing`` read the instances at and below
 the folder that you give (any folder of a results tree). They name each
